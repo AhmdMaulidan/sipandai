@@ -1,9 +1,5 @@
-import Image from "next/image";
+import Beranda from "@/components/pages/Beranda";
 
 export default function Home() {
-  return (
-    <div className="text-3xl">
-      Test
-    </div>
-  );
+  return <Beranda></Beranda>
 }
