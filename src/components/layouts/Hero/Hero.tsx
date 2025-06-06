@@ -4,7 +4,10 @@ import Square from "@/components/ui/Hero/Square";
 export default function Hero() {
   return (
     <main className="bg-gradient-to-b from-[#08B786] to-white h-[75vh] pt-10">
-      <Search></Search>
+      <div className="mx-auto w-[38%]">
+        <Search></Search>
+      </div>
+
       <h1 className="text-4xl font-bold text-white text-center mt-8 tracking-wide">
         Rekap Dana Desa Nasional Tahun 2025
       </h1>

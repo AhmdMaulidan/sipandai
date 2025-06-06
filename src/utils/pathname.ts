@@ -11,4 +11,4 @@ function toPathName(name: string) {
   return allowed.includes(path) ? path : "not-found";
 }
 
-export {toPathName, allowed};
+export { toPathName, allowed };

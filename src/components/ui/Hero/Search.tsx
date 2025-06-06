@@ -33,35 +33,32 @@ export default function Search() {
 
   return (
     <>
-      <div className="flex justify-center relative">
-        <div className="relative bg-white w-[38%] p-3 rounded-xl">
-          <input
-            type="text"
-            className="w-full text-gray-500 outline-none placeholder: font-semibold"
-            value={search}
-            onChange={handleInput}
-            onFocus={() => setRecommendationBar(true)}
-            onBlur={() => setTimeout(() => setRecommendationBar(false), 200)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && search.length > 0) {
-                route.push(`/village/${search}`);
-              }
-            }}
-            placeholder="Cari Desa ..."
-            ref={ref}
-          />
-          <Image
-            src="/assets/Hero/search.svg"
-            alt="search"
-            width={33}
-            height={20}
-            className="absolute top-2 right-3 cursor-pointer"
-            onClick={handleSearch}
-          ></Image>
-        </div>
-
+      <div className="relative bg-white w-full p-3 rounded-xl">
+        <input
+          type="text"
+          className="w-10/12 text-gray-500 outline-none placeholder: font-semibold text-lg"
+          value={search}
+          onChange={handleInput}
+          onFocus={() => setRecommendationBar(true)}
+          onBlur={() => setTimeout(() => setRecommendationBar(false), 200)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && search.length > 0) {
+              route.push(`/village/${search}`);
+            }
+          }}
+          placeholder="Cari Desa ..."
+          ref={ref}
+        />
+        <Image
+          src="/assets/Hero/search.svg"
+          alt="search"
+          width={33}
+          height={20}
+          className="absolute top-2 right-3 cursor-pointer"
+          onClick={handleSearch}
+        ></Image>
         {recommendationBar && filteredVillages.length > 0 && (
-          <div className="bg-stone-100 h-fit w-[38%] px-4 py-3 rounded-sm absolute mt-14 right-1/2 translate-x-1/2">
+          <div className="bg-stone-100 h-fit w-11/12 px-4 py-3 rounded-sm absolute mt-5 right-1/2 translate-x-1/2">
             <ul className="flex flex-col gap-2">
               {filteredVillages.map((desa, index) => (
                 <li
