@@ -26,14 +26,14 @@ prismaClient.$on("error", (e: any) => {
   logger.info(e);
 });
 
-prismaClient.$on("warn", (e) => {
+prismaClient.$on("warn", (e: any) => {
   logger.info(e);
 });
 
-prismaClient.$on("info", (e) => {
+prismaClient.$on("info", (e: any) => {
   logger.info(e);
 });
 
-prismaClient.$on("query", (e) => {
+prismaClient.$on("query", (e: any) => {
   logger.info(e);
 });
