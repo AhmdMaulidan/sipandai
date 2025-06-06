@@ -18,8 +18,8 @@ function Navbar() {
     <>
       <div className="flex justify-between px-10 bg-[#08B786] p-2">
         <div className="flex space-x-5">
-          <Image src="/next.svg" alt="logo" width={110} height={100}></Image>
-          <i className="text-xl w-75 font-bold text-white">
+          <Image src="/assets/Navbar/logo-white.svg" alt="logo" width={80} height={60}></Image>
+          <i className="text-xl w-75 font-bold text-white pt-2">
             SISTEM PENGAWASAN ANGGARAN DANA DESA
           </i>
         </div>
