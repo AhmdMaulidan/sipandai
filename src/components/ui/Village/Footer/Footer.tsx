@@ -6,8 +6,8 @@ export default function Footer() {
       <div className="flex items-center">
         <div className="flex justify-center items-start">
           <Image
-            src="/assets/Village/VillageMain/qoute.svg"
-            alt="logo"
+            src="/assets/Village/petik.svg"
+            alt="qoute"
             width={60}
             height={50}
           ></Image>
