@@ -11,8 +11,10 @@ export default function Village({ params }: { params: any }) {
   }
 
   return (
-    <div className="bg-[#EEF0F2] min-h-screen pb-4">
-      <Desa></Desa>
-    </div>
+    <>
+      <div className="bg-[#EEF0F2] min-h-screen pb-4">
+        <Desa></Desa>
+      </div>
+    </>
   );
 }

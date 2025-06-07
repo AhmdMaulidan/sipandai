@@ -1,7 +1,16 @@
+"use client";
+
+import { useRouter } from "next/navigation";
 import Button from "../../Navbar/Button";
 import Dropdown from "./Dropdown";
+import handleExcel from "@/utils/excel";
+import { useContext } from "react";
+import { ModalContext } from "../ModalReport/ModalReport";
 
 export default function Overview() {
+  const route = useRouter();
+  const { setModal } = useContext(ModalContext);
+
   return (
     <div>
       <h1 className="font-bold text-lg text-[#16604B] mb-4">
@@ -9,7 +18,10 @@ export default function Overview() {
       </h1>
       <p>Terakhir diperbaharui : 6 Mei 2025</p>
       <div className="flex gap-2 my-5">
-        <Button className="rounded-md bg-[#0093DD] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8">
+        <Button
+          className="rounded-md bg-[#0093DD] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer"
+          onClick={() => route.replace("/")}
+        >
           <img
             src="/assets/Village/VillageMain/arrowleft.svg"
             className="mr-2"
@@ -17,7 +29,10 @@ export default function Overview() {
           />
           <p>Kembali</p>
         </Button>
-        <Button className="rounded-md bg-[#5DAB2C] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8">
+        <Button
+          className="rounded-md bg-[#5DAB2C] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer"
+          onClick={handleExcel}
+        >
           <p>Unduh</p>
           <img
             src="/assets/Village/VillageMain/download.svg"
@@ -25,7 +40,10 @@ export default function Overview() {
             alt=""
           />
         </Button>
-        <Button className="rounded-md bg-[#E20303] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8">
+        <Button
+          className="rounded-md bg-[#E20303] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer"
+          onClick={() => setModal(true)}
+        >
           <img
             src="/assets/Village/VillageMain/lapor.svg"
             className="mr-2"
@@ -33,7 +51,7 @@ export default function Overview() {
           />
           <p>Lapor</p>
         </Button>
-        <Button className="rounded-md bg-[#E2E8F0] text-black py-2 px-4 font-semibold flex justify-center items-center w-1/8">
+        <Button className="rounded-md bg-[#E2E8F0] text-black py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer">
           <img
             src="/assets/Village/VillageMain/share.svg"
             className="mr-2"

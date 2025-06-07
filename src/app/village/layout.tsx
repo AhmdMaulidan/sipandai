@@ -1,4 +1,5 @@
 import Navbar from "@/components/layouts/Navbar/Navbar";
+import ModalProvider from "@/components/ui/Village/ModalReport/ModalReport";
 
 export default function VillageLayout({
   children,
@@ -7,8 +8,10 @@ export default function VillageLayout({
 }) {
   return (
     <>
-      <Navbar></Navbar>
-      {children}
+      <ModalProvider>
+        <Navbar></Navbar>
+        {children}
+      </ModalProvider>
     </>
   );
 }

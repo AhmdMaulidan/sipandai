@@ -1,8 +1,17 @@
+"use client";
+
 import Search from "@/components/ui/Hero/Search";
 import SideNav from "@/components/ui/Village/Sidebar/SideNav";
 import VillageName from "@/components/ui/Village/Sidebar/VillageName";
+import { useRouter } from "next/navigation";
 
 export default function VillageSideBar() {
+  const route = useRouter();
+
+  const handleReport = () => {
+    route.push("/reports/1");
+  };
+
   return (
     <>
       <div className="w-3/12">
@@ -17,7 +26,12 @@ export default function VillageSideBar() {
             logo="anggaran"
             arrow="/assets/Village/arrowright.svg"
           ></SideNav>
-          <SideNav title="Laporan" logo="laporan" arrow={null}></SideNav>
+          <SideNav
+            title="Laporan"
+            logo="laporan"
+            arrow={null}
+            onClick={handleReport}
+          ></SideNav>
         </div>
       </div>
     </>
