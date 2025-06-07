@@ -6,6 +6,7 @@ import { signIn } from "@/auth";
 import { prisma } from "./db";
 import { AuthError } from "next-auth";
 
+
 export const signUpCredentials = async (
   prevState: unknown,
   formData: FormData
@@ -32,6 +33,7 @@ export const signUpCredentials = async (
   } catch (err) {
     return { message: "Failed to register user."};
   }
+  redirect("/login")
 };
 
 export const signInCredentials = async (prevState: unknown,formData: FormData) => {
@@ -48,12 +50,11 @@ export const signInCredentials = async (prevState: unknown,formData: FormData) =
   const { email, password } = validatedData.data;
 
   try {
-    const result = await signIn("credentials", {
+    await signIn("credentials", {
       email,
       password,
       redirectTo: "/",
     });
-    redirect("/");
   } catch (err) {
     if(err instanceof AuthError) {
       switch(err.type){
@@ -64,4 +65,5 @@ export const signInCredentials = async (prevState: unknown,formData: FormData) =
       }
     }
   }
+  redirect("/");
 };
