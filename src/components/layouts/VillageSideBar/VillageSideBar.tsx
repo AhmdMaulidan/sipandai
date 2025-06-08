@@ -5,7 +5,7 @@ import SideNav from "@/components/ui/Village/Sidebar/SideNav";
 import VillageName from "@/components/ui/Village/Sidebar/VillageName";
 import { useRouter } from "next/navigation";
 
-export default function VillageSideBar() {
+export default function VillageSideBar({villageName,province,regency,subDistrict}: {villageName: String, province: String , regency:string, subDistrict: String}) {
   const route = useRouter();
 
   const handleReport = () => {
@@ -15,7 +15,12 @@ export default function VillageSideBar() {
   return (
     <>
       <div className="w-3/12">
-        <VillageName></VillageName>
+         <VillageName 
+            villageName={villageName || ''} 
+            province={province || ''} 
+            regency={regency || ''} 
+            subDistrict={subDistrict || ''}
+          />
         <div className="mt-7">
           <Search></Search>
         </div>

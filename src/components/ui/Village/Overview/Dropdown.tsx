@@ -5,19 +5,19 @@ import React, { useState } from "react";
 export default function Dropdown({
   dateValue,
   children,
+  onChange,
 }: {
   dateValue: string;
   children: React.ReactNode;
+  onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
 }) {
-  const [value, setValue] = useState(dateValue);
-
   return (
     <div>
       <select
         name="year"
         id="year"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
+        value={dateValue}
+        onChange={onChange}
         className="border rounded pl-2 py-1 pr-3"
       >
         {children}

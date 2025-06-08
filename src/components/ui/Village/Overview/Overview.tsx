@@ -1,88 +1,60 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import Button from "../../Navbar/Button";
 import Dropdown from "./Dropdown";
 import handleExcel from "@/utils/excel";
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { ModalContext } from "../ModalReport/ModalReport";
+import TableMenu from "../Table/TableMenu";
+import { Village } from "@prisma/client";
 
-export default function Overview() {
+export default function Overview({ village }: { village: Village }) {
   const route = useRouter();
   const { setModal } = useContext(ModalContext);
-
+  const currentDate = new Date();
+  const [selectedYear, setSelectedYear] = useState(
+    currentDate.getFullYear().toString()
+  );
+  const [selectedMonth, setSelectedMonth] = useState(
+    (currentDate.getMonth() + 1).toString()
+  );
   return (
     <div>
       <h1 className="font-bold text-lg text-[#16604B] mb-4">
-        Total Anggaran & Realisasi Desa Bati-Bati
+        Total Anggaran & Realisasi {village.villageName ?? "???"}
       </h1>
-      <p>Terakhir diperbaharui : 6 Mei 2025</p>
-      <div className="flex gap-2 my-5">
-        <Button
-          className="rounded-md bg-[#0093DD] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer"
-          onClick={() => route.replace("/")}
-        >
-          <img
-            src="/assets/Village/VillageMain/arrowleft.svg"
-            className="mr-2"
-            alt=""
-          />
-          <p>Kembali</p>
-        </Button>
-        <Button
-          className="rounded-md bg-[#5DAB2C] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer"
-          onClick={handleExcel}
-        >
-          <p>Unduh</p>
-          <img
-            src="/assets/Village/VillageMain/download.svg"
-            className="ml-2"
-            alt=""
-          />
-        </Button>
-        <Button
-          className="rounded-md bg-[#E20303] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer"
-          onClick={() => setModal(true)}
-        >
-          <img
-            src="/assets/Village/VillageMain/lapor.svg"
-            className="mr-2"
-            alt=""
-          />
-          <p>Lapor</p>
-        </Button>
-        <Button className="rounded-md bg-[#E2E8F0] text-black py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer">
-          <img
-            src="/assets/Village/VillageMain/share.svg"
-            className="mr-2"
-            alt=""
-          />
-          <p>Bagikan</p>
-        </Button>
-      </div>
+      <p>Terakhir diperbaharui : {village.updatedAt.toLocaleString()}</p>
       <div className="flex gap-3">
-        <Dropdown dateValue={"2025"}>
+        <Dropdown
+          dateValue={selectedYear}
+          onChange={(e) => setSelectedYear(e.target.value)}
+        >
           <option value="2023">2023</option>
           <option value="2024">2024</option>
           <option value="2025">2025</option>
           <option value="2026">2026</option>
         </Dropdown>
 
-        <Dropdown dateValue={"Juni"}>
-          <option value="Januari">Januari</option>
-          <option value="Februari">Februari</option>
-          <option value="Maret">Maret</option>
-          <option value="April">April</option>
-          <option value="Mei">Mei</option>
-          <option value="Juni">Juni</option>
-          <option value="Juli">Juli</option>
-          <option value="Agustus">Agustus</option>
-          <option value="September">September</option>
-          <option value="Oktober">Oktober</option>
-          <option value="November">November</option>
-          <option value="Desember">Desember</option>
+        <Dropdown
+          dateValue={selectedMonth}
+          onChange={(e) => setSelectedMonth(e.target.value)}
+        >
+          <option value="1">Januari</option>
+          <option value="2">Februari</option>
+          <option value="3">Maret</option>
+          <option value="4">April</option>
+          <option value="5">Mei</option>
+          <option value="6">Juni</option>
+          <option value="7">Juli</option>
+          <option value="8">Agustus</option>
+          <option value="9">September</option>
+          <option value="10">Oktober</option>
+          <option value="11">November</option>
+          <option value="12">Desember</option>
         </Dropdown>
       </div>
+
+      <TableMenu></TableMenu>
     </div>
   );
 }
