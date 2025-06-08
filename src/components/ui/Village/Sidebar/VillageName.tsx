@@ -1,6 +1,7 @@
 import Image from "next/image";
 
-export default function VillageName() {
+export default function VillageName({villageName,province,regency,subDistrict}: {villageName: String, province: String , regency:string, subDistrict: String}) {
+
   return (
     <div className="flex">
       <div>
@@ -14,10 +15,10 @@ export default function VillageName() {
       </div>
       <div className="ml-4">
         <h1 className="font-semibold text-[#16604B] text-3xl">
-          Desa Bati-Bati
+          {villageName}
         </h1>
         <p className=" text-gray-900 w-full">
-          Kecamatan Bati-Bati, Kabupaten Tanah Laut, Provinsi Kalimantan
+          Kecamatan {subDistrict}, Kabupaten {regency}, Provinsi {province}
           Selatan.
         </p>
       </div>

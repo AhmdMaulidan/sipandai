@@ -1,32 +1,49 @@
 "use client";
 
-import { villages } from "@/services/village";
-import { toPathName } from "@/utils/pathname";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 export default function Search() {
+  const params = useParams();
   const [search, setSearch] = useState("");
+  const [villages, setVillages] = useState<any[]>([]);
   const [recommendationBar, setRecommendationBar] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
   const route = useRouter();
+  useEffect(() => {
+    const fetchVillages = async () => {
+      try {
+        const response = await fetch(`/api/villages?exclude=${params.name}`);
+        const data = await response.json();
+        setVillages(data);
+      } catch (error) {
+        console.error("Error fetching villages:", error);
+        setVillages([]);
+      }
+    };
 
+    fetchVillages();
+  }, []);
   const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearch(e.target.value);
   };
 
-  const filteredVillages = villages.filter((village) => {
-    const result = village.toLowerCase().includes(search.toLowerCase());
+  const filteredVillages = villages.filter(
+    (village: { villageName: string }) => {
+      const result = village.villageName
+        .toLowerCase()
+        .includes(search.toLowerCase());
 
-    if (result) {
-      return result;
+      if (result) {
+        return result;
+      }
     }
-  });
+  );
 
   const handleSearch = () => {
     if (search.length > 0) {
-      const path = toPathName(search);
+      const path = search;
       route.push(`/village/${path}`);
     }
   };
@@ -60,16 +77,16 @@ export default function Search() {
         {recommendationBar && filteredVillages.length > 0 && (
           <div className="bg-stone-100 h-fit w-11/12 px-4 py-3 rounded-sm absolute mt-5 right-1/2 translate-x-1/2">
             <ul className="flex flex-col gap-2">
-              {filteredVillages.map((desa, index) => (
+              {filteredVillages.map((desa: any, index: number) => (
                 <li
                   key={index}
                   className="text-gray-500 font-semibold cursor-pointer hover:text-blue-400"
                   onClick={() => {
-                    setSearch(desa);
+                    setSearch(desa.slug);
                     setRecommendationBar(false);
                   }}
                 >
-                  {desa}
+                  {desa.villageName}
                 </li>
               ))}
             </ul>
