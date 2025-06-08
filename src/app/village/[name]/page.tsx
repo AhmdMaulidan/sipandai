@@ -1,10 +1,9 @@
 import { notFound } from "next/navigation";
 import { allowed } from "@/utils/pathname";
-import { use } from "react";
 import Desa from "@/components/pages/Desa";
 
-export default function Village({ params }: { params: any }) {
-  const { name }: any = use(params);
+export default function Village({ params }: { params: {name : string} }) {
+  const name = params.name;
 
   if (!allowed.includes(name)) {
     notFound();
