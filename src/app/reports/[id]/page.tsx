@@ -1,7 +1,9 @@
+import Laporan from "@/components/pages/Laporan";
+
 export default function Report() {
   return (
-    <div>
-      <h1>INi isi laporan</h1>
+    <div className="bg-[#EEF0F2] min-h-screen pb-4">
+      <Laporan></Laporan>
     </div>
   );
 }
