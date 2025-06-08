@@ -4,13 +4,18 @@ export default function SideNav({
   title,
   logo,
   arrow,
+  onClick,
 }: {
   title: string;
   logo: string;
   arrow?: string | null;
+  onClick?: () => void | null;
 }) {
   return (
-    <div className="flex items-center justify-between bg-white py-3 pl-3 pr-6 rounded-lg mb-2">
+    <div
+      className="flex items-center justify-between bg-white py-3 pl-3 pr-6 rounded-lg mb-2 cursor-pointer"
+      onClick={onClick}
+    >
       <div className="flex items-center justify-center">
         <Image
           src={`/assets/Village/${logo}.svg`}

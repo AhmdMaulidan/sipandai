@@ -2,7 +2,7 @@ import Image from "next/image";
 
 export default function Footer() {
   return (
-    <div className="bg-[#61CDB0] text-white pt-1 pb-3 px-10 mb-6 mt-12 rounded-2xl mx-15">
+    <div className="bg-[#61CDB0] text-white pt-0.5 pb-2 px-10 mb-6 mt-12 rounded-2xl mx-15">
       <div className="flex items-center">
         <div className="flex justify-center items-start">
           <Image
@@ -14,7 +14,7 @@ export default function Footer() {
           <div className="pt-2 ml-3">
             <h2 className="font-semibold text-lg">TAHUKAH KAMU ?</h2>
             <p className="text-2xl font-semibold w-[80%]">
-              Kamu bisa bertanya apa saja terkait alokasi anggaran dan realisasi
+              Kamu bisa melihat alokasi anggaran dan realisasi
               apa aja yang udah di lakukan melalui website kita
             </p>
           </div>

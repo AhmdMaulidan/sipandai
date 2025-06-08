@@ -12,10 +12,9 @@ export default auth((req) => {
 
   const authRoutes = ["/login", "/register"];
   const userRoutes = ["/profle"];
-  const pemerintahRoutes = ["/add-table"]; 
-  const auditorRoutes = ["/check-table", "/check-table/[id]"]; 
+  const pemerintahRoutes = ["/add-table"];
+  const auditorRoutes = ["/check-table", "/check-table/[id]"];
 
-  
   if (!isLoggedIn && userRoutes.includes(pathname)) {
     return NextResponse.redirect(new URL("/login", req.url));
   }
@@ -40,6 +39,5 @@ export const config = {
   matcher: [
     "/login",
     "/register",
-    //masukkan path path yang ingin di proteksi
   ],
 };

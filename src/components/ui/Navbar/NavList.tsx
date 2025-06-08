@@ -1,3 +1,4 @@
+import { signOut } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -34,15 +35,10 @@ export default function NavList() {
         <Link
           href="/"
           className="border-b-2 border-transparent hover:border-white transition duration-300"
+          onClick={() => signOut()}
         >
-          Informasi Publik
+          LogOut
         </Link>
-        <Image
-          src="/assets/Navbar/downarrow.svg"
-          alt="logo"
-          width={10}
-          height={10}
-        ></Image>
       </li>
     </ul>
   );

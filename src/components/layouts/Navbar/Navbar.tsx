@@ -18,7 +18,12 @@ function Navbar() {
     <>
       <div className="flex justify-between px-10 bg-[#08B786] p-2">
         <div className="flex space-x-5">
-          <Image src="/assets/Navbar/logo-white.svg" alt="logo" width={80} height={60}></Image>
+          <Image
+            src="/assets/Navbar/logo.svg"
+            alt="logo"
+            width={80}
+            height={60}
+          ></Image>
           <i className="text-xl w-75 font-bold text-white pt-2">
             SISTEM PENGAWASAN ANGGARAN DANA DESA
           </i>
@@ -26,15 +31,7 @@ function Navbar() {
         <div className="flex">
           <NavList></NavList>
           <div className="relative flex items-center">
-            <div className="flex items-center space-x-5 ml-6">
-              <Button className="bg-[#4D4E51C2] rounded-md py-[9px] px-4 cursor-pointer">
-                <Image
-                  src="/assets/Navbar/map.svg"
-                  alt="user"
-                  width={16}
-                  height={30}
-                ></Image>
-              </Button>
+            <div className=" ml-6">
               <Image
                 src={"/assets/Navbar/profile.svg"}
                 alt="user"

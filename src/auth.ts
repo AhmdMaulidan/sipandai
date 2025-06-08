@@ -1,13 +1,13 @@
 // auth.ts
-import NextAuth from "next-auth"
-import { PrismaAdapter } from "@auth/prisma-adapter"
-import { prisma } from "@/lib/db"
+import NextAuth from "next-auth";
+import { PrismaAdapter } from "@auth/prisma-adapter";
+import { prisma } from "@/lib/db";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import { LoginSchema } from "./lib/zod";
 import { compareSync } from "bcrypt-ts";
 
-//jangan disentuh kyknya 
+//jangan disentuh kyknya
 export const { auth, signIn, signOut, handlers } = NextAuth({
   adapter: PrismaAdapter(prisma),
   session: {
@@ -15,7 +15,7 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
   },
   secret: process.env.AUTH_SECRET,
   trustHost: true,
-  
+
   providers: [
     Google({
       clientId: process.env.AUTH_GOOGLE_ID!,
@@ -31,12 +31,12 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
         try {
           const validated = LoginSchema.safeParse(credentials);
           if (!validated.success) return null;
-          
+
           const { email, password } = validated.data;
           const user = await prisma.user.findUnique({ where: { email } });
-          
+
           if (!user || !user.password) return null;
-          
+
           const valid = compareSync(password, user.password);
           return valid ? user : null;
         } catch (error) {
@@ -46,7 +46,7 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
       },
     }),
   ],
-  
+
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
@@ -58,15 +58,15 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.id as string;
-        session.user.role= token.role as string;
+        session.user.role = token.role as string;
       }
       return session;
     },
   },
-  
+
   pages: {
     signIn: "/login",
   },
-  
+
   debug: process.env.NODE_ENV === "development",
 });
