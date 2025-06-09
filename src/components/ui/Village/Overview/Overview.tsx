@@ -1,16 +1,18 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import Dropdown from "./Dropdown";
-import handleExcel from "@/utils/excel";
 import { useContext, useState } from "react";
 import { ModalContext } from "../ModalReport/ModalReport";
 import TableMenu from "../Table/TableMenu";
 import { Village } from "@prisma/client";
+import Button from "../../Navbar/Button";
+import handleExcel from "@/utils/excel";
+import { useRouter } from "next/navigation";
 
 export default function Overview({ village }: { village: Village }) {
   const route = useRouter();
   const { setModal } = useContext(ModalContext);
+
   const currentDate = new Date();
   const [selectedYear, setSelectedYear] = useState(
     currentDate.getFullYear().toString()
@@ -23,7 +25,52 @@ export default function Overview({ village }: { village: Village }) {
       <h1 className="font-bold text-lg text-[#16604B] mb-4">
         Total Anggaran & Realisasi {village.villageName ?? "???"}
       </h1>
-      <p>Terakhir diperbaharui : {village.updatedAt.toLocaleString()}</p>
+      <p className="mb-4">
+        Terakhir diperbaharui : {village.updatedAt.toLocaleString()}
+      </p>
+      <div className="flex gap-2 my-5">
+        <Button
+          className="rounded-md bg-[#0093DD] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer"
+          onClick={() => route.replace("/")}
+        >
+          <img
+            src="/assets/Village/VillageMain/arrowleft.svg"
+            className="mr-2"
+            alt=""
+          />
+          <p>Kembali</p>
+        </Button>
+        <Button
+          className="rounded-md bg-[#5DAB2C] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer"
+          onClick={handleExcel}
+        >
+          <p>Unduh</p>
+          <img
+            src="/assets/Village/VillageMain/download.svg"
+            className="ml-2"
+            alt=""
+          />
+        </Button>
+        <Button
+          className="rounded-md bg-[#E20303] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer"
+          onClick={() => setModal(true)}
+        >
+          <img
+            src="/assets/Village/VillageMain/lapor.svg"
+            className="mr-2"
+            alt=""
+          />
+          <p>Lapor</p>
+        </Button>
+        <Button className="rounded-md bg-[#E2E8F0] text-black py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer">
+          <img
+            src="/assets/Village/VillageMain/share.svg"
+            className="mr-2"
+            alt=""
+          />
+          <p>Bagikan</p>
+        </Button>
+      </div>
       <div className="flex gap-3">
         <Dropdown
           dateValue={selectedYear}

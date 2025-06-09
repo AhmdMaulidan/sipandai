@@ -6,7 +6,6 @@ import { signIn } from "@/auth";
 import { prisma } from "./db";
 import { AuthError } from "next-auth";
 
-
 export const signUpCredentials = async (
   prevState: unknown,
   formData: FormData
@@ -16,7 +15,7 @@ export const signUpCredentials = async (
 
   if (!result.success) {
     return {
-      error:result.error.flatten().fieldErrors,
+      error: result.error.flatten().fieldErrors,
     };
   }
 
@@ -31,12 +30,15 @@ export const signUpCredentials = async (
       },
     });
   } catch (err) {
-    return { message: "Failed to register user."};
+    return { message: "Failed to register user." };
   }
-  redirect("/login")
+  redirect("/login");
 };
 
-export const signInCredentials = async (prevState: unknown,formData: FormData) => {
+export const signInCredentials = async (
+  prevState: unknown,
+  formData: FormData
+) => {
   const validatedData = LoginSchema.safeParse(
     Object.fromEntries(formData.entries())
   );
@@ -53,11 +55,11 @@ export const signInCredentials = async (prevState: unknown,formData: FormData) =
     await signIn("credentials", {
       email,
       password,
-      redirectTo: "/",
+      redirect: false,
     });
   } catch (err) {
-    if(err instanceof AuthError) {
-      switch(err.type){
+    if (err instanceof AuthError) {
+      switch (err.type) {
         case "CredentialsSignin":
           return { message: "Invalid email or password." };
         default:
@@ -65,5 +67,18 @@ export const signInCredentials = async (prevState: unknown,formData: FormData) =
       }
     }
   }
-  redirect("/");
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { role: true },
+  });
+
+  // Redirect berdasarkan role (di luar try-catch)
+  if (user?.role === "admin") {
+    redirect("/admin");
+  } else if (user?.role === "auditor") {
+    redirect("/auditor");
+  } else {
+    redirect("/");
+  }
 };

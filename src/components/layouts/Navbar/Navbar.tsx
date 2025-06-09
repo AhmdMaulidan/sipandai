@@ -1,14 +1,16 @@
 "use client";
 
-import Button from "@/components/ui/Navbar/Button";
 import NavList from "@/components/ui/Navbar/NavList";
 import NavModal from "@/components/ui/Navbar/NavModal";
+import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
 function Navbar() {
   const [productModal, setProductModal] = useState(false);
+  const { data, status } = useSession();
+  console.log(data);
 
   const handleModal = () => {
     setProductModal(!productModal);
@@ -16,7 +18,11 @@ function Navbar() {
 
   return (
     <>
-      <div className="flex justify-between px-10 bg-[#08B786] p-2">
+      <div
+        className={`flex justify-between px-10 ${
+          data?.user?.email === "admin@village.gov.id" ? "bg-[#E27303]" : "bg-[#08B786]"
+        } p-2`}
+      >
         <div className="flex space-x-5">
           <Image
             src="/assets/Navbar/logo.svg"
