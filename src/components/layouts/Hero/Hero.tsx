@@ -1,9 +1,16 @@
+"use client";
+
 import Search from "@/components/ui/Hero/Search";
 import Square from "@/components/ui/Hero/Square";
+import { useSession } from "next-auth/react";
 
 export default function Hero() {
+  const { data, status } = useSession();
+
   return (
-    <main className="bg-gradient-to-b from-[#08B786] to-white h-[75vh] pt-10">
+    <main
+      className={`bg-gradient-to-b ${data?.user?.email === "admin@village.gov.id" ? `from-[#E27303]` : `from-[#08B786]`} to-white h-[75vh] pt-10`}
+    >
       <div className="mx-auto w-[38%]">
         <Search></Search>
       </div>

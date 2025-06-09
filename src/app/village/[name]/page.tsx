@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import Desa from "@/components/pages/Desa";
 
-export default async function Village({ params }: { params: {name : string} }) {
-  const name = await params.name;
+export default function Village({ params }: { params: { name: string } }) {
+  const name = params.name;
   if (!name) {
     notFound();
   }
