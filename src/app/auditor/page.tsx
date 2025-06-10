@@ -1,5 +1,14 @@
-import Beranda from "@/components/pages/Beranda";
+import { auth } from "@/auth";
+import Hero from "@/components/layouts/Hero/Hero";
+import { statistikAuditor, titleAuditorHero } from "@/utils/hero-props";
 
-export default function Home() {
-  return <Beranda></Beranda>;
+export default async function Home() {
+  const session = await auth();
+  return (
+    <Hero
+      role={session?.user.role || "auditor"}
+      statistik={statistikAuditor}
+      title={titleAuditorHero}
+    ></Hero>
+  );
 }

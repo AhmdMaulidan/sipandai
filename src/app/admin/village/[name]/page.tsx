@@ -1,7 +1,11 @@
 import { notFound } from "next/navigation";
 import Desa from "@/components/pages/Desa";
 
-export default function PemerintahVillage({ params }: { params: { name: string } }) {
+export default function PemerintahVillage({
+  params,
+}: {
+  params: { name: string };
+}) {
   const name = params.name;
   if (!name) {
     notFound();

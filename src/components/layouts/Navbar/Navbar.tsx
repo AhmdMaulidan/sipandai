@@ -2,42 +2,37 @@
 
 import NavList from "@/components/ui/Navbar/NavList";
 import NavModal from "@/components/ui/Navbar/NavModal";
-import { useSession } from "next-auth/react";
+import getBgColor from "@/utils/colors";
+import { SessionProvider } from "next-auth/react";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
-function Navbar() {
+function Navbar({ role }: { role: string }) {
   const [productModal, setProductModal] = useState(false);
-  const { data, status } = useSession();
-  console.log(data);
-
   const handleModal = () => {
     setProductModal(!productModal);
   };
 
   return (
-    <>
-      <div
-        className={`flex justify-between px-10 ${
-          data?.user?.email === "admin@village.gov.id" ? "bg-[#E27303]" : "bg-[#08B786]"
-        } p-2`}
-      >
+    <SessionProvider>
+      <div className={`flex justify-between px-10 ${getBgColor(role)} p-2`}>
         <div className="flex space-x-5">
           <Image
             src="/assets/Navbar/logo.svg"
             alt="logo"
             width={80}
             height={60}
-          ></Image>
+          />
           <i className="text-xl w-75 font-bold text-white pt-2">
             SISTEM PENGAWASAN ANGGARAN DANA DESA
           </i>
         </div>
         <div className="flex">
-          <NavList></NavList>
+          <NavList />
           <div className="relative flex items-center">
-            <div className=" ml-6">
+            <div className="ml-6">
               <Image
                 src={"/assets/Navbar/profile.svg"}
                 alt="user"
@@ -45,7 +40,7 @@ function Navbar() {
                 height={30}
                 className="cursor-pointer"
                 onClick={handleModal}
-              ></Image>
+              />
             </div>
             {productModal && (
               <NavModal>
@@ -55,7 +50,7 @@ function Navbar() {
                     alt="user"
                     width={26}
                     height={30}
-                  ></Image>
+                  />
                   <span className="ml-[5px]">Registrasi</span>
                 </Link>
                 <Link href="/login" className="font-semibold w-full flex">
@@ -64,7 +59,7 @@ function Navbar() {
                     alt="user"
                     width={20}
                     height={30}
-                  ></Image>
+                  />
                   <span className="ml-[12px]">Login</span>
                 </Link>
               </NavModal>
@@ -72,7 +67,7 @@ function Navbar() {
           </div>
         </div>
       </div>
-    </>
+    </SessionProvider>
   );
 }
 

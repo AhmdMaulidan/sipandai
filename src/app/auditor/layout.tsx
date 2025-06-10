@@ -1,7 +1,16 @@
-export default function PemerintahLayout() {
+import { auth } from "@/auth";
+import Navbar from "@/components/layouts/Navbar/Navbar";
+
+export default async function VillageLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const session = await auth();
   return (
-    <div>
-      <h1>pemerintah</h1>
-    </div>
-  )
+    <>
+      <Navbar role={session?.user.role || 'auditor'} />
+      {children}
+    </>
+  );
 }
