@@ -4,7 +4,7 @@ import Link from "next/link";
 export default function NavList() {
   const { data, status } = useSession();
 
-  return (
+  return (  
     <ul className="flex justify-center items-center gap-10 text-white font-semibold text-md">
       <li>
         <Link href="/">Beranda</Link>

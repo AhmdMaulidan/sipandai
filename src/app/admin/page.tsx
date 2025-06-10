@@ -1,5 +1,6 @@
-import Beranda from "@/components/pages/Beranda";
+import Hero from "@/components/layouts/Hero/Hero";
+
 
 export default function Home() {
-  return <Beranda></Beranda>;
+  return <Hero />;
 }

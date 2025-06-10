@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { signIn } from "@/auth";
 import { prisma } from "./db";
 import { AuthError } from "next-auth";
+import { revalidatePath } from "next/cache";
 
 export const signUpCredentials = async (
   prevState: unknown,
@@ -72,13 +73,6 @@ export const signInCredentials = async (
     where: { email },
     select: { role: true },
   });
-
-  // Redirect berdasarkan role (di luar try-catch)
-  if (user?.role === "admin") {
-    redirect("/admin");
-  } else if (user?.role === "auditor") {
-    redirect("/auditor");
-  } else {
-    redirect("/");
-  }
+  revalidatePath("/");
+  redirect("/");
 };

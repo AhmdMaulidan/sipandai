@@ -1,6 +1,14 @@
 import type { Prisma } from '@prisma/client';
 import { ReactNode } from 'react';
 
+import 'next-auth';
+
+declare module 'next-auth' {
+  interface Session {
+    user: User
+  }
+}
+export type Role = 'admin' | 'user' | 'auditor' | '';
 export interface User {
   id: string;
   name: string | null;
@@ -8,7 +16,7 @@ export interface User {
   emailVerified: Date | null;
   image: string | null;
   accounts: Account[];
-  role: string;
+  role: Role;
   password?: string | null; // Optional to reflect it might not always be selected
   comment: VillageComment[];
   createdAt: Date;

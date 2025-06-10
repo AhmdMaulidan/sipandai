@@ -1,6 +1,5 @@
 import Komentar from "@/components/ui/Village/Komentar/Komentar";
 import Overview from "@/components/ui/Village/Overview/Overview";
-import TableMenu from "@/components/ui/Village/Table/TableMenu";
 import { Village } from "@prisma/client";
 
 export default function VillageMain({ village }: { village: Village }) {

@@ -15,7 +15,9 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
   },
   secret: process.env.AUTH_SECRET,
   trustHost: true,
-
+  pages: {
+    signIn: "/login",
+  },
   providers: [
     Google({
       clientId: process.env.AUTH_GOOGLE_ID!,
@@ -62,10 +64,6 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
       }
       return session;
     },
-  },
-
-  pages: {
-    signIn: "/login",
   },
 
   debug: process.env.NODE_ENV === "development",
