@@ -27,7 +27,7 @@ export default function Square({
         width={45}
         height={100}
       ></Image>
-      <h2 className={`text-${hexa} text-md font-bold text-lg text-center mt-3`}>
+      <h2 className={`${hexa} text-md font-bold text-lg text-center mt-3`}>
         {title}
       </h2>
 

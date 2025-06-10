@@ -1,17 +1,30 @@
+import { auth } from "@/auth";
 import Komentar from "@/components/ui/Village/Komentar/Komentar";
+import AdminOverview from "@/components/ui/Village/Overview/AdminOverview";
 import Overview from "@/components/ui/Village/Overview/Overview";
 import { Village } from "@prisma/client";
 
-export default function VillageMain({ village }: { village: Village }) {
+export default async function VillageMain({ village }: { village: Village }) {
+  const session = await auth();
   return (
     <>
       <div className="w-9/12">
-        <div className="bg-white rounded-lg ml-4 py-3 px-7">
-          <Overview village={village}></Overview>
-        </div>
-        <div className="ml-7 mt-7">
-          <Komentar></Komentar>
-        </div>
+        {session?.user.role === "admin" ? (
+          <>
+            <div className="bg-white rounded-lg ml-4 py-3 px-7">
+              <AdminOverview></AdminOverview>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="bg-white rounded-lg ml-4 py-3 px-7">
+              <Overview village={village}></Overview>
+            </div>
+            <div className="ml-7 mt-7">
+              <Komentar></Komentar>
+            </div>
+          </>
+        )}
       </div>
     </>
   );

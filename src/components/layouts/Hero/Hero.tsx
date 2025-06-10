@@ -62,26 +62,26 @@ export default function Hero({
               countEnd={statistik[0]}
               title={title[0]}
               image="admindirect"
-              hexa="[#E27303]"
+              hexa="text-[#E27303]"
               onClick={handleClick}
             />
             <Square
               countEnd={statistik[1]}
               title={title[1]}
-              hexa="[#E27303]"
+              hexa="text-[#E27303]"
               image="adminchart"
             />
             <Square
               countEnd={statistik[2]}
               title={title[2]}
-              hexa="[#E27303]"
+              hexa="text-[#E27303]"
               image="adminmoney"
             />
             <Square
               countEnd={statistik[3]}
               title={title[3]}
               image="adminbag"
-              hexa="[#E27303]"
+              hexa="text-[#E27303]"
             />
           </div>
         </main>
@@ -101,25 +101,25 @@ export default function Hero({
               countEnd={statistik[0]}
               title={title[0]}
               image="home"
-              hexa="[#1177A7]"
+              hexa="text-[#1177A7]"
             />
             <Square
               countEnd={statistik[1]}
               title={title[1]}
               image="chart"
-              hexa="[#1177A7]"
+              hexa="text-[#1177A7]"
             />
             <Square
               countEnd={statistik[2]}
               title={title[2]}
               image="money"
-              hexa="[#1177A7]"
+              hexa="text-[#1177A7]"
             />
             <Square
               countEnd={statistik[3]}
               title={title[3]}
               image="bag"
-              hexa="[#1177A7]"
+              hexa="text-[#1177A7]"
             />
           </div>
         </main>
@@ -142,25 +142,25 @@ export default function Hero({
               countEnd={83971}
               title={title[0]}
               image="home"
-              hexa="[#16604B]"
+              hexa="text-[#16604B]"
             />
             <Square
               countEnd={71}
               title={title[1]}
               image="chart"
-              hexa="[#16604B]"
+              hexa="text-[#16604B]"
             />
             <Square
               countEnd={131}
               title={title[2]}
               image="money"
-              hexa="[#16604B]"
+              hexa="text-[#16604B]"
             />
             <Square
               countEnd={246}
               title={title[3]}
               image="bag"
-              hexa="[#16604B]"
+              hexa="text-[#16604B]"
             />
           </div>
         </main>
