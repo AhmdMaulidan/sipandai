@@ -2,7 +2,7 @@ const statistikUser = [83971, 71, 131, 246];
 
 const statistikAdmin = [null, 98, 96, 98];
 
-const statistikAuditor = [null, 203, 171, 98];
+const statistikAuditor = [2233, 671, 96, 374];
 
 const titleUserHero = [
   "Jumlah Desa",
@@ -17,10 +17,17 @@ const titleAdminHero = [
   "Realisasi Belanja 2025",
 ];
 const titleAuditorHero = [
-  "AUDIT WITH AI",
-  "Desa tidak submit laporan",
-  "Desa Laporan Masyarakat",
-  "Realisasi Pembiayaan 2025",
+  "Desa Laporan Masyarakat 2025",
+  "Desa tidak submit laporan 2025",
+  "Laporan Masyarakat Teratasi 2025",
+  "Laporan RKPDes & APBDes 2025",
 ];
 
-export { statistikUser, statistikAdmin, statistikAuditor, titleUserHero, titleAdminHero, titleAuditorHero };
+export {
+  statistikUser,
+  statistikAdmin,
+  statistikAuditor,
+  titleUserHero,
+  titleAdminHero,
+  titleAuditorHero,
+};

@@ -4,13 +4,14 @@ import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-export default function Search() {
+export default function Search({ role }: { role?: string }) {
   const params = useParams();
   const [search, setSearch] = useState("");
   const [villages, setVillages] = useState<any[]>([]);
   const [recommendationBar, setRecommendationBar] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
   const route = useRouter();
+
   useEffect(() => {
     const fetchVillages = async () => {
       try {
@@ -67,7 +68,9 @@ export default function Search() {
           ref={ref}
         />
         <Image
-          src="/assets/Hero/search.svg"
+          src={`/assets/Hero/${
+            role === "auditor" ? "auditorsearch" : "search"
+          }.svg`}
           alt="search"
           width={33}
           height={20}

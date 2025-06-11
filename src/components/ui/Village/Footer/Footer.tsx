@@ -6,7 +6,7 @@ export default async function Footer() {
   return (
     <div
       className={` ${
-        session?.user.role === "admin" ? "bg-[#F39C13]" : "bg-[#08B786]"
+        session?.user.role === "admin" ? "bg-[#E6A360]" : "bg-[#08B786]"
       } text-white pt-0.5 pb-2 px-10 mb-6 mt-12 rounded-2xl`}
     >
       <div className="flex items-center">

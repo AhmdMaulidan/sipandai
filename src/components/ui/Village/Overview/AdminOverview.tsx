@@ -7,10 +7,18 @@ import AdminTable from "../Table/Admin/AdminTable";
 import { ModalInputContext } from "../ModalReport/ModalInput";
 import InputTable from "../Table/Admin/InputTable";
 import {
+  bidangPelaksanaanPembangunanDesa,
+  bidangPemberdayaanMasyarakat,
+  bidangPembinaanKemasyarakatan,
+  bidangPenyelenggaraanPemerintahanDesa,
+  penanggulanganBencanaKeadaanDaruratdanMendesak,
   pendapatanAsli,
   pendapatanLain,
+  penerimaanPembiayaan,
+  pengeluaranPembiayaan,
   transfer,
 } from "@/services/adminTable";
+import { useRouter } from "next/navigation";
 
 export default function AdminOverview() {
   const { setModal } = useContext(ModalInputContext);
@@ -18,6 +26,7 @@ export default function AdminOverview() {
   const [table, setTable] = useState(false);
   const [activeTable, setActiveTable] = useState("Pendapatan");
 
+  const route = useRouter();
   const currentDate = new Date();
   const [selectedYear, setSelectedYear] = useState(
     currentDate.getFullYear().toString()
@@ -81,11 +90,12 @@ export default function AdminOverview() {
               </h1>
 
               <InputTable
-                pendapatanAsli={pendapatanAsli}
-                transfer={transfer}
-                pendapatanLain={pendapatanLain}
-                length={3}
-              ></InputTable>
+                sections={[
+                  { judul: "Pendapatan Asli Desa", rows: pendapatanAsli },
+                  { judul: "Transfer", rows: transfer },
+                  { judul: "Pendapatan Lain-lain", rows: pendapatanLain },
+                ]}
+              />
             </div>
           )}
 
@@ -96,11 +106,30 @@ export default function AdminOverview() {
               </h1>
 
               <InputTable
-                pendapatanAsli={pendapatanAsli}
-                transfer={transfer}
-                pendapatanLain={pendapatanLain}
-                length={3}
-              ></InputTable>
+                sections={[
+                  {
+                    judul: "Bidang Penyelenggaraan Pemerintahan Desa",
+                    rows: bidangPenyelenggaraanPemerintahanDesa,
+                  },
+                  {
+                    judul: "Bidang Pelaksanaan Pembangunan Desa",
+                    rows: bidangPelaksanaanPembangunanDesa,
+                  },
+                  {
+                    judul: "Bidang Pembinaan Kemasyarakatan",
+                    rows: bidangPembinaanKemasyarakatan,
+                  },
+                  {
+                    judul: "Bidang Pemberdayaan Masyarakat",
+                    rows: bidangPemberdayaanMasyarakat,
+                  },
+                  {
+                    judul:
+                      "Penanggulangan Bencana, Keadaan Darurat dan Mendesak",
+                    rows: penanggulanganBencanaKeadaanDaruratdanMendesak,
+                  },
+                ]}
+              />
             </div>
           )}
 
@@ -111,33 +140,49 @@ export default function AdminOverview() {
               </h1>
 
               <InputTable
-                pendapatanAsli={pendapatanAsli}
-                transfer={transfer}
-                pendapatanLain={pendapatanLain}
-                length={3}
-              ></InputTable>
+                sections={[
+                  {
+                    judul: "Penerimaan Pembiayaan",
+                    rows: penerimaanPembiayaan,
+                  },
+                  {
+                    judul: "Pengeluaran Pembiayaan",
+                    rows: pengeluaranPembiayaan,
+                  },
+                ]}
+              />
+
+              <div className="flex justify-end items-center gap-3">
+                <Button
+                  className="rounded-md bg-red-500 text-white py-2 px-4 font-semibold flex justify-around items-center w-2/8 cursor-pointer"
+                  onClick={() => console.log("Reset")}
+                >
+                  <p>Reset</p>
+                </Button>
+
+                <Button
+                  className="rounded-md bg-blue-500 text-white py-2 px-4 font-semibold flex justify-around items-center w-2/8 cursor-pointer"
+                  onClick={() => console.log("Submit")}
+                >
+                  <p>Simpan</p>
+                </Button>
+              </div>
             </div>
           )}
-
-         <div className="flex justify-end items-center gap-3">
-           <Button
-            className="rounded-md bg-red-500 text-white py-2 px-4 font-semibold flex justify-around items-center w-2/8 cursor-pointer"
-            onClick={() => console.log("Batal")}
-          >
-            <p>Batal</p>
-          </Button>
-
-          <Button
-            className="rounded-md bg-blue-500 text-white py-2 px-4 font-semibold flex justify-around items-center w-2/8 cursor-pointer"
-            onClick={() => console.log("Submit")}
-          >
-            <p>Simpan</p>
-          </Button>
-         </div>
         </>
       ) : (
         <>
-          <div className=" my-5">
+          <div className=" my-5 flex gap-3">
+            <Button
+              className="rounded-md bg-[#2663a4] text-white py-2 px-4 font-semibold flex justify-around items-center w-1/8 cursor-pointer"
+              onClick={() => route.back()}
+            >
+              <img
+                src="/assets/Village/VillageMain/arrowleft.svg"
+                alt=""
+              />
+              <p>Keluar</p>
+            </Button>
             <Button
               className="rounded-md bg-[#5DAB2C] text-white py-2 px-4 font-semibold flex justify-around items-center w-2/8 cursor-pointer"
               onClick={() => setModal(true)}

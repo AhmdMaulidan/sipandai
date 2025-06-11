@@ -93,32 +93,35 @@ export default function Hero({
             role
           )} to-white h-[75vh] pt-10 transition-all duration-700 ease-in-out`}
         >
+          <div className="mx-auto w-[38%]">
+            <Search role={role}/>
+          </div>
           <h1 className="text-4xl font-bold text-white text-center mt-8 tracking-wide">
-            Desa Bati-Bati
+            Audit Anggaran dan Realisasi Dana Desa
           </h1>
           <div className="flex justify-center gap-9 mt-12">
             <Square
               countEnd={statistik[0]}
               title={title[0]}
-              image="home"
+              image="auditorlapor"
               hexa="text-[#1177A7]"
             />
             <Square
               countEnd={statistik[1]}
               title={title[1]}
-              image="chart"
+              image="auditortelat"
               hexa="text-[#1177A7]"
             />
             <Square
               countEnd={statistik[2]}
               title={title[2]}
-              image="money"
+              image="auditorlapor"
               hexa="text-[#1177A7]"
             />
             <Square
               countEnd={statistik[3]}
               title={title[3]}
-              image="bag"
+              image="auditortelat"
               hexa="text-[#1177A7]"
             />
           </div>

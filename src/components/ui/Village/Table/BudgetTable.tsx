@@ -79,7 +79,7 @@ export default function BudgetTable() {
           </tbody>
         </table>
       ) : (
-        <div className="text-black">Loading...</div>
+        <div className="text-black">Not Found</div>
       )}
     </>
   );

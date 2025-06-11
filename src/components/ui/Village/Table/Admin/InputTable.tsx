@@ -2,22 +2,18 @@ import { useEffect, useState } from "react";
 import Table from "./Table";
 
 export default function InputTable({
-  pendapatanAsli,
-  transfer,
-  pendapatanLain,
-}: any) {
-  const [data, setData] = useState<any[]>([]); // array dari semua data
+  sections = [], // array of { judul: string, rows: object[] }
+}: {
+  sections: { judul: string; rows: any[] }[];
+}) {
+  const [data, setData] = useState<any[]>([]);
   const [editRow, setEditRow] = useState<string | null>(null);
 
   useEffect(() => {
-    setData([
-      { rows: [...pendapatanAsli] },
-      { rows: [...transfer] },
-      { rows: [...pendapatanLain] },
-    ]);
-  }, [pendapatanAsli, transfer, pendapatanLain]);
+    setData(sections);
+  }, [sections]);
 
-  const handleChange1 = (id: string, field: string, value: string) => {
+  const handleChange = (id: string, field: string, value: string) => {
     const updated = data.map((table) => ({
       ...table,
       rows: table.rows.map((item: any) =>
@@ -41,7 +37,7 @@ export default function InputTable({
           data={section.rows}
           editRow={editRow}
           setEditRow={setEditRow}
-          handleChange={handleChange1}
+          handleChange={handleChange}
           handleSave={handleSave}
         />
       ))}

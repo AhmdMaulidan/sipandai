@@ -45,7 +45,7 @@ export default function Square({
             </div>
           ) : (
             <div className="flex items-end space-x-1 mt-5">
-              {countEnd > 1000 ? (
+              {countEnd > 300 ? (
                 <CountUp
                   end={countEnd}
                   duration={3}
