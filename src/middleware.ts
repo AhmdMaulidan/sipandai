@@ -1,35 +1,24 @@
 import { auth } from "@/auth";
 import { NextResponse } from "next/server";
 
-type User = {
-  role?: "pemerintah" | "auditor" | string;
-};
-
 export default auth((req) => {
-  const user = req.auth?.user as User | undefined;
-  const isLoggedIn = !!user;
   const { pathname } = req.nextUrl;
 
-  const authRoutes = ["/login", "/register"];
-  const userRoutes = ["/profle"];
-  const pemerintahRoutes = ["/add-table"];
-  const auditorRoutes = ["/check-table", "/check-table/[id]"];
+  if (pathname === "/login") {
+    return NextResponse.next();
+  }
 
-  if (!isLoggedIn && userRoutes.includes(pathname)) {
+  type User = {
+    role?: "admin" | "auditor" | string;
+  };
+
+  const user = req.auth?.user as User | undefined;
+  const isLoggedIn = !!user;
+
+  // Jika belum login, redirect ke login
+  if (!isLoggedIn) {
+    console.log("belum login");
     return NextResponse.redirect(new URL("/login", req.url));
-  }
-
-  if (isLoggedIn && user.role) {
-    if (user.role !== "pemerintah" && pemerintahRoutes.includes(pathname)) {
-      return NextResponse.redirect(new URL("/", req.url));
-    }
-    if (user.role !== "auditor" && auditorRoutes.includes(pathname)) {
-      return NextResponse.redirect(new URL("/", req.url));
-    }
-  }
-
-  if (isLoggedIn && authRoutes.includes(pathname)) {
-    return NextResponse.redirect(new URL("/", req.url));
   }
 
   return NextResponse.next();
@@ -37,7 +26,10 @@ export default auth((req) => {
 
 export const config = {
   matcher: [
-    "/login",
-    "/register",
+    "/reports/:id",
+    "/village/:name",
+    "/admin",
+    "/auditor",
+    "/admin/village/:name",
   ],
 };

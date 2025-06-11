@@ -1,15 +1,16 @@
 "use client";
+
 import NavList from "@/components/ui/Navbar/NavList";
 import NavModal from "@/components/ui/Navbar/NavModal";
 import getBgColor from "@/utils/colors";
-import { SessionProvider, useSession } from "next-auth/react";
+import { SessionProvider } from "next-auth/react";
+
 import Image from "next/image";
 import Link from "next/link";
-import {  useState } from "react";
+import { useState } from "react";
 
-function Navbar({role}: {role : string}) {
+function Navbar({ role }: { role: string }) {
   const [productModal, setProductModal] = useState(false);
-  
   const handleModal = () => {
     setProductModal(!productModal);
   };

@@ -1,8 +1,14 @@
+import { auth } from "@/auth";
 import Image from "next/image";
 
-export default function Footer() {
+export default async function Footer() {
+  const session = await auth();
   return (
-    <div className="bg-[#61CDB0] text-white pt-0.5 pb-2 px-10 mb-6 mt-12 rounded-2xl">
+    <div
+      className={` ${
+        session?.user.role === "admin" ? "bg-[#F39C13]" : "bg-[#08B786]"
+      } text-white pt-0.5 pb-2 px-10 mb-6 mt-12 rounded-2xl`}
+    >
       <div className="flex items-center">
         <div className="flex justify-center items-start">
           <Image

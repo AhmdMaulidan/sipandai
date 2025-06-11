@@ -69,10 +69,6 @@ export const signInCredentials = async (
     }
   }
 
-  const user = await prisma.user.findUnique({
-    where: { email },
-    select: { role: true },
-  });
   revalidatePath("/");
   redirect("/");
 };
