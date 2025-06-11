@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 
 export default function AdminTable({ setTable }: { setTable: any }) {
+  const [final, setFinal] = useState(false);
   const [laporanData, setLaporanData] = useState([
     {
       id: 1,
@@ -99,7 +100,23 @@ export default function AdminTable({ setTable }: { setTable: any }) {
                 {laporan.tanggal}
               </td>
               <td className="py-1 px-3 border border-gray-200">
-                {laporan.final}
+                {final ? (
+                  <Image
+                    src={"/assets/Village/VillageMain/admincheck.svg"}
+                    alt="check"
+                    width={40}
+                    height={40}
+                    className="mx-auto cursor-pointer"
+                  ></Image>
+                ) : (
+                  <Image
+                    src={"/assets/Village/VillageMain/admincross.svg"}
+                    alt="cross"
+                    width={40}
+                    height={40}
+                    className="mx-auto cursor-pointer"
+                  ></Image>
+                )}
               </td>
             </tr>
           ))}

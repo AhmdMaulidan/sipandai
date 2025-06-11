@@ -2,11 +2,7 @@
 
 import Dropdown from "./Dropdown";
 import { useContext, useState } from "react";
-import { ModalContext } from "../ModalReport/ModalReport";
-import { Village } from "@prisma/client";
 import Button from "../../Navbar/Button";
-import handleExcel from "@/utils/excel";
-import { useRouter } from "next/navigation";
 import AdminTable from "../Table/Admin/AdminTable";
 import { ModalInputContext } from "../ModalReport/ModalInput";
 import InputTable from "../Table/Admin/InputTable";
@@ -17,7 +13,6 @@ import {
 } from "@/services/adminTable";
 
 export default function AdminOverview() {
-  const route = useRouter();
   const { setModal } = useContext(ModalInputContext);
 
   const [table, setTable] = useState(false);
@@ -85,39 +80,60 @@ export default function AdminOverview() {
                 1. Pendapatan
               </h1>
 
-              <InputTable></InputTable>
+              <InputTable
+                pendapatanAsli={pendapatanAsli}
+                transfer={transfer}
+                pendapatanLain={pendapatanLain}
+                length={3}
+              ></InputTable>
             </div>
           )}
 
-          {/* {activeTable === "Belanja" && (
+          {activeTable === "Belanja" && (
             <div>
               <h1 className="font-bold text-lg text-[#E27303] mt-8 mb-4 ">
-                1. Pendapatan
+                2. Belanja
               </h1>
 
-              {Array.from({ length: pendapatanData.length }).map((_, index) => (
-                <InputTable
-                  key={index}
-                  initialData={pendapatanData}
-                ></InputTable>
-              ))}
+              <InputTable
+                pendapatanAsli={pendapatanAsli}
+                transfer={transfer}
+                pendapatanLain={pendapatanLain}
+                length={3}
+              ></InputTable>
             </div>
           )}
 
           {activeTable === "Pembiayaan" && (
             <div>
               <h1 className="font-bold text-lg text-[#E27303] mt-8 mb-4 ">
-                1. Pendapatan
+                3. Pembiayaan
               </h1>
 
-              {Array.from({ length: pendapatanData.length }).map((_, index) => (
-                <InputTable
-                  key={index}
-                  initialData={pendapatanData}
-                ></InputTable>
-              ))}
+              <InputTable
+                pendapatanAsli={pendapatanAsli}
+                transfer={transfer}
+                pendapatanLain={pendapatanLain}
+                length={3}
+              ></InputTable>
             </div>
-          )} */}
+          )}
+
+         <div className="flex justify-end items-center gap-3">
+           <Button
+            className="rounded-md bg-red-500 text-white py-2 px-4 font-semibold flex justify-around items-center w-2/8 cursor-pointer"
+            onClick={() => console.log("Batal")}
+          >
+            <p>Batal</p>
+          </Button>
+
+          <Button
+            className="rounded-md bg-blue-500 text-white py-2 px-4 font-semibold flex justify-around items-center w-2/8 cursor-pointer"
+            onClick={() => console.log("Submit")}
+          >
+            <p>Simpan</p>
+          </Button>
+         </div>
         </>
       ) : (
         <>
