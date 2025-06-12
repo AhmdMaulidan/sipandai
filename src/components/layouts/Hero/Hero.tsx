@@ -107,15 +107,15 @@ export default function Hero({
               hexa="text-[#1177A7]"
             />
             <Square
-              countEnd={statistik[1]}
-              title={title[1]}
-              image="auditortelat"
-              hexa="text-[#1177A7]"
-            />
-            <Square
               countEnd={statistik[2]}
               title={title[2]}
               image="auditorpolisi"
+              hexa="text-[#1177A7]"
+            />
+            <Square
+              countEnd={statistik[1]}
+              title={title[1]}
+              image="auditortelat"
               hexa="text-[#1177A7]"
             />
             <Square

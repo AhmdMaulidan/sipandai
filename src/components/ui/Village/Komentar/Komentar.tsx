@@ -3,7 +3,7 @@ import Button from "../../Navbar/Button";
 import Netizen from "./Netizen";
 import { komentarNetizen } from "@/services/village";
 
-export default function Komentar() {
+export default function Komentar({ role }: { role: string }) {
   return (
     <div>
       <h1 className="font-bold text-2xl">3 Komentar</h1>
@@ -23,7 +23,11 @@ export default function Komentar() {
       </div>
       <div className="text-right mt-5">
         <Button className="font-semibold text-lg cursor-pointer">Batal</Button>
-        <Button className="ml-5 text-white bg-[#08B786] font-semibold text-md rounded-2xl px-4 py-2 cursor-pointer">
+        <Button
+          className={`ml-5 text-white ${
+            role === "auditor" ? "bg-[#0093DD]" : "bg-[#08B786]"
+          } font-semibold text-md rounded-2xl px-4 py-2 cursor-pointer`}
+        >
           Komentar
         </Button>
       </div>
