@@ -28,7 +28,11 @@ export default function Overview({
   );
   return (
     <div>
-      <h1 className="font-bold text-lg text-[#16604B] mb-4">
+      <h1
+        className={`font-bold text-lg ${
+          role === "auditor" ? "text-[#0093DD]" : "text-[#16604B]"
+        }  mb-4`}
+      >
         Total Anggaran & Realisasi {village.villageName ?? "???"}
       </h1>
       <p className="mb-4">

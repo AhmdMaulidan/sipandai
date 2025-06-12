@@ -1,13 +1,15 @@
+import { auth } from "@/auth";
 import Navbar from "@/components/layouts/Navbar/Navbar";
 
-export default function ReportLayout({
+export default async function ReportLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const session = await auth();
   return (
     <>
-      <Navbar role={"user"}></Navbar>
+      <Navbar role={session?.user.role || null} />
       {children}
     </>
   );

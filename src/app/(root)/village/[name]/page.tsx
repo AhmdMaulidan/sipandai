@@ -3,9 +3,12 @@
 import { notFound } from "next/navigation";
 import Desa from "@/components/pages/Desa";
 
-export default async function Village({ params }: { params: { name: string } }) {
-  const param = await params 
-  const name = param.name;
+export default async function Village({
+  params,
+}: {
+  params: Promise<{ name: string }>;
+}) {
+  const { name } = await params;
 
   if (!name) {
     notFound(); 

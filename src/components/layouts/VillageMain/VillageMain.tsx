@@ -22,15 +22,13 @@ export default async function VillageMain({ village , slug}: { village: Village 
         ) : (
           <>
             <div className="bg-white rounded-lg ml-4 py-3 px-7">
-              <ModalProvider>
-                <Overview
-                  village={village}
-                  role={session?.user.role ?? "user"}
-                ></Overview>
-              </ModalProvider>
+              <Overview
+                village={village}
+                role={session?.user.role ?? "user"}
+              ></Overview>
             </div>
             <div className="ml-7 mt-7">
-              <Komentar slug={slug}></Komentar>
+              <Komentar role={session?.user.role ?? "user"} slug={slug}></Komentar>
             </div>
           </>
         )}
