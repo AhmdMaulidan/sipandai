@@ -9,7 +9,13 @@ import Button from "../../Navbar/Button";
 import handleExcel from "@/utils/excel";
 import { useRouter } from "next/navigation";
 
-export default function Overview({ village }: { village: Village }) {
+export default function Overview({
+  village,
+  role,
+}: {
+  village: Village;
+  role: string;
+}) {
   const route = useRouter();
   const { setModal } = useContext(ModalContext);
 
@@ -51,25 +57,19 @@ export default function Overview({ village }: { village: Village }) {
             alt=""
           />
         </Button>
-        <Button
-          className="rounded-md bg-[#E20303] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer"
-          onClick={() => setModal(true)}
-        >
-          <img
-            src="/assets/Village/VillageMain/lapor.svg"
-            className="mr-2"
-            alt=""
-          />
-          <p>Lapor</p>
-        </Button>
-        <Button className="rounded-md bg-[#E2E8F0] text-black py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer">
-          <img
-            src="/assets/Village/VillageMain/share.svg"
-            className="mr-2"
-            alt=""
-          />
-          <p>Bagikan</p>
-        </Button>
+        {role === "user" && (
+          <Button
+            className="rounded-md bg-[#E20303] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer"
+            onClick={() => setModal(true)}
+          >
+            <img
+              src="/assets/Village/VillageMain/lapor.svg"
+              className="mr-2"
+              alt=""
+            />
+            <p>Lapor</p>
+          </Button>
+        )}
       </div>
       <div className="flex gap-3">
         <Dropdown
@@ -101,7 +101,7 @@ export default function Overview({ village }: { village: Village }) {
         </Dropdown>
       </div>
 
-      <TableMenu></TableMenu>
+      <TableMenu role={role}></TableMenu>
     </div>
   );
 }

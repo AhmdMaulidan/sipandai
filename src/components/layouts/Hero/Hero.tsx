@@ -28,9 +28,9 @@ export default function Hero({
 
   const handleClick = () => {
     if (data?.user.email === "batibati@village.com") {
-      route.push("/admin/village/bati-bati");
+      route.push("/village/bati-bati");
     } else {
-      route.push("/admin/village/sungai-pinang");
+      route.push("/village/sungai-pinang");
     }
   };
 
