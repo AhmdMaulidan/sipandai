@@ -15,7 +15,6 @@ export default auth((req) => {
   const user = req.auth?.user as User | undefined;
   const isLoggedIn = !!user;
 
-  // Jika belum login, redirect ke login
   if (!isLoggedIn) {
     console.log("belum login");
     return NextResponse.redirect(new URL("/login", req.url));
@@ -27,9 +26,5 @@ export default auth((req) => {
 export const config = {
   matcher: [
     "/reports/:id",
-    "/village/:name",
-    "/admin",
-    "/auditor",
-    "/admin/village/:name",
   ],
 };

@@ -1,5 +1,7 @@
 import { auth } from "@/auth";
 import Komentar from "@/components/ui/Village/Komentar/Komentar";
+import ModalInputProvider from "@/components/ui/Village/ModalReport/ModalInput";
+import ModalProvider from "@/components/ui/Village/ModalReport/ModalReport";
 import AdminOverview from "@/components/ui/Village/Overview/AdminOverview";
 import Overview from "@/components/ui/Village/Overview/Overview";
 import { Village } from "@prisma/client";
@@ -12,13 +14,20 @@ export default async function VillageMain({ village }: { village: Village }) {
         {session?.user.role === "admin" ? (
           <>
             <div className="bg-white rounded-lg ml-4 py-3 px-7">
-              <AdminOverview></AdminOverview>
+              <ModalInputProvider>
+                <AdminOverview></AdminOverview>
+              </ModalInputProvider>
             </div>
           </>
         ) : (
           <>
             <div className="bg-white rounded-lg ml-4 py-3 px-7">
-              <Overview village={village} role={session?.user.role ?? "user"}></Overview>
+              <ModalProvider>
+                <Overview
+                  village={village}
+                  role={session?.user.role ?? "user"}
+                ></Overview>
+              </ModalProvider>
             </div>
             <div className="ml-7 mt-7">
               <Komentar></Komentar>
