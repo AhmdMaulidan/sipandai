@@ -12,8 +12,10 @@ export default async function Village({ params }: { params: { name: string } }) 
   }
 
   return (
-    <div className="bg-[#EEF0F2] min-h-screen pb-4">
-      <Desa slug={name} />
-    </div>
+    <>
+      <div className="bg-[#EEF0F2] min-h-screen pb-4">
+        <Desa slug={name}></Desa>
+      </div>
+    </>
   );
 }
