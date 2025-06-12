@@ -20,15 +20,11 @@ export default function VillageSideBar({
 }) {
   const route = useRouter();
 
-  const role = data?.user?.role;
-
   const handleReport = () => {
     if (role === "auditor") {
       route.push("/reports");
     } else {
-
       route.push("/reports/1");
-
     }
   };
 
@@ -62,11 +58,9 @@ export default function VillageSideBar({
             province={province || ""}
             regency={regency || ""}
             subDistrict={subDistrict || ""}
-
             text_color={`${
               role === "auditor" ? "text-[#0093DD]" : "text-[#16604B]"
             }`}
-
             image={`/assets/Village/${
               role === "auditor" ? "auditormap.svg" : "maps.svg"
             }`}
