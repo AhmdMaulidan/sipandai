@@ -54,7 +54,7 @@ export default function SummaryAi() {
           <h1 className="text-2xl font-semibold text-[#000000] mb-4">
             Artificial Intelligence Summary
           </h1>
-          <button className="rounded-md bg-[#08B786] text-white py-2 px-4 font-semibold flex justify-center items-center w-3/8 cursor-pointer">
+          <button className="rounded-md bg-[#2e31f0] text-white py-2 px-4 font-semibold flex justify-center items-center w-3/8 cursor-pointer">
             Generate AI Summary
           </button>
         </div>

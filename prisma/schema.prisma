@@ -18,6 +18,7 @@ model User {
   role          String           @default("user")
   password      String?
   comment       VillageComment[]
+  village       String[]
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 }
@@ -42,24 +43,27 @@ model Account {
 }
 
 model VillageComment {
-  id        String   @id @default(cuid())
-  text      String   @db.Text
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
+  id          String   @id @default(cuid())
+  text        String   @db.Text
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  VillageSlug String
+  Village     Village  @relation(fields: [VillageSlug], references: [slug], onDelete: Cascade)
+  createdAt   DateTime @default(now())
 }
 
 //desa desa
 model Village {
-  id            String         @id @default(cuid())
+  id            String           @id @default(cuid())
   villageName   String
-  slug          String         @unique
+  slug          String           @unique
   subDistrict   String? // Kecamatan
   regency       String? // Kabupaten
   province      String? // Provinsi
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  comment       VillageComment[]
   budgetPeriods BudgetPeriod[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
 }
 
 //perlu karena biar pemerintah bisa input kedepannya, jadi bisa nyalakan matikan isActive
