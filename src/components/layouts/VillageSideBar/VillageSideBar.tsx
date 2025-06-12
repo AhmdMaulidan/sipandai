@@ -20,13 +20,19 @@ export default function VillageSideBar({
   const route = useRouter();
   const { data, status } = useSession();
 
+  const role = data?.user?.role;
+
   const handleReport = () => {
-    route.push("/reports/1");
+    if (role === "auditor") {
+      route.push("/reports");
+    } else {
+      route.push("/reports/:id");
+    }
   };
 
   return (
     <>
-      {data?.user.role === "admin" && (
+      {role === "admin" && (
         <div className="w-3/12">
           <VillageName
             villageName={villageName || ""}
@@ -47,7 +53,7 @@ export default function VillageSideBar({
         </div>
       )}
 
-      {data?.user.role !== "admin" && (
+      {role !== "admin" && (
         <div className="w-3/12">
           <VillageName
             villageName={villageName || ""}
@@ -55,10 +61,12 @@ export default function VillageSideBar({
             regency={regency || ""}
             subDistrict={subDistrict || ""}
             text_color={"text-[#16604B]"}
-            image="/assets/Village/maps.svg"
+            image={`/assets/Village/${
+              role === "auditor" ? "auditormap.svg" : "maps.svg"
+            }`}
           />
           <div className="mt-7">
-            <Search></Search>
+            <Search role={role}></Search>
           </div>
           <div>
             <h1 className="font-bold text-2xl my-5">Subjek</h1>

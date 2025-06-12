@@ -18,7 +18,7 @@ export default async function VillageMain({ village }: { village: Village }) {
         ) : (
           <>
             <div className="bg-white rounded-lg ml-4 py-3 px-7">
-              <Overview village={village}></Overview>
+              <Overview village={village} role={session?.user.role ?? "user"}></Overview>
             </div>
             <div className="ml-7 mt-7">
               <Komentar></Komentar>

@@ -77,6 +77,7 @@ export default function Search({ role }: { role?: string }) {
           className="absolute top-2 right-3 cursor-pointer"
           onClick={handleSearch}
         ></Image>
+
         {recommendationBar && filteredVillages.length > 0 && (
           <div className="bg-stone-100 h-fit w-11/12 px-4 py-3 rounded-sm absolute mt-5 right-1/2 translate-x-1/2">
             <ul className="flex flex-col gap-2">
