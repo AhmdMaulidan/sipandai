@@ -20,8 +20,6 @@ export default function VillageSideBar({
 }) {
   const route = useRouter();
 
-  const role = data?.user?.role;
-
   const handleReport = () => {
     if (role === "auditor") {
       route.push("/reports");
