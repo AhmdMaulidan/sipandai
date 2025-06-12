@@ -5,7 +5,13 @@ import Button from "../../Navbar/Button";
 import { postComment } from "@/action/postComment";
 import { useSession } from "next-auth/react";
 
-export default function KomentarForm({ slug }: { slug: string }) {
+export default function KomentarForm({
+  slug,
+  role,
+}: {
+  slug: string;
+  role: string;
+}) {
   const [text, setText] = useState("");
   const [isPending, startTransition] = useTransition();
   const { data: session } = useSession();
@@ -19,7 +25,7 @@ export default function KomentarForm({ slug }: { slug: string }) {
         userId: session.user.id,
         villageSlug: slug,
       });
-      setText(""); 
+      setText("");
     });
   };
 
@@ -42,12 +48,17 @@ export default function KomentarForm({ slug }: { slug: string }) {
         />
       </div>
       <div className="text-right mt-5">
-        <Button onClick={() => setText("")} className="font-semibold text-lg cursor-pointer">
+        <Button
+          onClick={() => setText("")}
+          className="font-semibold text-lg cursor-pointer"
+        >
           Batal
         </Button>
         <Button
           onClick={handleSubmit}
-          className="ml-5 text-white bg-[#08B786] font-semibold text-md rounded-2xl px-4 py-2 cursor-pointer"
+          className={`ml-5 text-white ${
+            role === "auditor" ? "bg-[#0093DD]" : "bg-[#08B786]"
+          } font-semibold text-md rounded-2xl px-4 py-2 cursor-pointer`}
         >
           {isPending ? "Mengirim..." : "Komentar"}
         </Button>
