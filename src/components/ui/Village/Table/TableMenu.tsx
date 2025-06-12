@@ -5,14 +5,16 @@ import BudgetTable from "./BudgetTable";
 import { useState } from "react";
 import SummaryAi from "./SummaryAi";
 
-export default function TableMenu() {
+export default function TableMenu({ role }: { role: string }) {
   const [underLine, setUnderLine] = useState(false);
 
   return (
     <>
       <div className="flex gap-6 items-center my-5">
         <div
-          className={`flex justify-center items-center border-b-3 border-[#08B786] cursor-pointer pb-0.5 ${
+          className={`flex justify-center items-center border-b-3 ${
+            role === "auditor" ? "border-[#0093DD]" : "border-[#08B786]"
+          } cursor-pointer pb-0.5 ${
             underLine && "opacity-40 border-0 border-transparent"
           }`}
           onClick={() => setUnderLine(false)}
@@ -23,11 +25,19 @@ export default function TableMenu() {
             height={20}
             alt="tabel"
           />
-          <h3 className="ml-2 font-semibold text-[#16604B]">Data Tabel</h3>
+          <h3
+            className={`ml-2 font-semibold ${
+              role === "auditor" ? "text-[#0a6d98]" : "text-[#16604B]"
+            }`}
+          >
+            Data Tabel
+          </h3>
         </div>
 
         <div
-          className={`flex justify-center items-center opacity-40 cursor-pointer pb-0.5 ${
+          className={`flex justify-center items-center opacity-40 ${
+            role === "auditor" ? "border-[#0093DD]" : "border-[#08B786]"
+          } cursor-pointer pb-0.5 ${
             underLine && "border-b-3 border-[#08B786] opacity-100"
           }`}
           onClick={() => setUnderLine(true)}
@@ -38,7 +48,13 @@ export default function TableMenu() {
             height={20}
             alt="ai"
           />
-          <h3 className="ml-2 font-semibold text-[#16604B]">AI Summary</h3>
+          <h3
+            className={`ml-2 font-semibold ${
+              role === "auditor" ? "text-[#0a6d98]" : "text-[#16604B]"
+            }`}
+          >
+            AI Summary
+          </h3>
         </div>
       </div>
 
