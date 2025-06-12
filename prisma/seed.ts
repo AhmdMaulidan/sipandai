@@ -17,6 +17,19 @@ async function main() {
       email: "admin@village.gov.id",
       name: "Admin Desa",
       role: "admin",
+      village:['bati-bati'],
+      password: hashedPassword,
+    },
+  });
+
+  const auditorUser = await prisma.user.upsert({
+    where: { email: "auditor@village.gov.id" },
+    update: {},
+    create: {
+      email: "auditor@village.gov.id",
+      name: "auditor Desa",
+      role: "auditor",
+      village:['bati-bati','sungai-pinang'],
       password: hashedPassword,
     },
   });
@@ -666,23 +679,33 @@ async function main() {
   }
 
   // 6. Create Sample Comments
-  console.log("💬 Creating sample comments...");
-  await prisma.villageComment.createMany({
-    data: [
-      {
-        text: "Terima kasih atas transparansi anggaran desa. Sangat membantu masyarakat untuk memahami penggunaan dana desa.",
-        userId: userDemo.id,
-      },
-      {
-        text: "Mohon penjelasan lebih detail mengenai realisasi anggaran untuk bidang pendidikan.",
-        userId: userDemo.id,
-      },
-      {
-        text: "Bagus sekali ada sistem seperti ini. Semoga bisa terus dipertahankan dan dikembangkan.",
-        userId: userDemo.id,
-      },
-    ],
-  });
+console.log("💬 Creating sample comments...");
+
+await prisma.villageComment.createMany({
+  data: [
+    {
+      text: "Terima kasih atas transparansi anggaran desa. Sangat membantu masyarakat untuk memahami penggunaan dana desa.",
+      userId: userDemo.id,
+      VillageSlug: 'bati-bati', // Added this line
+    },
+    {
+      text: "Mohon penjelasan lebih detail mengenai realisasi anggaran untuk bidang pendidikan.",
+      userId: userDemo.id,
+      VillageSlug: 'bati-bati', // Added this line
+    },
+    {
+      text: "Bagus sekali ada sistem seperti ini. Semoga bisa terus dipertahankan dan dikembangkan.",
+      userId: userDemo.id,
+      VillageSlug: 'bati-bati', // Added this line
+    },
+    {
+      text: "Saran untuk pembangunan jalan di RT 03, sepertinya lebih mendesak daripada jembatan.",
+      userId: userDemo.id,
+      VillageSlug: "sungai-pinang", // Example for another village
+    },
+  ],
+  skipDuplicates: true, // Optional: useful to prevent errors on re-running the seed
+});
 
   console.log("✅ Seeding completed successfully!");
   console.log("\n📊 Summary:");

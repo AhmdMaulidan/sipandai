@@ -1,42 +1,58 @@
 "use client";
+import Loading from "@/app/loading";
 import Search from "@/components/ui/Hero/Search";
 import Square from "@/components/ui/Hero/Square";
 import getBgColor from "@/utils/colors";
+import { Village } from "@/utils/types";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function Hero({
   role,
   statistik,
   title,
+  villages,
 }: {
   role: string;
   statistik: any;
   title: any;
+  villages?: string[];
 }) {
   const route = useRouter();
-  const { data, status, update } = useSession();
-  const hasRefreshed = useRef(false);
-  useEffect(() => {
-    if (status !== "loading" && !hasRefreshed.current) {
-      hasRefreshed.current = true;
-      update();
-    }
-  }, [status, update]);
+  const [village, setVillages] = useState<Village>();
+  const [isLoading, setIsLoading] = useState(true);
 
   const handleClick = () => {
-    if (data?.user.email === "batibati@village.com") {
-      route.push("/village/bati-bati");
-    } else {
-      route.push("/village/sungai-pinang");
-    }
+    route.push(`/village/${(villages ?? [])[0] || "bati-bati"}`);
   };
 
+  useEffect(() => {
+    const fetchVillages = async () => {
+      try {
+        setIsLoading(true);
+        const response = await fetch(
+          `/api/villages?include=${(villages ?? [])[0] || "bati-bati"}`
+        );
+        const data = await response.json();
+        setVillages(data);
+      } catch (error) {
+        console.error("Error fetching villages:", error);
+      } finally {
+        setIsLoading(false); // Set loading to false after fetch
+      }
+    };
+
+    fetchVillages();
+  }, []);
+
+  if (isLoading) {
+    return <Loading />;
+  }
   return (
     <>
-      {data?.user?.role === "admin" && (
+      {role === "admin" && village && (
         <main
           className={`bg-gradient-to-b ${getBgColor(
             role
@@ -50,12 +66,12 @@ export default function Hero({
               height={0}
             ></Image>
             <h1 className="text-4xl font-bold text-white text-center tracking-wide">
-              Desa Bati-Bati
+              {village.villageName}
             </h1>
           </div>
           <p className="text-lg font-semibold text-gray-100 text-center mt-4 tracking-wide">
-            Kecamatan Bati-Bati, Kabupaten Tanah Laut, Provinsi Kalimantan
-            Selatan
+            Kecamatan {village.subDistrict}, Kabupaten {village.regency},
+            Provinsi {village.province}
           </p>
           <div className="flex justify-center gap-9 mt-12">
             <Square
@@ -87,7 +103,7 @@ export default function Hero({
         </main>
       )}
 
-      {data?.user?.role === "auditor" && (
+      {role === "auditor" && (
         <main
           className={`bg-gradient-to-b ${getBgColor(
             role
@@ -128,7 +144,7 @@ export default function Hero({
         </main>
       )}
 
-      {data?.user?.role != "admin" && data?.user?.role != "auditor" && (
+      {role != "admin" && role != "auditor" && (
         <main
           className={`bg-gradient-to-b ${getBgColor(
             role
