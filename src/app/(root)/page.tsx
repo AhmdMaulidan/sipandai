@@ -49,7 +49,7 @@ export default async function Home() {
         ></Hero>
       )}
 
-      {session?.user?.role != "admin" && session?.user?.role != "auditor" && (
+      {session?.user?.role === "user" && (
         <Hero
           role={session?.user.role || "user"}
           statistik={statistikUser}
