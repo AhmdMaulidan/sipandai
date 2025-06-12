@@ -25,7 +25,9 @@ export default function Hero({
   const [isLoading, setIsLoading] = useState(true);
 
   const handleClick = () => {
+
     route.push(`/village/${(villages ?? [])[0] || "bati-bati"}`);
+
   };
 
   useEffect(() => {
@@ -129,9 +131,11 @@ export default function Hero({
               hexa="text-[#1177A7]"
             />
             <Square
+
               countEnd={statistik[1]}
               title={title[1]}
               image="auditortelat"
+
               hexa="text-[#1177A7]"
             />
             <Square

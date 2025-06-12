@@ -1,6 +1,8 @@
 import { auth } from "@/auth";
 import Hero from "@/components/layouts/Hero/Hero";
+
 import { prisma } from "@/lib/db";
+
 import {
   statistikAdmin,
   statistikAuditor,
@@ -36,7 +38,9 @@ export default async function Home() {
           role={session?.user.role || "admin"}
           statistik={statistikAdmin}
           title={titleAdminHero}
+
           villages={user?.village || ["bati-bati"]}
+
         ></Hero>
       )}
 
@@ -45,6 +49,7 @@ export default async function Home() {
           role={session?.user.role || "auditor"}
           statistik={statistikAuditor}
           title={titleAuditorHero}
+
           villages={user?.village || []}
         ></Hero>
       )}
