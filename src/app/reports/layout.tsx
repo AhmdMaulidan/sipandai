@@ -7,7 +7,7 @@ export default function ReportLayout({
 }) {
   return (
     <>
-      <Navbar></Navbar>
+      <Navbar role={"user"}></Navbar>
       {children}
     </>
   );

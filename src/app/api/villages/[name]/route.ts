@@ -1,6 +1,5 @@
-import { prisma } from '@/lib/db';
-import { NextRequest, NextResponse } from 'next/server';
-
+import { prisma } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(
   request: NextRequest,
@@ -8,33 +7,33 @@ export async function GET(
 ) {
   const { name } = params;
   const { searchParams } = new URL(request.url);
-  
-  const month = parseInt(searchParams.get('month') ?? '0');
-  const year = parseInt(searchParams.get('year') ?? '0');
+
+  const month = parseInt(searchParams.get("month") ?? "0");
+  const year = parseInt(searchParams.get("year") ?? "0");
   const data = prisma.village.findFirst({
-    where:{
-        slug: name
+    where: {
+      slug: name,
     },
-    include:{
-        budgetPeriods:{
-            where: {
-                month: month,
-                year: year
-            },
-            include:{
-                budgetItems : true
-            }
-        }
-    }
-  })
+    include: {
+      budgetPeriods: {
+        where: {
+          month: month,
+          year: year,
+        },
+        include: {
+          budgetItems: true,
+        },
+      },
+    },
+  });
 
-//   const category = prisma.budgetCategory.findMany({
-//       where:{
+  //   const category = prisma.budgetCategory.findMany({
+  //       where:{
 
-//       }
-//   })
-  
-  return NextResponse.json({ 
-    data
+  //       }
+  //   })
+
+  return NextResponse.json({
+    data,
   });
 }
