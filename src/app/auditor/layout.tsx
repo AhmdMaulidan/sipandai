@@ -9,7 +9,7 @@ export default async function VillageLayout({
   const session = await auth();
   return (
     <>
-      <Navbar role={session?.user.role || 'auditor'} />
+      <Navbar role={session?.user.role || null} />
       {children}
     </>
   );

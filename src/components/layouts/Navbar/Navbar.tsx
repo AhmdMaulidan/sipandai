@@ -3,13 +3,13 @@
 import NavList from "@/components/ui/Navbar/NavList";
 import NavModal from "@/components/ui/Navbar/NavModal";
 import getBgColor from "@/utils/colors";
-import { SessionProvider } from "next-auth/react";
+import { SessionProvider, signOut } from "next-auth/react";
 
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
-function Navbar({ role }: { role: string }) {
+function Navbar({ role = "user" }: { role: string | null }) {
   const [productModal, setProductModal] = useState(false);
   const handleModal = () => {
     setProductModal(!productModal);
@@ -17,7 +17,7 @@ function Navbar({ role }: { role: string }) {
 
   return (
     <SessionProvider>
-      <div className={`flex justify-between px-10 ${getBgColor(role)} p-2`}>
+      <div className={`flex justify-between px-10 ${getBgColor(role!)} p-2`}>
         <div className="flex space-x-5">
           <Image
             src="/assets/Navbar/logo.svg"
@@ -44,24 +44,45 @@ function Navbar({ role }: { role: string }) {
             </div>
             {productModal && (
               <NavModal>
-                <Link href="/register" className="font-semibold flex">
-                  <Image
-                    src="/assets/Navbar/registrasi.svg"
-                    alt="user"
-                    width={26}
-                    height={30}
-                  />
-                  <span className="ml-[5px]">Registrasi</span>
-                </Link>
-                <Link href="/login" className="font-semibold w-full flex">
-                  <Image
-                    src="/assets/Navbar/login.svg"
-                    alt="user"
-                    width={20}
-                    height={30}
-                  />
-                  <span className="ml-[12px]">Login</span>
-                </Link>
+                <>
+                  {role ? (
+                    <>
+                      <div
+                        className="font-semibold flex cursor-pointer"
+                        onClick={() => signOut()}
+                      >
+                        <Image
+                          src="/assets/Navbar/login.svg"
+                          alt="user"
+                          width={26}
+                          height={30}
+                        />
+                        <span className="ml-[5px]">Logout</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <Link href="/register" className="font-semibold flex">
+                        <Image
+                          src="/assets/Navbar/registrasi.svg"
+                          alt="user"
+                          width={26}
+                          height={30}
+                        />
+                        <span className="ml-[5px]">Registrasi</span>
+                      </Link>
+                      <Link href="/login" className="font-semibold w-full flex">
+                        <Image
+                          src="/assets/Navbar/login.svg"
+                          alt="user"
+                          width={20}
+                          height={30}
+                        />
+                        <span className="ml-[12px]">Login</span>
+                      </Link>
+                    </>
+                  )}
+                </>
               </NavModal>
             )}
           </div>
