@@ -11,7 +11,7 @@ export default async function PemerintahLayout({
   return (
     <>
       <ModalProvider>
-        <Navbar role={session?.user.role || "admin"}></Navbar>
+        <Navbar role={session?.user.role || null}></Navbar>
         {children}
       </ModalProvider>
     </>

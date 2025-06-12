@@ -94,7 +94,7 @@ export default function Hero({
           )} to-white h-[75vh] pt-10 transition-all duration-700 ease-in-out`}
         >
           <div className="mx-auto w-[38%]">
-            <Search role={role}/>
+            <Search role={role} />
           </div>
           <h1 className="text-4xl font-bold text-white text-center mt-8 tracking-wide">
             Audit Anggaran dan Realisasi Dana Desa
@@ -115,13 +115,13 @@ export default function Hero({
             <Square
               countEnd={statistik[2]}
               title={title[2]}
-              image="auditorlapor"
+              image="auditorpolisi"
               hexa="text-[#1177A7]"
             />
             <Square
               countEnd={statistik[3]}
               title={title[3]}
-              image="auditortelat"
+              image="auditorberkas"
               hexa="text-[#1177A7]"
             />
           </div>
