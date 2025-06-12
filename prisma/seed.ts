@@ -17,6 +17,19 @@ async function main() {
       email: "admin@village.gov.id",
       name: "Admin Desa",
       role: "admin",
+      village:['bati-bati'],
+      password: hashedPassword,
+    },
+  });
+
+  const auditorUser = await prisma.user.upsert({
+    where: { email: "auditor@village.gov.id" },
+    update: {},
+    create: {
+      email: "auditor@village.gov.id",
+      name: "auditor Desa",
+      role: "auditor",
+      village:['bati-bati','sungai-pinang'],
       password: hashedPassword,
     },
   });
