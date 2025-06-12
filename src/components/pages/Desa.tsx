@@ -24,7 +24,7 @@ export default async function Desa({slug}: {slug: string}) {
             regency={village?.regency || ''} 
             subDistrict={village?.subDistrict || ''}
           />
-          <VillageMain village={village}></VillageMain>
+          <VillageMain village={village} slug={slug}></VillageMain>
         </div>
         <Footer></Footer>
       </div>
