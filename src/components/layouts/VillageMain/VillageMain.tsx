@@ -6,7 +6,7 @@ import AdminOverview from "@/components/ui/Village/Overview/AdminOverview";
 import Overview from "@/components/ui/Village/Overview/Overview";
 import { Village } from "@prisma/client";
 
-export default async function VillageMain({ village }: { village: Village }) {
+export default async function VillageMain({ village , slug}: { village: Village ,slug : string}) {
   const session = await auth();
   return (
     <>
@@ -30,7 +30,7 @@ export default async function VillageMain({ village }: { village: Village }) {
               </ModalProvider>
             </div>
             <div className="ml-7 mt-7">
-              <Komentar></Komentar>
+              <Komentar slug={slug}></Komentar>
             </div>
           </>
         )}

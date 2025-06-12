@@ -70,7 +70,8 @@ export default function Hero({
             </h1>
           </div>
           <p className="text-lg font-semibold text-gray-100 text-center mt-4 tracking-wide">
-            Kecamatan {village.subDistrict}, Kabupaten {village.regency}, Provinsi {village.province}
+            Kecamatan {village.subDistrict}, Kabupaten {village.regency},
+            Provinsi {village.province}
           </p>
           <div className="flex justify-center gap-9 mt-12">
             <Square
