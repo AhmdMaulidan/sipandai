@@ -59,7 +59,7 @@ export default function TableMenu({ role,month,year,village }: { role: string , 
         </div>
       </div>
 
-      {underLine ? <SummaryAi></SummaryAi> : <BudgetTable month={month} year={year} village={village}></BudgetTable>}
+      {underLine ? <SummaryAi role={role}></SummaryAi> : <BudgetTable month={month} year={year} village={village} role={role}></BudgetTable>}
     </>
   );
 }
