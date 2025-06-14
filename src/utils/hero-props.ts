@@ -18,7 +18,7 @@ const titleAdminHero = [
 ];
 const titleAuditorHero = [
   "Desa Laporan Masyarakat 2025",
-  "Desa tidak submit laporan 2025",
+  "Desa Terlambat Submit Laporan 2025",
   "Laporan Masyarakat Teratasi 2025",
   "Laporan RKPDes & APBDes 2025",
 ];

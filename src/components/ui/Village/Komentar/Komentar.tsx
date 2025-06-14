@@ -3,7 +3,7 @@ import Netizen from "./Netizen";
 import { prisma } from "@/lib/db";
 import KomentarForm from "./KomentarForm"; // 👈 import the form
 
-export default async function Komentar({ slug }: { slug: string }) {
+export default async function Komentar({ slug, role }: { slug: string, role: string }) {
   const comment = await prisma.villageComment.findMany({
     where: { VillageSlug: slug },
     include: { user: true },
@@ -13,7 +13,7 @@ export default async function Komentar({ slug }: { slug: string }) {
   return (
     <div>
       <h1 className="font-bold text-2xl">{comment.length} Komentar</h1>
-      <KomentarForm slug={slug} />
+      <KomentarForm slug={slug} role={role} />
 
       <div className="mt-7">
         {comment.map((data) => (

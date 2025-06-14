@@ -6,7 +6,13 @@ import AdminOverview from "@/components/ui/Village/Overview/AdminOverview";
 import Overview from "@/components/ui/Village/Overview/Overview";
 import { Village } from "@prisma/client";
 
-export default async function VillageMain({ village , slug}: { village: Village ,slug : string}) {
+export default async function VillageMain({
+  village,
+  slug,
+}: {
+  village: Village;
+  slug: string;
+}) {
   const session = await auth();
   return (
     <>
@@ -14,23 +20,24 @@ export default async function VillageMain({ village , slug}: { village: Village 
         {session?.user.role === "admin" ? (
           <>
             <div className="bg-white rounded-lg ml-4 py-3 px-7">
-              <ModalInputProvider>
-                <AdminOverview></AdminOverview>
-              </ModalInputProvider>
+              <AdminOverview></AdminOverview>
             </div>
           </>
         ) : (
           <>
             <div className="bg-white rounded-lg ml-4 py-3 px-7">
-              <ModalProvider>
-                <Overview
-                  village={village}
-                  role={session?.user.role ?? "user"}
-                ></Overview>
-              </ModalProvider>
+
+              <Overview
+                village={village}
+                role={session?.user.role ?? "user"}
+              ></Overview>
+
             </div>
             <div className="ml-7 mt-7">
-              <Komentar slug={slug}></Komentar>
+              <Komentar
+                role={session?.user.role ?? "user"}
+                slug={slug}
+              ></Komentar>
             </div>
           </>
         )}

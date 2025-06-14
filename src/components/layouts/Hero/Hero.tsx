@@ -4,10 +4,9 @@ import Search from "@/components/ui/Hero/Search";
 import Square from "@/components/ui/Hero/Square";
 import getBgColor from "@/utils/colors";
 import { Village } from "@/utils/types";
-import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function Hero({
   role,
@@ -28,6 +27,10 @@ export default function Hero({
     route.push(`/village/${(villages ?? [])[0] || "bati-bati"}`);
   };
 
+  const villageReportClick = () => {
+    route.push(`/reports`);
+  };
+
   useEffect(() => {
     const fetchVillages = async () => {
       try {
@@ -40,7 +43,7 @@ export default function Hero({
       } catch (error) {
         console.error("Error fetching villages:", error);
       } finally {
-        setIsLoading(false); // Set loading to false after fetch
+        setIsLoading(false);
       }
     };
 
@@ -123,16 +126,17 @@ export default function Hero({
               hexa="text-[#1177A7]"
             />
             <Square
-              countEnd={statistik[1]}
-              title={title[1]}
-              image="auditortelat"
-              hexa="text-[#1177A7]"
-            />
-            <Square
               countEnd={statistik[2]}
               title={title[2]}
               image="auditorpolisi"
               hexa="text-[#1177A7]"
+            />
+            <Square
+              countEnd={statistik[1]}
+              title={title[1]}
+              image="auditortelat"
+              hexa="text-[#1177A7]"
+              onClick={villageReportClick}
             />
             <Square
               countEnd={statistik[3]}

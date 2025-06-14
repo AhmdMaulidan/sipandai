@@ -49,10 +49,12 @@ interface BudgetSection {
 }
 
 export default function BudgetTable({  
+  role,
   month, 
   year, 
   village 
 }: { 
+  role: string;
   month: number;
   year: number;
   village: Village;
@@ -210,7 +212,11 @@ export default function BudgetTable({
     <>
       {anggaranDesa.length > 0 ? (
         <table className="w-full text-white rounded-lg overflow-hidden border-collapse">
-          <thead className="bg-[#08B786]">
+          <thead
+            className={`${
+              role === "auditor" ? "bg-[#0093DD]" : "bg-[#08B786]"
+            }`}
+          >
             <tr>
               <th className="border border-white py-1" rowSpan={2}>
                 {village.villageName}

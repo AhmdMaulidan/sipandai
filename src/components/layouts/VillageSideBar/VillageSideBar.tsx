@@ -3,7 +3,6 @@
 import Search from "@/components/ui/Hero/Search";
 import SideNav from "@/components/ui/Village/Sidebar/SideNav";
 import VillageName from "@/components/ui/Village/Sidebar/VillageName";
-import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
 export default function VillageSideBar({
@@ -11,22 +10,21 @@ export default function VillageSideBar({
   province,
   regency,
   subDistrict,
+  role,
 }: {
   villageName: String;
   province: String;
   regency: string;
   subDistrict: String;
+  role: any;
 }) {
   const route = useRouter();
-  const { data, status } = useSession();
-
-  const role = data?.user?.role;
 
   const handleReport = () => {
     if (role === "auditor") {
       route.push("/reports");
     } else {
-      route.push("/reports/:id");
+      route.push("/reports/1");
     }
   };
 
@@ -60,7 +58,9 @@ export default function VillageSideBar({
             province={province || ""}
             regency={regency || ""}
             subDistrict={subDistrict || ""}
-            text_color={"text-[#16604B]"}
+            text_color={`${
+              role === "auditor" ? "text-[#0093DD]" : "text-[#16604B]"
+            }`}
             image={`/assets/Village/${
               role === "auditor" ? "auditormap.svg" : "maps.svg"
             }`}

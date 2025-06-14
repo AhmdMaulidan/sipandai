@@ -1,9 +1,13 @@
 "use client";
-
-import Image from "next/image";
 import { useState } from "react";
 
-export default function TableReport() {
+export default function TableLayout({
+  id,
+  role,
+}: {
+  id?: string[];
+  role: string;
+}) {
   const [laporanData, setLaporanData] = useState([
     {
       id: 1,
@@ -42,20 +46,24 @@ export default function TableReport() {
     },
   ]);
 
-  const truly = false;
-
-  const handleDelete = (id: number) => {
-    setLaporanData((prev) => prev.filter((laporan) => laporan.id !== id));
-  };
+  // const handleDelete = (id: number) => {
+  //   setLaporanData((prev) => prev.filter((laporan) => laporan.id !== id));
+  // };
 
   return (
-    <div className="bg-white py-2 px-4 border-t-3 border-green-400 rounded-xl">
+    <div
+      className={`bg-white py-2 px-4 border-t-3 ${
+        id ? "border-green-400" : "border-blue-400"
+      } rounded-xl`}
+    >
       <div className="overflow-hidden rounded-lg border border-gray-300 w-[98%] mx-auto my-4">
         <table className="w-full text-sm">
           <thead className="text-center">
             <tr>
               <th className="py-2 px-3 border border-gray-300">NO</th>
-              <th className="py-2 px-3 border border-gray-300">AKSI</th>
+              {!id && (
+                <th className="py-2 px-3 border border-gray-300">EMAIL</th>
+              )}
               <th className="py-2 px-3 border border-gray-300">NAMA DESA</th>
               <th className="py-2 px-3 border border-gray-300">JUDUL DUGAAN</th>
               <th className="py-2 px-3 border border-gray-300">TANGGAL</th>
@@ -65,30 +73,26 @@ export default function TableReport() {
           <tbody className="text-center font-semibold">
             {laporanData.map((laporan, index) => (
               <tr key={laporan.id}>
-                <td className="py-1 px-3 border border-gray-200">
+                <td className="py-2 px-3 border border-gray-200">
                   {index + 1}
                 </td>
+
+                {!id && (
+                  <td className="py-2 px-3 border border-gray-200">
+                    Email Pengguna
+                  </td>
+                )}
                 <td className="py-2 px-3 border border-gray-200">
-                  <Image
-                    src="/assets/report/hapus.svg"
-                    alt="logo"
-                    width={40}
-                    height={40}
-                    className="cursor-pointer mx-auto"
-                    onClick={() => handleDelete(laporan.id)}
-                  />
-                </td>
-                <td className="py-1 px-3 border border-gray-200">
                   {laporan.namaDesa}
                 </td>
-                <td className="py-1 px-3 border border-gray-200">
+                <td className="py-2 px-3 border border-gray-200">
                   {laporan.judul}
                 </td>
-                <td className="py-1 px-3 border border-gray-200">
+                <td className="py-2 px-3 border border-gray-200">
                   {laporan.tanggal}
                 </td>
-                <td className="py-1 px-3 border border-gray-200">
-                  {truly ? (
+                <td className="py-2 px-3 border border-gray-200">
+                  {!id ? (
                     <select
                       name="status"
                       id="status"

@@ -1,13 +1,14 @@
 import { auth } from "@/auth";
+import getBgColor from "@/utils/colors";
 import Image from "next/image";
 
 export default async function Footer() {
   const session = await auth();
   return (
     <div
-      className={` ${
-        session?.user.role === "admin" ? "bg-[#E6A360]" : "bg-[#08B786]"
-      } text-white pt-0.5 pb-2 px-10 mb-6 mt-12 rounded-2xl`}
+      className={` ${getBgColor(
+        session?.user?.role || "user"
+      )} text-white pt-0.5 pb-2 px-10 mb-4 mt-12 rounded-2xl`}
     >
       <div className="flex items-center">
         <div className="flex justify-center items-start">

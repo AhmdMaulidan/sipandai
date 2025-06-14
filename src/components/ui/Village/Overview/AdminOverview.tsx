@@ -41,7 +41,7 @@ export default function AdminOverview() {
         <>
           <div className=" my-5 flex gap-3">
             <Button
-              className="rounded-md bg-[#337eb8] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer"
+              className="rounded-md bg-[#0093DD] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer"
               onClick={() => setTable(false)}
             >
               <img
@@ -174,7 +174,7 @@ export default function AdminOverview() {
         <>
           <div className=" my-5 flex gap-3">
             <Button
-              className="rounded-md bg-[#2663a4] text-white py-2 px-4 font-semibold flex justify-around items-center w-1/8 cursor-pointer"
+              className="rounded-md bg-[#0093DD] text-white py-2 px-4 font-semibold flex justify-around items-center w-1/8 cursor-pointer"
               onClick={() => route.back()}
             >
               <img
