@@ -58,7 +58,7 @@ export default function TableMenu({ role }: { role: string }) {
         </div>
       </div>
 
-      {underLine ? <SummaryAi></SummaryAi> : <BudgetTable role={role}></BudgetTable>}
+      {underLine ? <SummaryAi role={role}></SummaryAi> : <BudgetTable role={role}></BudgetTable>}
     </>
   );
 }

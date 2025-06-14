@@ -1,9 +1,13 @@
 "use client";
-
-import Image from "next/image";
 import { useState } from "react";
 
-export default function TableReport({ id }: { id?: string[] }) {
+export default function TableLayout({
+  id,
+  role,
+}: {
+  id?: string[];
+  role: string;
+}) {
   const [laporanData, setLaporanData] = useState([
     {
       id: 1,
@@ -42,9 +46,9 @@ export default function TableReport({ id }: { id?: string[] }) {
     },
   ]);
 
-  const handleDelete = (id: number) => {
-    setLaporanData((prev) => prev.filter((laporan) => laporan.id !== id));
-  };
+  // const handleDelete = (id: number) => {
+  //   setLaporanData((prev) => prev.filter((laporan) => laporan.id !== id));
+  // };
 
   return (
     <div
