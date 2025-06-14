@@ -101,7 +101,7 @@ export default function Overview({
         </Dropdown>
       </div>
 
-      <TableMenu role={role}></TableMenu>
+      <TableMenu role={role} month={Number(selectedMonth)} year={Number(selectedYear)} village={village}></TableMenu>
     </div>
   );
 }

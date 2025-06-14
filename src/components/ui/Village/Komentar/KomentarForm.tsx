@@ -9,9 +9,13 @@ export default function KomentarForm({ slug }: { slug: string }) {
   const [text, setText] = useState("");
   const [isPending, startTransition] = useTransition();
   const { data: session } = useSession();
-
   const handleSubmit = () => {
-    if (!session?.user?.id || !text.trim()) return;
+    if (!session?.user?.id) {
+      window.location.href = '/login';
+      return;
+    }
+    
+    if (!text.trim()) return;
 
     startTransition(async () => {
       await postComment({

@@ -67,64 +67,53 @@ export interface Village {
   updatedAt: Date;
   budgetPeriods: BudgetPeriod[];
 }
-
-/**
- * Corresponds to the `BudgetPeriod` model in your Prisma schema.
- * Defines a specific budgeting period for a village (e.g., "APBD 2023").
- */
-export interface BudgetPeriod {
+// Define types for the budget data structure
+interface BudgetItem {
   id: string;
-  villageId: string;
-  village: Village;
+  orderNumber: number;
+  itemCode: string | null;
+  description: string;
+  budgetAmount: number;
+  realization: number;
+  mainCategory: {
+    id: string;
+    code: string;
+    name: string;
+  };
+  subCategory?: {
+    id: string;
+    code: string;
+    name: string;
+  } | null;
+}
+
+interface BudgetPeriod {
+  id: string;
   periodName: string;
   year: number;
   month: number | null;
   isActive: boolean;
-  createdAt: Date;
-  updatedAt: Date;
   budgetItems: BudgetItem[];
 }
 
-/**
- * Corresponds to the `BudgetCategory` model in your Prisma schema.
- * Defines hierarchical budget categories (e.g., "Pendapatan", "Belanja").
- */
-export interface BudgetCategory {
-  id: string;
-  code: string;
-  name: string;
-  parentCode: string | null;
-  level: number;
-  isParent: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-  budgetItems: BudgetItem[];
+interface BudgetSection {
+  no: string;
+  title: string;
+  data?: {
+    kode: string;
+    uraian: string;
+    anggaran: string;
+    realisasi: string;
+    persen: string;
+  }[];
+  total?: {
+    summary: string;
+    anggaran: string;
+    realisasi: string;
+    persen: string;
+  };
 }
 
-
-export interface BudgetItem {
-  id: string;
-  budgetPeriodId: string;
-  budgetPeriod: BudgetPeriod;
-  categoryId: string;
-  category: BudgetCategory;
-  orderNumber: number;
-  actionCode: string | null;
-  itemCode: string | null;
-  description: string;
-  /**
-   * Use Prisma.Decimal for precision. It's a string-based representation
-   * of a decimal number to avoid floating-point errors.
-   */
-  budgetAmount: Prisma.Decimal;
-  /**
-   * Use Prisma.Decimal for precision.
-   */
-  realization: Prisma.Decimal;
-  notes: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-}
 
 export interface DropdownProps {
   dateValue: string;

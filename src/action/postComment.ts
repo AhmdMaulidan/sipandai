@@ -21,8 +21,6 @@ export async function postComment({
         VillageSlug: villageSlug,
       },
     });
-
-    // Revalidate path to show new comment
     revalidatePath(`/village/${villageSlug}`);
 
     return { success: true };

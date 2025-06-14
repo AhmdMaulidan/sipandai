@@ -4,8 +4,9 @@ import Image from "next/image";
 import BudgetTable from "./BudgetTable";
 import { useState } from "react";
 import SummaryAi from "./SummaryAi";
+import { Village } from "@prisma/client";
 
-export default function TableMenu({ role }: { role: string }) {
+export default function TableMenu({ role,month,year,village }: { role: string , month : number , year: number, village:Village}) {
   const [underLine, setUnderLine] = useState(false);
 
   return (
@@ -58,7 +59,7 @@ export default function TableMenu({ role }: { role: string }) {
         </div>
       </div>
 
-      {underLine ? <SummaryAi></SummaryAi> : <BudgetTable></BudgetTable>}
+      {underLine ? <SummaryAi></SummaryAi> : <BudgetTable month={month} year={year} village={village}></BudgetTable>}
     </>
   );
 }
