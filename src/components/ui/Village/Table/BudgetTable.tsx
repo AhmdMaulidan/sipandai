@@ -1,91 +1,18 @@
-import { Village } from "@prisma/client";
+
 import React, { Fragment, useEffect, useState } from "react";
-
-// Define types for the budget data structure
-interface BudgetItem {
-  id: string;
-  orderNumber: number;
-  itemCode: string | null;
-  description: string;
-  budgetAmount: number;
-  realization: number;
-  mainCategory: {
-    id: string;
-    code: string;
-    name: string;
-  };
-  subCategory?: {
-    id: string;
-    code: string;
-    name: string;
-  } | null;
-}
-
-interface BudgetPeriod {
-  id: string;
-  periodName: string;
-  year: number;
-  month: number | null;
-  isActive: boolean;
-  budgetItems: BudgetItem[];
-}
-
-interface BudgetSection {
-  no: string;
-  title: string;
-  data?: {
-    kode: string;
-    uraian: string;
-    anggaran: string;
-    realisasi: string;
-    persen: string;
-  }[];
-  total?: {
-    summary: string;
-    anggaran: string;
-    realisasi: string;
-    persen: string;
-  };
-}
-
+import {BudgetItem, BudgetPeriod, BudgetSection} from "@/utils/types/index"
+import { Village } from "@prisma/client";
 export default function BudgetTable({  
   role,
-  month, 
-  year, 
-  village 
+  village, 
+  budgetData,
+  year
 }: { 
   role: string;
-  month: number;
-  year: number;
   village: Village;
+  budgetData :BudgetPeriod
+  year : number
 }) {
-  const [budgetData, setBudgetData] = useState<BudgetPeriod | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchBudgetData = async () => {
-      try {
-        setLoading(true);
-        const response = await fetch(
-          `/api/villages/table?id=${village.id}&year=${year}&month=${month}`
-        );
-        
-        if (!response.ok) {
-          throw new Error('Failed to fetch budget data');
-        }
-        
-        const result = await response.json();
-        setBudgetData(result.data);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'An error occurred');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchBudgetData();
-  }, [village.id, year, month]);
 
   // Helper function to format currency
   const formatCurrency = (amount: number): string => {
@@ -182,29 +109,6 @@ export default function BudgetTable({
   };
 
 
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center py-8">
-        <div className="text-black">Loading budget data...</div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="flex justify-center items-center py-8">
-        <div className="text-red-600">Error: {error}</div>
-      </div>
-    );
-  }
-
-  if (!budgetData) {
-    return (
-      <div className="flex justify-center items-center py-8">
-        <div className="text-black">No budget data found for the selected period</div>
-      </div>
-    );
-  }
 
   const anggaranDesa = transformBudgetData(budgetData);
 
