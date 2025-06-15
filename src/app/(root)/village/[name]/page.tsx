@@ -18,13 +18,9 @@ export default async function Village({
 
   return (
     <>
-      <ModalProvider>
-        <ModalInputProvider>
-          <div className="bg-[#EEF0F2] min-h-screen pb-4">
-            <Desa slug={name}></Desa>
-          </div>
-        </ModalInputProvider>
-      </ModalProvider>
+      <div className="bg-[#EEF0F2] min-h-screen pb-4">
+        <Desa slug={name}></Desa>
+      </div>
     </>
   );
 }

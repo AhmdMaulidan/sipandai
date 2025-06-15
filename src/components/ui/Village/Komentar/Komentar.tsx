@@ -19,7 +19,7 @@ export default async function Komentar({ slug, role }: { slug: string, role: str
         {comment.map((data) => (
           <Netizen
             key={data.id}
-            user={data.user.name || "Anonim"}
+            user={data.user.email || "Anonim"}
             image={data.user.image || null}
             komentar={data.text}
             tanggal={data.createdAt}

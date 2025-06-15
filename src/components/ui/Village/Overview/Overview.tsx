@@ -4,10 +4,10 @@ import Dropdown from "./Dropdown";
 import { useContext, useState } from "react";
 import { ModalContext } from "../ModalReport/ModalReport";
 import TableMenu from "../Table/TableMenu";
-import { Village } from "@prisma/client";
 import Button from "../../Navbar/Button";
 import handleExcel from "@/utils/excel";
 import { useRouter } from "next/navigation";
+import { Village } from "@prisma/client";
 
 export default function Overview({
   village,
@@ -105,7 +105,7 @@ export default function Overview({
         </Dropdown>
       </div>
 
-      <TableMenu role={role}></TableMenu>
+      <TableMenu role={role} month={Number(selectedMonth)} year={Number(selectedYear)} village={village}></TableMenu>
     </div>
   );
 }
