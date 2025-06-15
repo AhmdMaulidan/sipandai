@@ -1,11 +1,8 @@
-// app/api/chat/route.ts (App Router - Recommended)
-
+// app/api/villages/AI/route.ts
 import { NextRequest } from "next/server";
 
-// This is the main implementation for App Router
 interface ChatRequest {
   message: string;
-  stream?: boolean;
 }
 
 export async function POST(request: NextRequest) {
@@ -14,6 +11,7 @@ export async function POST(request: NextRequest) {
     if (!message) {
       return Response.json({ error: "Message is required" }, { status: 400 });
     }
+
     const payload = {
       message: message,
     };
@@ -61,8 +59,8 @@ export async function POST(request: NextRequest) {
     if (!response?.ok) {
       throw new Error(`HTTP error: ${response?.status}`);
     }
-    const result = await response.json();
 
+    const result = await response.json();
     const content = result.choices?.[0]?.message?.content || "";
 
     let parsed;
@@ -79,9 +77,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    return{
-      summary : parsed.summary
-    }
+    // Return as JSON response (non-streaming)
+    return Response.json({
+      summary: parsed.summary,
+    });
   } catch (error) {
     console.error("Error calling api:", error);
     return Response.json(

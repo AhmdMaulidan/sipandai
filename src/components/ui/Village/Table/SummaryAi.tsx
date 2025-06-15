@@ -2,18 +2,23 @@ import { BudgetPeriod } from "@prisma/client";
 import Image from "next/image";
 import { useState } from "react";
 
-export default function SummaryAi({ role, budgetData}: { role: string , budgetData :BudgetPeriod}) {
+export default function SummaryAi({
+  role,
+  budgetData,
+}: {
+  role: string;
+  budgetData: BudgetPeriod;
+}) {
   const truth = true;
   const [message, setMessage] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
-  const [streamingResponse, setStreamingResponse] = useState<string>("");
+  const [summary, setSummary] = useState<string>("");
 
-  
   const sendMessage = async (): Promise<void> => {
     if (!message.trim()) return;
     console.log(budgetData);
     setLoading(true);
-    setStreamingResponse("");
+    setSummary("");
 
     try {
       const res = await fetch("/api/villages/AI", {
@@ -26,25 +31,20 @@ export default function SummaryAi({ role, budgetData}: { role: string , budgetDa
         }),
       });
 
-      if (!res.ok) throw new Error("Failed to send message");
-
-      const reader = res.body?.getReader();
-      if (!reader) throw new Error("No reader available");
-
-      const decoder = new TextDecoder();
-      let accumulated = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        const chunk = decoder.decode(value);
-        accumulated += chunk;
-        setStreamingResponse(accumulated);
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.error || `HTTP error: ${res.status}`);
       }
+
+      const data = await res.json();
+      setSummary(data.summary || "Tidak ada ringkasan yang dihasilkan");
     } catch (error) {
       console.error("Error:", error);
-      setStreamingResponse("Error: Failed to get response");
+      setSummary(
+        `Error: ${
+          error instanceof Error ? error.message : "Failed to get response"
+        }`
+      );
     } finally {
       setLoading(false);
     }
@@ -61,7 +61,7 @@ export default function SummaryAi({ role, budgetData}: { role: string , budgetDa
             alt="logo"
             width={50}
             height={50}
-          ></Image>
+          />
           <div className="my-4">
             <div className="mb-5">
               <h1
@@ -71,8 +71,10 @@ export default function SummaryAi({ role, budgetData}: { role: string , budgetDa
               >
                 Ringkasan Pendapatan Desa Bati-Bati Tahun 2025
               </h1>
-              <p>
-                {JSON.stringify(streamingResponse)}
+              <p className="mt-2 text-gray-700">
+                {loading
+                  ? "Memuat ringkasan..."
+                  : summary || "Belum ada ringkasan yang dihasilkan"}
               </p>
             </div>
 
@@ -107,15 +109,21 @@ export default function SummaryAi({ role, budgetData}: { role: string , budgetDa
           </h1>
         </>
       )}
-      <div className=" relative w-[85%] mx-auto mb-4 mt-5">
+      <div className="relative w-[85%] mx-auto mb-4 mt-5">
         <input
           onChange={(e) => setMessage(e.target.value)}
+          value={message}
           type="text"
           placeholder="Cari tau apapun terkait anggaran dan realisasi Desa dengan bantuan AI"
           className="py-3 px-3 rounded-2xl border border-gray-300 focus:outline-none w-full"
+          disabled={loading}
         />
         <button
-           onClick={() => sendMessage()}
+          onClick={sendMessage}
+          disabled={loading || !message.trim()}
+          className={`absolute top-2 right-3 ${
+            loading ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
+          }`}
         >
           <Image
             src={`/assets/Village/VillageMain/${
@@ -124,8 +132,7 @@ export default function SummaryAi({ role, budgetData}: { role: string , budgetDa
             alt="submit"
             width={33}
             height={20}
-            className="absolute top-2 right-3 cursor-pointer"
-          ></Image>
+          />
         </button>
       </div>
     </>
