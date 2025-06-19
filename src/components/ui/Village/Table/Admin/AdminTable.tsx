@@ -1,56 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { JSXElementConstructor, Key, ReactElement, ReactNode, ReactPortal } from "react";
 
-export default function AdminTable({ setTable }: { setTable: any }) {
-  const [final, setFinal] = useState(false);
-  const [laporanData, setLaporanData] = useState([
-    {
-      id: 1,
-      judulLaporan: "APDes Januari 2024",
-      tahun: 2025,
-      tanggal: "25 Januari 2025 14:17:55",
-      final: "Sudah Finalisasi",
-    },
-    {
-      id: 2,
-      judulLaporan: "APDes Maret 2024",
-      tahun: 2025,
-      tanggal: "20 Maret 2025 14:17:55",
-      final: "Sudah Finalisasi",
-    },
-    {
-      id: 3,
-      judulLaporan: "APDes Juni 2024",
-      tahun: 2025,
-      tanggal: "15 Juni 2025 14:17:55",
-      final: "Sudah Finalisasi",
-    },
-    {
-      id: 4,
-      judulLaporan: "APDes Oktober 2024",
-      tahun: 2025,
-      tanggal: "10 Oktober 2025 14:17:55",
-      final: "Sudah Finalisasi",
-    },
-    {
-      id: 5,
-      judulLaporan: "APDes Desember 2024",
-      tahun: 2025,
-      tanggal: "5 Desember 2025 14:17:55",
-      final: "Sudah Finalisasi",
-    },
-  ]);
-
-  const handleDelete = (id: number) => {
-    setLaporanData((prev) => prev.filter((laporan) => laporan.id !== id));
-  };
-
+export default function AdminTable({ setTable, budgetPeriod }: { setTable: any, budgetPeriod: any }) {
   const handleSee = () => {
     setTable(true);
   };
-
   return (
     <div className="overflow-hidden rounded-lg border border-gray-300 w-[100%] mx-auto my-4">
       <table className="w-full text-sm">
@@ -69,8 +25,8 @@ export default function AdminTable({ setTable }: { setTable: any }) {
           </tr>
         </thead>
         <tbody className="text-center font-semibold">
-          {laporanData.map((laporan, index) => (
-            <tr key={laporan.id}>
+          {budgetPeriod.data.map((item: { id: Key | null | undefined; periodName: string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<string | number | bigint | boolean | ReactPortal | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | null | undefined; year: string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<string | number | bigint | boolean | ReactPortal | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | null | undefined; updatedAt: string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<string | number | bigint | boolean | ReactPortal | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | null | undefined; isActive: any; }, index: number) => (
+            <tr key={item.id}>
               <td className="py-1 px-3 border border-gray-200">{index + 1}</td>
               <td className="py-2 border border-gray-200 flex">
                 <Image
@@ -81,26 +37,26 @@ export default function AdminTable({ setTable }: { setTable: any }) {
                   className="cursor-pointer mx-auto"
                   onClick={() => handleSee()}
                 />
-                <Image
+                {/* <Image
                   src="/assets/report/hapus.svg"
                   alt="logo"
                   width={40}
                   height={40}
                   className="cursor-pointer mx-auto"
-                  onClick={() => handleDelete(laporan.id)}
-                />
+                  onClick={() => handleDelete(item.id)}
+                /> */}
               </td>
               <td className="py-1 px-3 border border-gray-200 text-left">
-                {laporan.judulLaporan}
+                {item.periodName}
               </td>
               <td className="py-1 px-3 border border-gray-200 text-left">
-                {laporan.tahun}
+                {item.year}
               </td>
               <td className="py-1 px-3 border border-gray-200">
-                {laporan.tanggal}
+                {item.updatedAt}
               </td>
               <td className="py-1 px-3 border border-gray-200">
-                {final ? (
+                {item.isActive ? (
                   <Image
                     src={"/assets/Village/VillageMain/admincheck.svg"}
                     alt="check"

@@ -1,11 +1,152 @@
+import { prisma } from "@/lib/db";
 import { NextRequest } from "next/server";
 
 interface ChatRequest {
   message: string;
 }
 
+interface BudgetItem {
+  id: string;
+  budgetPeriodId: string;
+  mainCategoryId: string;
+  subCategoryId: string;
+  orderNumber: number;
+  actionCode: string | null;
+  itemCode: string;
+  description: string;
+  budgetAmount: number;
+  realization: number;
+  notes: string;
+  createdAt: Date;
+  updatedAt: Date;
+  mainCategory: {
+    id: string;
+    name: string;
+    code: string;
+  };
+  subCategory: {
+    id: string;
+    name: string;
+    code: string;
+  };
+}
+
+interface BudgetData {
+  id: string;
+  villageId: string;
+  periodName: string;
+  year: number;
+  month: number | null;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  budgetItems: BudgetItem[];
+}
+
+// Filter function to process and clean the budget data
+function filterBudgetData(data: BudgetData | null) {
+  if (!data) return null;
+
+  // Filter out budget items with zero amounts and zero realization
+  const activeItems = data.budgetItems.filter(item => 
+    item.budgetAmount > 0 || item.realization > 0
+  );
+
+  // Group items by main category for better organization
+  const groupedByCategory = activeItems.reduce((acc, item) => {
+    const categoryName = item.mainCategory?.name || 'Unknown Category';
+    const subCategoryName = item.subCategory?.name || 'Unknown Subcategory';
+    
+    if (!acc[categoryName]) {
+      acc[categoryName] = {};
+    }
+    
+    if (!acc[categoryName][subCategoryName]) {
+      acc[categoryName][subCategoryName] = [];
+    }
+    
+    acc[categoryName][subCategoryName].push({
+      itemCode: item.itemCode,
+      description: item.description,
+      budgetAmount: item.budgetAmount,
+      realization: item.realization,
+      realizationPercentage: item.budgetAmount > 0 
+        ? Math.round((item.realization / item.budgetAmount) * 100) 
+        : 0,
+      notes: item.notes
+    });
+    
+    return acc;
+  }, {} as Record<string, Record<string, any[]>>);
+
+  // Calculate totals
+  const totalBudget = activeItems.reduce((sum, item) => sum + item.budgetAmount, 0);
+  const totalRealization = activeItems.reduce((sum, item) => sum + item.realization, 0);
+  const overallRealizationPercentage = totalBudget > 0 
+    ? Math.round((totalRealization / totalBudget) * 100) 
+    : 0;
+
+  // Summary statistics
+  const summary = {
+    periodName: data.periodName,
+    year: data.year,
+    month: data.month,
+    totalBudgetItems: activeItems.length,
+    totalBudget: totalBudget,
+    totalRealization: totalRealization,
+    overallRealizationPercentage: overallRealizationPercentage,
+    categoriesCount: Object.keys(groupedByCategory).length
+  };
+
+  return {
+    summary,
+    groupedByCategory,
+    activeItems: activeItems.map(item => ({
+      itemCode: item.itemCode,
+      description: item.description,
+      budgetAmount: item.budgetAmount,
+      realization: item.realization,
+      realizationPercentage: item.budgetAmount > 0 
+        ? Math.round((item.realization / item.budgetAmount) * 100) 
+        : 0,
+      notes: item.notes,
+      mainCategory: item.mainCategory?.name || 'Unknown',
+      subCategory: item.subCategory?.name || 'Unknown'
+    }))
+  };
+}
+
 export async function POST(request: NextRequest) {
   try {
+    const { searchParams } = new URL(request.url);
+    const village = searchParams.get("village") ?? "";
+    const role = searchParams.get("role") ?? "masyarakat";
+
+    if (!village) {
+      return Response.json({ error: "village ID is required" }, { status: 400 });
+    }
+
+    const data : any = await prisma.budgetPeriod.findFirst({
+      where: {
+        id: village,
+      },
+      include: {
+        budgetItems: {
+          include: {
+            mainCategory: true,
+            subCategory: true,
+          },
+        },
+      },
+    });
+
+    if (!data) {
+      return Response.json({ error: "village budget data not found" }, { status: 404 });
+    }
+
+    // Apply filter to the data
+    const filteredData = filterBudgetData(data);
+  
     const { message }: ChatRequest = await request.json();
     if (!message) {
       return Response.json({ error: "Message is required" }, { status: 400 });
@@ -13,6 +154,7 @@ export async function POST(request: NextRequest) {
 
     const payload = {
       message: message,
+      budgetData: filteredData
     };
 
     const body = {
@@ -20,13 +162,22 @@ export async function POST(request: NextRequest) {
       messages: [
         {
           role: "system",
-          content: `Posisikan Dirimu sebagai Ahli Keuangan dan berikan saran untuk masyarakat desa sebaiknya diapakan dari data JSON berikut.
+          content: `Posisikan Dirimu sebagai Ahli Keuangan dan Buat Ringkasan keuangan untuk ${role} desa dari data JSON berikut.
+                    Data yang diberikan sudah difilter dan hanya menampilkan item anggaran yang aktif (memiliki anggaran atau realisasi > 0).
+                    
+                    Analisis data berikut:
+                    - Ringkasan umum kondisi keuangan desa
+                    - Persentase realisasi anggaran secara keseluruhan
+                    - Kategori anggaran dengan realisasi tertinggi dan terendah
+                    - Rekomendasi untuk pengelolaan keuangan yang lebih baik
+
                     Hasilkan dalam format JSON yang valid dan HARUS memiliki struktur seperti ini:
                     {
-                        "summary": "string",
+                        "summary": "string ringkasan lengkap dalam bahasa Indonesia"
                     }
-                    Gunakan bahasa Indonesia untuk isinya. jangan ubah nama key apapun. dan jangan Tambahkan \`\`\`json.
-                    `,
+                    
+                    Gunakan bahasa Indonesia yang mudah dipahami masyarakat desa. 
+                    Jangan ubah nama key apapun dan jangan tambahkan \`\`\`json.`,
         },
         {
           role: "user",
@@ -50,7 +201,6 @@ export async function POST(request: NextRequest) {
       });
 
       if (response.status !== 429) break;
-
       await delay(3000);
       retries--;
     }
@@ -66,7 +216,7 @@ export async function POST(request: NextRequest) {
     try {
       const cleaned = content.replace(/```json\s*|\s*```/g, "").trim();
       parsed = JSON.parse(cleaned);
-
+      
       if (!parsed.summary) {
         throw new Error("Struktur JSON Tidak Lengkap");
       }
@@ -78,7 +228,9 @@ export async function POST(request: NextRequest) {
 
     return Response.json({
       summary: parsed.summary,
+      budgetData: filteredData, // Also return the filtered data if needed
     });
+
   } catch (error) {
     console.error("Error calling api:", error);
     return Response.json(

@@ -1,7 +1,7 @@
 "use client";
 
 import Dropdown from "./Dropdown";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import Button from "../../Navbar/Button";
 import AdminTable from "../Table/Admin/AdminTable";
 import { ModalInputContext } from "../ModalReport/ModalInput";
@@ -20,18 +20,41 @@ import {
 } from "@/services/adminTable";
 import { useRouter } from "next/navigation";
 
-export default function AdminOverview() {
+export default function AdminOverview({slug}: {slug: string}) {
   const { setModal } = useContext(ModalInputContext);
 
   const [table, setTable] = useState(false);
   const [activeTable, setActiveTable] = useState("Pendapatan");
-
+  const [budgetPeriod, setBudgetPeriod] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const route = useRouter();
   const currentDate = new Date();
   const [selectedYear, setSelectedYear] = useState(
     currentDate.getFullYear().toString()
   );
 
+  useEffect(() => {
+    const fetchbudgetPeriod = async () => {
+      try {
+        setIsLoading(true);
+        const response = await fetch(
+          `/api/villages/budgetPeriod?slug=${slug}`
+        );
+        const data = await response.json();
+        setBudgetPeriod(data);
+      } catch (error) {
+        console.error("Error fetching budgetPeriod:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchbudgetPeriod();
+  }, []);
+
+  if (isLoading) {
+    return <div className="text-center">Loading...</div>;
+  }
   return (
     <div>
       <h1 className="font-bold text-lg text-[#E27303] mb-4">Laporan APDes</h1>
@@ -177,10 +200,7 @@ export default function AdminOverview() {
               className="rounded-md bg-[#0093DD] text-white py-2 px-4 font-semibold flex justify-around items-center w-1/8 cursor-pointer"
               onClick={() => route.back()}
             >
-              <img
-                src="/assets/Village/VillageMain/arrowleft.svg"
-                alt=""
-              />
+              <img src="/assets/Village/VillageMain/arrowleft.svg" alt="" />
               <p>Keluar</p>
             </Button>
             <Button
@@ -206,7 +226,7 @@ export default function AdminOverview() {
               <option value="2026">2026</option>
             </Dropdown>
           </div>
-          <AdminTable setTable={setTable}></AdminTable>
+          <AdminTable setTable={setTable} budgetPeriod={budgetPeriod}></AdminTable>
         </>
       )}
     </div>

@@ -1,18 +1,43 @@
 "use client";
 
-import Image from "next/image";
+import { postBudgetPeriod } from "@/action/psotBudgetPeriod";
 import Button from "../../Navbar/Button";
-import { createContext, useState } from "react";
+import { createContext, useActionState, useState } from "react";
 
 export const ModalInputContext = createContext<any>(null);
 
 export default function ModalInputProvider({
-  children,
+  villageSlug,
+  children
 }: {
+  villageSlug: string;
   children: React.ReactNode;
 }) {
   const [modal, setModal] = useState(false);
+  const [_state, formActions] = useActionState(
+    async (_prevState: any, formData: FormData) => {
+      // Extract form data
+      console.log("Form Data:", formData);
+      const periodName = formData.get('periodName') as string;
+      const year = Number(formData.get('year'));
+      const month = Number(formData.get('month'));
+      const slug = villageSlug ?? ""; // Add appropriate value or extract from context
+      if (!periodName || !year || !month || !slug) {
+        console.error("All fields must be filled out.");
+        return { success: false, message: "Semua field harus diisi." };
+      }
 
+      // Call the original action
+      return await postBudgetPeriod({
+        periodName,
+        year,
+        month,
+        villageSlug: slug
+      });
+      
+    }, 
+    null
+  );
   return (
     <ModalInputContext.Provider value={{ modal, setModal }}>
       {children}
@@ -30,7 +55,7 @@ export default function ModalInputProvider({
               </div>
             </div>
 
-            <form className="bg-gray-200 px-6 py-7 border-t-3 border-gray-400 w-full">
+            <form className="bg-gray-200 px-6 py-7 border-t-3 border-gray-400 w-full" action={formActions}>
               <div>
                 <label className="block font-semibold" htmlFor="title">
                   Judul
@@ -38,6 +63,7 @@ export default function ModalInputProvider({
                 <input
                   id="title"
                   type="text"
+                  name="periodName"
                   placeholder="Masukkan judul laporan"
                   className="w-[45%] rounded-md px-3 py-2 bg-gray-100 border border-gray-300"
                 />
@@ -45,7 +71,7 @@ export default function ModalInputProvider({
 
               <div>
                 <label className="block font-semibold">Tahun</label>
-                <select className="mt-1 rounded-md w-[45%] px-2 py-2 border border-gray-300 bg-gray-100">
+                <select className="mt-1 rounded-md w-[45%] px-2 py-2 border border-gray-300 bg-gray-100" name="year">
                   <option value="2025">2025</option>
                   <option value="2024">2024</option>
                   <option value="2023">2023</option>
@@ -54,7 +80,7 @@ export default function ModalInputProvider({
 
               <div>
                 <label className="block font-semibold">Bulan</label>
-                <select className="mt-1 w-[45%] rounded-md px-2 py-2 bg-gray-100 border border-gray-300">
+                <select className="mt-1 w-[45%] rounded-md px-2 py-2 bg-gray-100 border border-gray-300" name="month">
                   <option value="1">Januari</option>
                   <option value="2">Februari</option>
                   <option value="3">Maret</option>
@@ -69,22 +95,22 @@ export default function ModalInputProvider({
                   <option value="12">Desember</option>
                 </select>
               </div>
-            </form>
 
-            <div className="flex justify-between px-4 pt-4">
-              <Button
-                className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded cursor-pointer"
-                onClick={() => setModal(false)}
-              >
-                Batal
-              </Button>
-              <button
-                type="submit"
-                className="bg-blue-500 hover:bg-green-700 text-white px-6 py-2 rounded cursor-pointer"
-              >
-                Simpan
-              </button>
-            </div>
+              <div className="flex justify-between px-4 pt-4">
+                <Button
+                  className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded cursor-pointer"
+                  onClick={() => setModal(false)}
+                >
+                  Batal
+                </Button>
+                <button
+                  type="submit"
+                  className="bg-blue-500 hover:bg-green-700 text-white px-6 py-2 rounded cursor-pointer"
+                >
+                  Simpan
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

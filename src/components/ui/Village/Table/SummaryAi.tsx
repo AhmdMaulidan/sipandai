@@ -9,7 +9,6 @@ export default function SummaryAi({
   role: string;
   budgetData: BudgetPeriod;
 }) {
-  const truth = false;
   const [message, setMessage] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [summary, setSummary] = useState<string>("");
@@ -21,7 +20,7 @@ export default function SummaryAi({
     setSummary("");
 
     try {
-      const res = await fetch("/api/villages/AI", {
+      const res = await fetch(`/api/villages/AI?village=${budgetData.id}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
