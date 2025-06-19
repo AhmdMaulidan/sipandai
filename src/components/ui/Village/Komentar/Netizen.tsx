@@ -6,8 +6,8 @@ export default function Netizen({
   komentar,
   tanggal,
 }: {
-  user:  string;
-  image : string | undefined | null;
+  user: string;
+  image: string | undefined | null;
   komentar: string;
   tanggal: string | Date;
 }) {
@@ -18,12 +18,12 @@ export default function Netizen({
         alt="profile"
         width={50}
         height={50}
-        className="mr-5 rounded-full object-cover"
+        className="mr-5 rounded-full object-cover w-12"
       />
       <div>
         <div className="flex items-center gap-3">
-          <h1 className="font-semibold text-md">{user || "Anonim"}</h1>
-          <p className="text-gray-400 text-sm">
+          <h1 className="font-semibold text-sm">{user || "Anonim"}</h1>
+          <p className="text-gray-400 text-sm w-full">
             {typeof tanggal === "string"
               ? new Date(tanggal).toLocaleDateString("id-ID", {
                   day: "numeric",

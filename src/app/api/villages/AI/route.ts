@@ -1,4 +1,3 @@
-// app/api/villages/AI/route.ts
 import { prisma } from "@/lib/db";
 import { NextRequest } from "next/server";
 
@@ -171,7 +170,7 @@ export async function POST(request: NextRequest) {
                     - Persentase realisasi anggaran secara keseluruhan
                     - Kategori anggaran dengan realisasi tertinggi dan terendah
                     - Rekomendasi untuk pengelolaan keuangan yang lebih baik
-                    
+
                     Hasilkan dalam format JSON yang valid dan HARUS memiliki struktur seperti ini:
                     {
                         "summary": "string ringkasan lengkap dalam bahasa Indonesia"
@@ -227,7 +226,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Return as JSON response (non-streaming)
     return Response.json({
       summary: parsed.summary,
       budgetData: filteredData, // Also return the filtered data if needed

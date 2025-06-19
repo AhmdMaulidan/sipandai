@@ -154,13 +154,13 @@ export default function Hero({
             role
           )} to-white h-[75vh] pt-10 transition-all duration-700 ease-in-out`}
         >
-          <div className="mx-auto w-[38%]">
+          <div className="mx-auto w-[80%] md:w-[50%] lg:w-[38%]">
             <Search />
           </div>
-          <h1 className="text-4xl font-bold text-white text-center mt-8 tracking-wide">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl p-2 font-bold text-white text-center mt-8 sm:tracking-wide">
             Rekap Dana Desa Nasional Tahun 2025
           </h1>
-          <div className="flex justify-center gap-9 mt-12">
+          <div className="flex justify-center flex-wrap gap-9 mt-12">
             <Square
               countEnd={83971}
               title={title[0]}

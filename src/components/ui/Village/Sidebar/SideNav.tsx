@@ -25,7 +25,15 @@ export default function SideNav({
         ></Image>
         <h1 className="font-semibold ml-2">{title}</h1>
       </div>
-      {arrow && <Image src={arrow} alt="logo" width={10} height={10}></Image>}
+      {arrow && (
+        <Image
+          src={arrow}
+          alt="logo"
+          width={10}
+          height={10}
+          className="hidden md:block"
+        ></Image>
+      )}
     </div>
   );
 }

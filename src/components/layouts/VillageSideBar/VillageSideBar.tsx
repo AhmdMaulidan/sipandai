@@ -52,7 +52,7 @@ export default function VillageSideBar({
       )}
 
       {role !== "admin" && (
-        <div className="w-3/12">
+        <div className=" w-full lg:w-3/12">
           <VillageName
             villageName={villageName || ""}
             province={province || ""}
