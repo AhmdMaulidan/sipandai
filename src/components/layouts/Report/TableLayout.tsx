@@ -46,18 +46,14 @@ export default function TableLayout({
     },
   ]);
 
-  // const handleDelete = (id: number) => {
-  //   setLaporanData((prev) => prev.filter((laporan) => laporan.id !== id));
-  // };
-
   return (
     <div
       className={`bg-white py-2 px-4 border-t-3 ${
         id ? "border-green-400" : "border-blue-400"
       } rounded-xl`}
     >
-      <div className="overflow-hidden rounded-lg border border-gray-300 w-[98%] mx-auto my-4">
-        <table className="w-full text-sm">
+      <div className="overflow-x-auto md:w-[98%] rounded-lg border border-gray-300 mx-auto my-4">
+        <table className="w-full min-w-[750px] text-sm">
           <thead className="text-center">
             <tr>
               <th className="py-2 px-3 border border-gray-300">NO</th>

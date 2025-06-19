@@ -23,10 +23,10 @@ export default function VillageName({
           alt="logo"
           width={30}
           height={0}
-          className="mt-2"
+          className="mt-2 hidden md:block"
         ></Image>
       </div>
-      <div className="ml-4">
+      <div className="ml-0 md:ml-4">
         <h1 className={`font-semibold ${text_color} text-3xl`}>
           {villageName}
         </h1>

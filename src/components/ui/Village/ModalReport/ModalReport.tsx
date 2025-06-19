@@ -30,7 +30,7 @@ export default function ModalProvider({
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div className="absolute inset-0 bg-black opacity-50"></div>
 
-          <div className="z-10 bg-white w-[55%] h-fit py-4 px-10 rounded-lg shadow-lg">
+          <div className="z-10 bg-white w-11/12 md:w-[40%] h-fit py-4 px-3 md:px-10 rounded-lg shadow-lg">
             <div className="w-full mb-3">
               <div className="flex items-center mb-4">
                 <Image
@@ -44,7 +44,7 @@ export default function ModalProvider({
                 </h2>
               </div>
               <Button
-                className="rounded-md bg-[#0093DD] text-white py-2 px-4 font-semibold flex justify-center items-center w-[19%] cursor-pointer"
+                className="rounded-md bg-[#0093DD] text-white py-2 px-4 font-semibold flex justify-center items-center w-4/12 md:w-[19%] cursor-pointer"
                 onClick={() => setModal(false)}
               >
                 <img
@@ -56,52 +56,56 @@ export default function ModalProvider({
               </Button>
             </div>
 
-            <form className="bg-gray-200 p-6 rounded-lg border-t-3 border-red-600 w-full">
-              <div className="flex">
-                <label className="block font-semibold" htmlFor="title">
+            <form className="bg-gray-200 p-3 md:p-6 rounded-lg border-t-3 border-red-600 w-full">
+              <div className="flex flex-col">
+                <label className="block font-semibold text-sm md:text-lg" htmlFor="title">
                   Judul Dugaan
                 </label>
                 <input
                   id="title"
                   type="text"
                   placeholder="Masukkan judul dugaan"
-                  className="w-[40%] rounded-md px-3 py-2 bg-gray-100 border border-gray-300 ml-14"
+                  className="w-full rounded-md px-3 py-2 bg-gray-100 border border-gray-300"
                 />
               </div>
 
-              <div className="flex">
-                <label className="block font-semibold">Tahun Anggaran</label>
-                <select className="mt-1 rounded-md w-[40%] px-2 py-2 border border-gray-300 bg-gray-100 ml-9">
+              <div className="flex flex-col">
+                <label className="block font-semibold text-sm md:text-lg">
+                  Tahun Anggaran
+                </label>
+                <select className="mt-1 rounded-md w-full px-2 py-2 border border-gray-300 bg-gray-100">
                   <option value="2025">2025</option>
                   <option value="2024">2024</option>
                   <option value="2023">2023</option>
                 </select>
               </div>
 
-              {/* Sasaran Anggaran */}
-              <div className="flex">
-                <label className="block font-semibold">Sasaran Anggaran</label>
-                <select className="mt-1 w-[55%] rounded-md px-2 py-2 bg-gray-100 border border-gray-300 ml-6">
+              <div className="flex flex-col">
+                <label className="block font-semibold text-sm md:text-lg">
+                  Sasaran Anggaran
+                </label>
+                <select className="mt-1 w-full rounded-md px-2 py-2 bg-gray-100 border border-gray-300">
                   <option value={"belanjadesa"}>Belanja Desa</option>
                   <option value={"pendapatandesa"}>Pendapatan Desa</option>
                 </select>
               </div>
 
-              {/* Keterangan */}
-              <div className="flex">
-                <label className="block font-semibold">Keterangan</label>
+              <div className="flex flex-col">
+                <label className="block font-semibold text-sm md:text-lg">
+                  Keterangan
+                </label>
                 <textarea
                   placeholder="Pengeluaran fiktif"
-                  className="mt-1 w-full rounded-md px-3 py-1 border border-gray-300 ml-18 bg-gray-100"
+                  className="mt-1 w-full rounded-md px-3 py-1 border border-gray-300 bg-gray-100 placeholder:text-sm"
                   rows={3}
                 />
               </div>
 
               <div className="flex mt-5">
-                <label className="block font-semibold">
+                <label className="block font-semibold text-sm md:text-lg">
                   Bukti <span className="text-gray-500">(jika ada)</span>
                 </label>
-                <label className="flex items-center justify-center w-25 h-9 rounded cursor-pointer bg-white ml-11 border border-gray-400 px-2 text-sm text-center">
+                <label className="flex items-center justify-center w-25 h-9 rounded cursor-pointer bg-white ml-3 border border-gray-400 px-2 text-sm text-center">
                   {fileName ? (
                     <span className="truncate">{fileName}</span>
                   ) : (

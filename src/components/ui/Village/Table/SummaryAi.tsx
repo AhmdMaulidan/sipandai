@@ -9,7 +9,6 @@ export default function SummaryAi({
   role: string;
   budgetData: BudgetPeriod;
 }) {
-  const truth = true;
   const [message, setMessage] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [summary, setSummary] = useState<string>("");
@@ -52,47 +51,56 @@ export default function SummaryAi({
 
   return (
     <>
-      {truth ? (
-        <div className="rounded-md bg-[#E2E8F0] pt-4 pl-2 pr-7 pb-5 flex  items-start">
-          <Image
-            src={`/assets/Village/VIllageMain/${
-              role === "auditor" ? "auditorshuriken" : "shuriken"
-            }.svg`}
-            alt="logo"
-            width={50}
-            height={50}
-          />
-          <div className="my-4">
-            <div className="mb-5">
-              <h1
-                className={`text-2xl font-semibold ${
-                  role === "auditor" ? "text-[#0093DD]" : "text-[#08B786]"
-                }`}
-              >
-                Ringkasan Pendapatan Desa Bati-Bati Tahun 2025
-              </h1>
-              <p className="mt-2 text-gray-700">
-                {loading
-                  ? "Memuat ringkasan..."
-                  : summary || "Belum ada ringkasan yang dihasilkan"}
-              </p>
-            </div>
+      <div className="rounded-md bg-[#E2E8F0] pt-4 pl-2 pr-4 md:pr-7 pb-5 flex justify-between items-start">
+        <Image
+          src={`/assets/Village/VIllageMain/${
+            role === "auditor" ? "auditorshuriken" : "shuriken"
+          }.svg`}
+          alt="logo"
+          width={50}
+          height={50}
+          className="w-9 md:w-11"
+        />
+        <div className="my-4 w-full">
+          <div className="mb-5">
+            <h1
+              className={`text-lg md:text-2xl font-semibold ${
+                role === "auditor" ? "text-[#0093DD]" : "text-[#08B786]"
+              }`}
+            >
+              Ringkasan Pendapatan Desa Bati-Bati Tahun 2025
+            </h1>
+            <p className="mt-2 text-sm md:text-lg text-gray-700">
+              {loading
+                ? "Memuat ringkasan..."
+                : summary || "Belum ada ringkasan yang dihasilkan"}
+            </p>
+          </div>
+
+          <div>
+            <h1
+              className={`text-lg md:text-2xl font-semibold ${
+                role === "auditor" ? "text-[#0093DD]" : "text-[#08B786]"
+              }`}
+            >
+              Rincian Sumber Pendapatan:
+            </h1>
+            <p className="text-sm md:text-lg text-gray-700 mt-2">
+              {loading
+                ? "Memuat ringkasan..."
+                : summary || "Belum ada ringkasan yang dihasilkan"}
+            </p>
           </div>
         </div>
-      ) : (
-        <>
-          <h1 className="text-3xl tracking-wide font-semibold text-[#000000] text-center mt-8">
-            Welcome, how can i help {role} ?
-          </h1>
-        </>
-      )}
-      <div className="relative w-[85%] mx-auto mb-4 mt-5">
+      </div>
+
+      <div className="relative w-full md:w-[85%] mx-auto mb-4 mt-5">
         <input
           onChange={(e) => setMessage(e.target.value)}
           value={message}
           type="text"
-          placeholder="Cari tau apapun terkait anggaran dan realisasi Desa dengan bantuan AI"
-          className="py-3 px-3 rounded-2xl border border-gray-300 focus:outline-none w-full"
+          placeholder="Cari tau apapun dengan bantuan AI"
+          className="py-3 px-3 rounded-2xl border border-gray-300 focus:outline-none w-full placeholder:text-[13px]"
           disabled={loading}
         />
         <button

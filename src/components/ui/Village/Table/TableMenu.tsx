@@ -7,7 +7,6 @@ import SummaryAi from "./SummaryAi";
 import { Village } from "@prisma/client";
 import { BudgetPeriod } from "@/utils/types";
 
-
 export default function TableMenu({
   role,
   month,
@@ -23,7 +22,7 @@ export default function TableMenu({
   const [budgetData, setBudgetData] = useState<BudgetPeriod | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+
   useEffect(() => {
     const fetchBudgetData = async () => {
       try {

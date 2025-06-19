@@ -9,7 +9,7 @@ export default async function Laporan({ id }: { id?: string[] }) {
   const session = await auth();
 
   return (
-    <div className=" mx-15">
+    <div className=" mx-4 md:mx-15">
       <HeaderReport></HeaderReport>
 
       <h1 className="font-semibold text-2xl my-5">
