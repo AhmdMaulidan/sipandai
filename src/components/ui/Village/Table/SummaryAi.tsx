@@ -76,21 +76,6 @@ export default function SummaryAi({
                 : summary || "Belum ada ringkasan yang dihasilkan"}
             </p>
           </div>
-
-          <div>
-            <h1
-              className={`text-lg md:text-2xl font-semibold ${
-                role === "auditor" ? "text-[#0093DD]" : "text-[#08B786]"
-              }`}
-            >
-              Rincian Sumber Pendapatan:
-            </h1>
-            <p className="text-sm md:text-lg text-gray-700 mt-2">
-              {loading
-                ? "Memuat ringkasan..."
-                : summary || "Belum ada ringkasan yang dihasilkan"}
-            </p>
-          </div>
         </div>
       </div>
 
