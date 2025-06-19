@@ -17,7 +17,11 @@ function Navbar({ role = "user" }: { role: string | null }) {
 
   return (
     <SessionProvider>
-      <div className={`flex justify-between px-10 ${getBgColor(role!)} p-2`}>
+      <div
+        className={`flex justify-between px-2 md:px-10 ${getBgColor(
+          role!
+        )} p-2`}
+      >
         <div className="flex space-x-5">
           <Image
             src="/assets/Navbar/logo.svg"
@@ -25,20 +29,29 @@ function Navbar({ role = "user" }: { role: string | null }) {
             width={80}
             height={60}
           />
-          <i className="text-xl w-75 font-bold text-white pt-2">
+          <i className="text-xl w-75 font-bold text-white pt-2 hidden md:block">
             SISTEM PENGAWASAN ANGGARAN DANA DESA
           </i>
         </div>
         <div className="flex">
           <NavList />
           <div className="relative flex items-center">
-            <div className="ml-6">
+            <div className="ml-2 sm:ml-3 md:ml-6">
               <Image
                 src={"/assets/Navbar/profile.svg"}
                 alt="user"
+                width={33}
+                height={30}
+                className="cursor-pointer hidden md:block"
+                onClick={handleModal}
+              />
+
+              <Image
+                src={"/assets/Navbar/hamburger.svg"}
+                alt="user"
                 width={30}
                 height={30}
-                className="cursor-pointer"
+                className="cursor-pointer md:hidden"
                 onClick={handleModal}
               />
             </div>

@@ -19,8 +19,8 @@ export default async function Desa({ slug }: { slug: string }) {
 
   return (
     <>
-      <div className=" mx-15 pt-10">
-        <div className="flex">
+      <div className=" mx-3 md:mx-15 pt-10">
+        <div className="flex flex-col lg:flex-row">
           <VillageSideBar
             villageName={village?.villageName || ""}
             province={village?.province || ""}

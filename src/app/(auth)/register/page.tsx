@@ -6,7 +6,7 @@ import React from "react";
 const page = async () => {
   return (
     <div className="min-h-screen flex items-center justify-center">
-      <div className="bg-white p-8 rounded-lg shadow-2xl w-96">
+      <div className="bg-white p-5 rounded-lg shadow-2xl w-96 mx-4 md:mx-0">
         <h1 className="text-[#08B786] text-3xl font-bold mb-6 text-center">
           Register
         </h1>

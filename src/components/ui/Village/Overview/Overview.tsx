@@ -40,7 +40,7 @@ export default function Overview({
       </p>
       <div className="flex gap-2 my-5">
         <Button
-          className="rounded-md bg-[#0093DD] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer"
+          className="rounded-md bg-[#0093DD] text-white py-2 px-4 font-semibold flex justify-center items-center w-3/8 md:w-1/8 cursor-pointer"
           onClick={() => route.replace("/")}
         >
           <img
@@ -51,7 +51,7 @@ export default function Overview({
           <p>Kembali</p>
         </Button>
         <Button
-          className="rounded-md bg-[#5DAB2C] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer"
+          className="rounded-md bg-[#5DAB2C] text-white py-2 px-4 font-semibold flex justify-center items-center  w-3/8 md:w-1/8 cursor-pointer"
           onClick={handleExcel}
         >
           <p>Unduh</p>
@@ -63,7 +63,7 @@ export default function Overview({
         </Button>
         {role === "user" && (
           <Button
-            className="rounded-md bg-[#E20303] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer"
+            className="rounded-md bg-[#E20303] text-white py-2 px-4 font-semibold flex justify-center items-center  w-3/8 md:w-1/8 cursor-pointer"
             onClick={() => setModal(true)}
           >
             <img
@@ -105,7 +105,12 @@ export default function Overview({
         </Dropdown>
       </div>
 
-      <TableMenu role={role} month={Number(selectedMonth)} year={Number(selectedYear)} village={village}></TableMenu>
+      <TableMenu
+        role={role}
+        month={Number(selectedMonth)}
+        year={Number(selectedYear)}
+        village={village}
+      ></TableMenu>
     </div>
   );
 }

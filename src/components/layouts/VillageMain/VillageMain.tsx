@@ -16,7 +16,7 @@ export default async function VillageMain({
   const session = await auth();
   return (
     <>
-      <div className="w-9/12">
+      <div className="w-full md:w-9/12 mt-5 md:mt-0">
         {session?.user.role === "admin" ? (
           <>
             <div className="bg-white rounded-lg ml-4 py-3 px-7">
@@ -27,7 +27,7 @@ export default async function VillageMain({
           </>
         ) : (
           <>
-            <div className="bg-white rounded-lg ml-4 py-3 px-7">
+            <div className="bg-white rounded-lg ml-0 md:ml-4 py-3 px-3 md:px-7">
               <ModalProvider>
                 <Overview
                   village={village}
@@ -35,7 +35,7 @@ export default async function VillageMain({
                 ></Overview>
               </ModalProvider>
             </div>
-            <div className="ml-7 mt-7">
+            <div className="md:ml-7 mt-7 ml-1">
               <Komentar
                 role={session?.user.role ?? "user"}
                 slug={slug}

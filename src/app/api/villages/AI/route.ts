@@ -1,4 +1,3 @@
-// app/api/villages/AI/route.ts
 import { NextRequest } from "next/server";
 
 interface ChatRequest {
@@ -21,7 +20,7 @@ export async function POST(request: NextRequest) {
       messages: [
         {
           role: "system",
-          content: `Posisikan Dirimu sebagai Ahli Keuangan dan Buat Ringkasan keuangan untuk masyarakat desa dari data JSON berikut.
+          content: `Posisikan Dirimu sebagai Ahli Keuangan dan berikan saran untuk masyarakat desa sebaiknya diapakan dari data JSON berikut.
                     Hasilkan dalam format JSON yang valid dan HARUS memiliki struktur seperti ini:
                     {
                         "summary": "string",
@@ -77,7 +76,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Return as JSON response (non-streaming)
     return Response.json({
       summary: parsed.summary,
     });
