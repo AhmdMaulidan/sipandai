@@ -21,7 +21,7 @@ export default async function VillageMain({
           <>
             <div className="bg-white rounded-lg ml-4 py-3 px-7">
               <ModalInputProvider villageSlug={slug}>
-                <AdminOverview></AdminOverview>
+                <AdminOverview slug={slug}></AdminOverview>
               </ModalInputProvider>
             </div>
           </>
