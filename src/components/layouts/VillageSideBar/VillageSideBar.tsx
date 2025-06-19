@@ -11,12 +11,14 @@ export default function VillageSideBar({
   regency,
   subDistrict,
   role,
+  id
 }: {
   villageName: String;
   province: String;
   regency: string;
   subDistrict: String;
   role: any;
+  id: string;
 }) {
   const route = useRouter();
 
@@ -24,7 +26,7 @@ export default function VillageSideBar({
     if (role === "auditor") {
       route.push("/reports");
     } else {
-      route.push("/reports/1");
+      route.push(`/reports/${id}`);
     }
   };
 

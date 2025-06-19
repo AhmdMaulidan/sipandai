@@ -43,11 +43,9 @@ interface BudgetData {
   budgetItems: BudgetItem[];
 }
 
-// Filter function to process and clean the budget data
 function filterBudgetData(data: BudgetData | null) {
   if (!data) return null;
 
-  // Filter out budget items with zero amounts and zero realization
   const activeItems = data.budgetItems.filter(item => 
     item.budgetAmount > 0 || item.realization > 0
   );
