@@ -21,7 +21,7 @@ export default function SummaryAi({
     setSummary("");
 
     try {
-      const res = await fetch("/api/villages/AI", {
+      const res = await fetch(`/api/villages/AI?village=${budgetData.id}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -53,7 +53,7 @@ export default function SummaryAi({
   return (
     <>
       {truth ? (
-        <div className="rounded-md bg-[#E2E8F0] pt-4 pl-2 pr-7 pb-5 flex justify-between items-start">
+        <div className="rounded-md bg-[#E2E8F0] pt-4 pl-2 pr-7 pb-5 flex  items-start">
           <Image
             src={`/assets/Village/VIllageMain/${
               role === "auditor" ? "auditorshuriken" : "shuriken"
@@ -75,29 +75,6 @@ export default function SummaryAi({
                 {loading
                   ? "Memuat ringkasan..."
                   : summary || "Belum ada ringkasan yang dihasilkan"}
-              </p>
-            </div>
-
-            <div>
-              <h1
-                className={`text-2xl font-semibold ${
-                  role === "auditor" ? "text-[#0093DD]" : "text-[#08B786]"
-                }`}
-              >
-                Rincian Sumber Pendapatan:
-              </h1>
-              <p>
-                Lorem ipsum dolor sit amet consectetur adipisicing elit. Harum
-                doloribus mollitia saepe officia iste ipsa odit id earum
-                delectus veritatis, fugiat laudantium, quos autem totam placeat
-                nulla temporibus sunt, atque pariatur consequatur voluptate
-                accusantium dignissimos minima vel! Accusamus perspiciatis totam
-                ipsum saepe rerum nam, dignissimos maxime exercitationem enim
-                cum iure voluptates blanditiis sit illo, quibusdam quo
-                consequuntur. Nobis deleniti voluptate, quibusdam porro
-                praesentium fugit pariatur libero impedit dignissimos sequi
-                dolorem quam quidem nisi cupiditate culpa laboriosam doloremque
-                odio dolore? Odit.
               </p>
             </div>
           </div>

@@ -20,7 +20,7 @@ export default async function VillageMain({
         {session?.user.role === "admin" ? (
           <>
             <div className="bg-white rounded-lg ml-4 py-3 px-7">
-              <ModalInputProvider>
+              <ModalInputProvider villageSlug={slug}>
                 <AdminOverview></AdminOverview>
               </ModalInputProvider>
             </div>

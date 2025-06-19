@@ -4,48 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 
 export default function AdminTable({ setTable }: { setTable: any }) {
-  const [final, setFinal] = useState(false);
-  const [laporanData, setLaporanData] = useState([
-    {
-      id: 1,
-      judulLaporan: "APDes Januari 2024",
-      tahun: 2025,
-      tanggal: "25 Januari 2025 14:17:55",
-      final: "Sudah Finalisasi",
-    },
-    {
-      id: 2,
-      judulLaporan: "APDes Maret 2024",
-      tahun: 2025,
-      tanggal: "20 Maret 2025 14:17:55",
-      final: "Sudah Finalisasi",
-    },
-    {
-      id: 3,
-      judulLaporan: "APDes Juni 2024",
-      tahun: 2025,
-      tanggal: "15 Juni 2025 14:17:55",
-      final: "Sudah Finalisasi",
-    },
-    {
-      id: 4,
-      judulLaporan: "APDes Oktober 2024",
-      tahun: 2025,
-      tanggal: "10 Oktober 2025 14:17:55",
-      final: "Sudah Finalisasi",
-    },
-    {
-      id: 5,
-      judulLaporan: "APDes Desember 2024",
-      tahun: 2025,
-      tanggal: "5 Desember 2025 14:17:55",
-      final: "Sudah Finalisasi",
-    },
-  ]);
-
-  const handleDelete = (id: number) => {
-    setLaporanData((prev) => prev.filter((laporan) => laporan.id !== id));
-  };
+  const handleDelete = (id: numbelr) => {};
 
   const handleSee = () => {
     setTable(true);
