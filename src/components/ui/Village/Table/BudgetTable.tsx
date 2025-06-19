@@ -13,8 +13,6 @@ export default function BudgetTable({
   budgetData :BudgetPeriod
   year : number
 }) {
-
-  // Helper function to format currency
   const formatCurrency = (amount: number): string => {
     return new Intl.NumberFormat('id-ID', {
       style: 'currency',
@@ -29,8 +27,7 @@ export default function BudgetTable({
     if (budget === 0) return '0%';
     return `${((realization / budget) * 100).toFixed(1)}%`;
   };
-
- // Modified transformBudgetData function
+  
   const transformBudgetData = (budgetPeriod: BudgetPeriod): BudgetSection[] => {
     const sections: BudgetSection[] = [];
     const mainCategories = new Map<string, BudgetItem[]>();

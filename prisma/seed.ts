@@ -27,7 +27,7 @@ async function main() {
     update: {},
     create: {
       email: "auditor@village.gov.id",
-      name: "auditor Desa",
+      name: "Auditor Desa",
       role: "auditor",
       village: ["bati-bati", "sungai-pinang"],
       password: hashedPassword,
@@ -40,6 +40,17 @@ async function main() {
     create: {
       email: "warga@village.gov.id",
       name: "Warga Desa",
+      role: "user",
+      password: hashedPassword,
+    },
+  });
+
+  const secondUser = await prisma.user.upsert({
+    where: { email: "warga2@village.gov.id" },
+    update: {},
+    create: {
+      email: "warga2@village.gov.id",
+      name: "Warga Desa Lainnya",
       role: "user",
       password: hashedPassword,
     },
@@ -69,6 +80,13 @@ async function main() {
       regency: "Banjar",
       province: "Kalimantan Selatan",
     },
+    {
+      villageName: "Desa Tambak Rejo",
+      slug: "tambak-rejo",
+      subDistrict: "Pelaihari",
+      regency: "Tanah Laut",
+      province: "Kalimantan Selatan",
+    },
   ];
 
   const createdVillages = [];
@@ -84,9 +102,9 @@ async function main() {
   // 3. Create Main Categories
   console.log("📊 Creating main budget categories...");
   const mainCategoriesData = [
-    { code: "1", name: "PENDAPATAN", orderNumber: 1 },
-    { code: "2", name: "BELANJA", orderNumber: 2 },
-    { code: "3", name: "PEMBIAYAAN", orderNumber: 3 },
+    { code: "1", name: "PENDAPATAN",  },
+    { code: "2", name: "BELANJA",  },
+    { code: "3", name: "PEMBIAYAAN",  },
   ];
 
   for (const cat of mainCategoriesData) {
@@ -136,8 +154,9 @@ async function main() {
   for (const village of createdVillages) {
     // Create budget periods for 2024, 2025, and June 2025
     const periods = [
-      { year: 2024, periodName: `APBDes 2024`, month: null, isActive: false },
-      { year: 2025, periodName: `APBDes 2025`, month: null, isActive: false },
+      { year: 2023, periodName: `APBDes 2023`, month: 12, isActive: false },
+      { year: 2024, periodName: `APBDes 2024`, month: 12, isActive: false },
+      { year: 2025, periodName: `APBDes 2025`, month: 1, isActive: false },
       { year: 2025, periodName: `APBDes Juni 2025`, month: 6, isActive: true }, // June 2025 as active
     ];
 
@@ -188,6 +207,13 @@ async function main() {
       "2.1.1": 150000000, // Belanja Pemerintahan
       "2.2.4": 250000000, // Kawasan Permukiman
       "2.3.2": 80000000,  // Kebudayaan dan Keagamaan
+    },
+    "tambak-rejo": {
+      "1.2.1": 650000000, // Dana Desa
+      "1.2.3": 350000000, // Alokasi Dana Desa
+      "2.1.1": 140000000, // Belanja Pemerintahan
+      "2.2.2": 220000000, // Kesehatan
+      "2.3.3": 95000000,  // Kepemudaan dan Olah Raga
     },
   };
 
@@ -278,7 +304,6 @@ async function main() {
             budgetPeriodId: budgetPeriod.id,
             mainCategoryId: mainCategoryId,
             subCategoryId: subCategoryId,
-            orderNumber: item.orderNumber,
             itemCode: item.itemCode,
             description: item.description,
             budgetAmount: budgetAmount,
@@ -294,6 +319,8 @@ async function main() {
 
   // 7. Create Sample Comments for June 2025
   console.log("💬 Creating sample comments for June 2025...");
+  await prisma.villageComment.deleteMany({}); // Clear existing comments
+  
   await prisma.villageComment.createMany({
     data: [
       { text: "Terima kasih atas transparansi anggaran Juni 2025.", userId: userDemo.id, VillageSlug: "bati-bati" },
@@ -301,6 +328,10 @@ async function main() {
       { text: "Bagus sekali realisasi pembangunan infrastruktur di bulan Juni.", userId: userDemo.id, VillageSlug: "sungai-pinang" },
       { text: "Saran untuk meningkatkan program pertanian di semester kedua 2025.", userId: userDemo.id, VillageSlug: "kertak-hanyar" },
       { text: "Mohon info jadwal musrenbangdes untuk periode Juli-Desember 2025.", userId: userDemo.id, VillageSlug: "bati-bati" },
+      { text: "Apakah ada program pemberdayaan UMKM untuk desa kita?", userId: secondUser.id, VillageSlug: "bati-bati" },
+      { text: "Berharap ada peningkatan anggaran untuk pendidikan.", userId: secondUser.id, VillageSlug: "sungai-pinang" },
+      { text: "Bagaimana rencana penggunaan dana cadangan?", userId: secondUser.id, VillageSlug: "kertak-hanyar" },
+      { text: "Mohon perhatian untuk perbaikan jalan di RT 03.", userId: secondUser.id, VillageSlug: "tambak-rejo" },
     ],
     skipDuplicates: true,
   });
@@ -330,6 +361,7 @@ async function main() {
   console.log("Admin: admin@village.gov.id / password123");
   console.log("Auditor: auditor@village.gov.id / password123");
   console.log("User: warga@village.gov.id / password123");
+  console.log("User 2: warga2@village.gov.id / password123");
 }
 
 main()

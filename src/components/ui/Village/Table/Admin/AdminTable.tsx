@@ -1,12 +1,59 @@
 "use client";
 
+import { prisma } from "@/lib/db";
 import Image from "next/image";
-import { JSXElementConstructor, Key, ReactElement, ReactNode, ReactPortal } from "react";
+import {
+  JSXElementConstructor,
+  Key,
+  ReactElement,
+  ReactNode,
+  ReactPortal,
+  use,
+  useEffect,
+  useState,
+} from "react";
+import { updateIsActive } from "@/action/updateIsActive";
 
-export default function AdminTable({ setTable, budgetPeriod }: { setTable: any, budgetPeriod: any }) {
-  const handleSee = () => {
-    setTable(true);
-  };
+export default function AdminTable({
+  handleSee,
+  year,
+  slug,
+}: {
+  handleSee: (id: string) => void;
+  year: number;
+  slug: string;
+}) {
+  const [budgetPeriod, setBudgetPeriod] = useState<{ data: any[] }>({
+    data: [],
+  });
+  const [isLoading, setIsLoading] = useState(true);
+  const [isActive, setIsActive] = useState<boolean[]>([]);
+
+  useEffect(() => {
+    const fetchbudgetPeriod = async () => {
+      try {
+        setIsLoading(true);
+        const response = await fetch(
+          `/api/villages/budgetPeriod?slug=${slug}&year=${year}`
+        );
+        const data = await response.json();
+        setBudgetPeriod(data);
+        console.log("Budget Period Data:", data);
+        setIsActive(data.data.map((item: any) => item.isActive));
+
+      } catch (error) {
+        console.error("Error fetching budgetPeriod:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchbudgetPeriod();
+  }, [slug, year]);
+  if (isLoading) {
+    return <div className="text-center">Loading...</div>;
+  }
+  console.log(isActive)
   return (
     <div className="overflow-hidden rounded-lg border border-gray-300 w-[100%] mx-auto my-4">
       <table className="w-full text-sm">
@@ -25,7 +72,7 @@ export default function AdminTable({ setTable, budgetPeriod }: { setTable: any, 
           </tr>
         </thead>
         <tbody className="text-center font-semibold">
-          {budgetPeriod.data.map((item: { id: Key | null | undefined; periodName: string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<string | number | bigint | boolean | ReactPortal | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | null | undefined; year: string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<string | number | bigint | boolean | ReactPortal | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | null | undefined; updatedAt: string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<string | number | bigint | boolean | ReactPortal | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | null | undefined; isActive: any; }, index: number) => (
+          {budgetPeriod.data.map((item: any, index: number) => (
             <tr key={item.id}>
               <td className="py-1 px-3 border border-gray-200">{index + 1}</td>
               <td className="py-2 border border-gray-200 flex">
@@ -35,7 +82,7 @@ export default function AdminTable({ setTable, budgetPeriod }: { setTable: any, 
                   width={40}
                   height={40}
                   className="cursor-pointer mx-auto"
-                  onClick={() => handleSee()}
+                  onClick={() => handleSee(item.id)}
                 />
                 {/* <Image
                   src="/assets/report/hapus.svg"
@@ -56,22 +103,32 @@ export default function AdminTable({ setTable, budgetPeriod }: { setTable: any, 
                 {item.updatedAt}
               </td>
               <td className="py-1 px-3 border border-gray-200">
-                {item.isActive ? (
-                  <Image
-                    src={"/assets/Village/VillageMain/admincheck.svg"}
-                    alt="check"
-                    width={40}
-                    height={40}
-                    className="mx-auto cursor-pointer"
-                  ></Image>
+                {isActive[index] ? (
+                  <div>
+                    <Image
+                      src={"/assets/Village/VillageMain/admincheck.svg"}
+                      alt="check"
+                      width={40}
+                      height={40}
+                      className="mx-auto cursor-pointer"
+                    ></Image>
+                  </div>
                 ) : (
-                  <Image
-                    src={"/assets/Village/VillageMain/admincross.svg"}
-                    alt="cross"
-                    width={40}
-                    height={40}
-                    className="mx-auto cursor-pointer"
-                  ></Image>
+                  <div
+                    onClick={() => {
+                      console.log("Finalisasi");
+                      updateIsActive(item);
+                      isActive[index] = true;
+                    }}
+                  >
+                    <Image
+                      src={"/assets/Village/VillageMain/admincross.svg"}
+                      alt="cross"
+                      width={40}
+                      height={40}
+                      className="mx-auto cursor-pointer"
+                    ></Image>
+                  </div>
                 )}
               </td>
             </tr>

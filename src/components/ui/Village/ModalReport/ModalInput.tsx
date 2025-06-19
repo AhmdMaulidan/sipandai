@@ -1,6 +1,6 @@
 "use client";
 
-import { postBudgetPeriod } from "@/action/psotBudgetPeriod";
+import { postBudgetPeriod } from "@/action/postBudgetPeriod";
 import Button from "../../Navbar/Button";
 import { createContext, useActionState, useState } from "react";
 

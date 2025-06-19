@@ -5,14 +5,16 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
 
     const slug = searchParams.get("slug");
-    if (!slug) {
+    const year = Number(searchParams.get("year"));
+    if (!slug || isNaN(year)) {
       return NextResponse.json(
-        { error: 'Missing required field: slug' },
+        { error: 'Missing required field: slug or year' },
         { status: 400 }
       );
     }
     const data = await prisma.budgetPeriod.findMany({
       where: {
+        year: year,
         village: {
           slug: slug,
         },
