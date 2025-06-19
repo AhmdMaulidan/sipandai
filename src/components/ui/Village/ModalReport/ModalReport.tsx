@@ -3,13 +3,18 @@
 import Image from "next/image";
 import Button from "../../Navbar/Button";
 import { createContext, useState } from "react";
+import { postLaporan } from "@/action/postLaporan";
 
 export const ModalContext = createContext<any>(null);
 
 export default function ModalProvider({
   children,
+  slug,
+  userId
 }: {
   children: React.ReactNode;
+  slug: string;
+  userId: string;
 }) {
   const [modal, setModal] = useState(false);
 
@@ -19,6 +24,29 @@ export default function ModalProvider({
     const file = e.target.files?.[0];
     if (file) {
       setFileName(file.name);
+    }
+  };
+
+  const handleFormSubmit = async (formData: FormData) => {
+    const title = formData.get('title') as string;
+    const year = parseInt(formData.get('year') as string);
+    const month = parseInt(formData.get('month') as string);
+    const mainCategory = formData.get('mainCategory') as string;
+    const description = formData.get('description') as string;
+    const result = await postLaporan({
+      title,
+      year,
+      month,
+      mainCategory,
+      description,
+      villageSlug: slug,
+      userId  
+    });
+    
+    if (result.success) {
+      setModal(false);
+    } else if (result.message) {
+      console.error(result.message);
     }
   };
 
@@ -56,12 +84,16 @@ export default function ModalProvider({
               </Button>
             </div>
 
-            <form className="bg-gray-200 p-3 md:p-6 rounded-lg border-t-3 border-red-600 w-full">
+            <form action={handleFormSubmit} className="bg-gray-200 p-3 md:p-6 rounded-lg border-t-3 border-red-600 w-full">
               <div className="flex flex-col">
-                <label className="block font-semibold text-sm md:text-lg" htmlFor="title">
+                <label
+                  className="block font-semibold text-sm md:text-lg"
+                  htmlFor="title"
+                >
                   Judul Dugaan
                 </label>
                 <input
+                  name="title"
                   id="title"
                   type="text"
                   placeholder="Masukkan judul dugaan"
@@ -73,7 +105,32 @@ export default function ModalProvider({
                 <label className="block font-semibold text-sm md:text-lg">
                   Tahun Anggaran
                 </label>
-                <select className="mt-1 rounded-md w-full px-2 py-2 border border-gray-300 bg-gray-100">
+                <select
+                  name="month"
+                  className="mt-1 rounded-md w-full px-2 py-2 border border-gray-300 bg-gray-100"
+                >
+                  <option value="1">Januari</option>
+                  <option value="2">Februari</option>
+                  <option value="3">Maret</option>
+                  <option value="4">April</option>
+                  <option value="5">Mei</option>
+                  <option value="6">Juni</option>
+                  <option value="7">Juli</option>
+                  <option value="8">Agustus</option>
+                  <option value="9">September</option>
+                  <option value="10">Oktober</option>
+                  <option value="11">November</option>
+                  <option value="12">Desember</option>
+                </select>
+              </div>
+              <div className="flex flex-col">
+                <label className="block font-semibold text-sm md:text-lg">
+                  Tahun Anggaran
+                </label>
+                <select
+                  name="year"
+                  className="mt-1 rounded-md w-full px-2 py-2 border border-gray-300 bg-gray-100"
+                >
                   <option value="2025">2025</option>
                   <option value="2024">2024</option>
                   <option value="2023">2023</option>
@@ -84,7 +141,10 @@ export default function ModalProvider({
                 <label className="block font-semibold text-sm md:text-lg">
                   Sasaran Anggaran
                 </label>
-                <select className="mt-1 w-full rounded-md px-2 py-2 bg-gray-100 border border-gray-300">
+                <select
+                  name="mainCategory"
+                  className="mt-1 w-full rounded-md px-2 py-2 bg-gray-100 border border-gray-300"
+                >
                   <option value={"belanjadesa"}>Belanja Desa</option>
                   <option value={"pendapatandesa"}>Pendapatan Desa</option>
                 </select>
@@ -95,45 +155,27 @@ export default function ModalProvider({
                   Keterangan
                 </label>
                 <textarea
+                  name="description"
                   placeholder="Pengeluaran fiktif"
                   className="mt-1 w-full rounded-md px-3 py-1 border border-gray-300 bg-gray-100 placeholder:text-sm"
                   rows={3}
                 />
               </div>
-
-              <div className="flex mt-5">
-                <label className="block font-semibold text-sm md:text-lg">
-                  Bukti <span className="text-gray-500">(jika ada)</span>
-                </label>
-                <label className="flex items-center justify-center w-25 h-9 rounded cursor-pointer bg-white ml-3 border border-gray-400 px-2 text-sm text-center">
-                  {fileName ? (
-                    <span className="truncate">{fileName}</span>
-                  ) : (
-                    <span className="text-2xl">+</span>
-                  )}
-                  <input
-                    type="file"
-                    className="hidden"
-                    onChange={handleFileChange}
-                  />
-                </label>
+              <div className="flex justify-between pt-4">
+                <Button
+                  className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded cursor-pointer"
+                  onClick={() => setModal(false)}
+                >
+                  Batal
+                </Button>
+                <button
+                  type="submit"
+                  className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded cursor-pointer"
+                >
+                  Simpan
+                </button>
               </div>
             </form>
-
-            <div className="flex justify-between pt-4">
-              <Button
-                className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded cursor-pointer"
-                onClick={() => setModal(false)}
-              >
-                Batal
-              </Button>
-              <button
-                type="submit"
-                className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded cursor-pointer"
-              >
-                Simpan
-              </button>
-            </div>
           </div>
         </div>
       )}

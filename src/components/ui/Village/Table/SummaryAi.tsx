@@ -20,7 +20,7 @@ export default function SummaryAi({
     setSummary("");
 
     try {
-      const res = await fetch(`/api/villages/AI?village=${budgetData.id}`, {
+      const res = await fetch(`/api/villages/AI?village=${budgetData.id}&role=${role}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
