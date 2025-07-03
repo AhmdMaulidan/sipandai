@@ -48,7 +48,7 @@ export default function Hero({
     };
 
     fetchVillages();
-  }, []);
+  },);
 
   if (isLoading) {
     return <Loading />;
