@@ -50,7 +50,6 @@ function filterBudgetData(data: BudgetData | null) {
     item.budgetAmount > 0 || item.realization > 0
   );
 
-  // Group items by main category for better organization
   const groupedByCategory = activeItems.reduce((acc, item) => {
     const categoryName = item.mainCategory?.name || 'Unknown Category';
     const subCategoryName = item.subCategory?.name || 'Unknown Subcategory';
@@ -77,14 +76,12 @@ function filterBudgetData(data: BudgetData | null) {
     return acc;
   }, {} as Record<string, Record<string, any[]>>);
 
-  // Calculate totals
   const totalBudget = activeItems.reduce((sum, item) => sum + item.budgetAmount, 0);
   const totalRealization = activeItems.reduce((sum, item) => sum + item.realization, 0);
   const overallRealizationPercentage = totalBudget > 0 
     ? Math.round((totalRealization / totalBudget) * 100) 
     : 0;
 
-  // Summary statistics
   const summary = {
     periodName: data.periodName,
     year: data.year,
@@ -141,8 +138,6 @@ export async function POST(request: NextRequest) {
     if (!data) {
       return Response.json({ error: "village budget data not found" }, { status: 404 });
     }
-
-    // Apply filter to the data
     const filteredData = filterBudgetData(data);
   
     const { message }: ChatRequest = await request.json();
@@ -156,7 +151,7 @@ export async function POST(request: NextRequest) {
     };
 
     const body = {
-      model: "meta-llama/llama-3.3-8b-instruct:free",
+      model: "deepseek/deepseek-chat-v3-0324:free",
       messages: [
         {
           role: "system",
@@ -192,7 +187,7 @@ export async function POST(request: NextRequest) {
       response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${process.env.Llama}`,
+          Authorization: `Bearer ${process.env.Deepseek}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify(body),
@@ -226,7 +221,7 @@ export async function POST(request: NextRequest) {
 
     return Response.json({
       summary: parsed.summary,
-      budgetData: filteredData, // Also return the filtered data if needed
+      budgetData: filteredData, 
     });
 
   } catch (error) {
