@@ -46,43 +46,49 @@ interface BudgetData {
 function filterBudgetData(data: BudgetData | null) {
   if (!data) return null;
 
-  const activeItems = data.budgetItems.filter(item => 
-    item.budgetAmount > 0 || item.realization > 0
+  const activeItems = data.budgetItems.filter(
+    (item) => item.budgetAmount > 0 || item.realization > 0
   );
 
   // Group items by main category for better organization
   const groupedByCategory = activeItems.reduce((acc, item) => {
-    const categoryName = item.mainCategory?.name || 'Unknown Category';
-    const subCategoryName = item.subCategory?.name || 'Unknown Subcategory';
-    
+    const categoryName = item.mainCategory?.name || "Unknown Category";
+    const subCategoryName = item.subCategory?.name || "Unknown Subcategory";
+
     if (!acc[categoryName]) {
       acc[categoryName] = {};
     }
-    
+
     if (!acc[categoryName][subCategoryName]) {
       acc[categoryName][subCategoryName] = [];
     }
-    
+
     acc[categoryName][subCategoryName].push({
       itemCode: item.itemCode,
       description: item.description,
       budgetAmount: item.budgetAmount,
       realization: item.realization,
-      realizationPercentage: item.budgetAmount > 0 
-        ? Math.round((item.realization / item.budgetAmount) * 100) 
-        : 0,
-      notes: item.notes
+      realizationPercentage:
+        item.budgetAmount > 0
+          ? Math.round((item.realization / item.budgetAmount) * 100)
+          : 0,
+      notes: item.notes,
     });
-    
+
     return acc;
   }, {} as Record<string, Record<string, any[]>>);
 
   // Calculate totals
-  const totalBudget = activeItems.reduce((sum, item) => sum + item.budgetAmount, 0);
-  const totalRealization = activeItems.reduce((sum, item) => sum + item.realization, 0);
-  const overallRealizationPercentage = totalBudget > 0 
-    ? Math.round((totalRealization / totalBudget) * 100) 
-    : 0;
+  const totalBudget = activeItems.reduce(
+    (sum, item) => sum + item.budgetAmount,
+    0
+  );
+  const totalRealization = activeItems.reduce(
+    (sum, item) => sum + item.realization,
+    0
+  );
+  const overallRealizationPercentage =
+    totalBudget > 0 ? Math.round((totalRealization / totalBudget) * 100) : 0;
 
   // Summary statistics
   const summary = {
@@ -93,24 +99,25 @@ function filterBudgetData(data: BudgetData | null) {
     totalBudget: totalBudget,
     totalRealization: totalRealization,
     overallRealizationPercentage: overallRealizationPercentage,
-    categoriesCount: Object.keys(groupedByCategory).length
+    categoriesCount: Object.keys(groupedByCategory).length,
   };
 
   return {
     summary,
     groupedByCategory,
-    activeItems: activeItems.map(item => ({
+    activeItems: activeItems.map((item) => ({
       itemCode: item.itemCode,
       description: item.description,
       budgetAmount: item.budgetAmount,
       realization: item.realization,
-      realizationPercentage: item.budgetAmount > 0 
-        ? Math.round((item.realization / item.budgetAmount) * 100) 
-        : 0,
+      realizationPercentage:
+        item.budgetAmount > 0
+          ? Math.round((item.realization / item.budgetAmount) * 100)
+          : 0,
       notes: item.notes,
-      mainCategory: item.mainCategory?.name || 'Unknown',
-      subCategory: item.subCategory?.name || 'Unknown'
-    }))
+      mainCategory: item.mainCategory?.name || "Unknown",
+      subCategory: item.subCategory?.name || "Unknown",
+    })),
   };
 }
 
@@ -121,10 +128,13 @@ export async function POST(request: NextRequest) {
     const role = searchParams.get("role") ?? "masyarakat";
 
     if (!village) {
-      return Response.json({ error: "village ID is required" }, { status: 400 });
+      return Response.json(
+        { error: "village ID is required" },
+        { status: 400 }
+      );
     }
 
-    const data : any = await prisma.budgetPeriod.findFirst({
+    const data: any = await prisma.budgetPeriod.findFirst({
       where: {
         id: village,
       },
@@ -139,12 +149,15 @@ export async function POST(request: NextRequest) {
     });
 
     if (!data) {
-      return Response.json({ error: "village budget data not found" }, { status: 404 });
+      return Response.json(
+        { error: "village budget data not found" },
+        { status: 404 }
+      );
     }
 
     // Apply filter to the data
     const filteredData = filterBudgetData(data);
-  
+
     const { message }: ChatRequest = await request.json();
     if (!message) {
       return Response.json({ error: "Message is required" }, { status: 400 });
@@ -152,11 +165,11 @@ export async function POST(request: NextRequest) {
 
     const payload = {
       message: message,
-      budgetData: filteredData
+      budgetData: filteredData,
     };
 
     const body = {
-      model: "meta-llama/llama-3.3-8b-instruct:free",
+      model: "deepseek/deepseek-chat-v3-0324:free",
       messages: [
         {
           role: "system",
@@ -192,7 +205,7 @@ export async function POST(request: NextRequest) {
       response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${process.env.Llama}`,
+          Authorization: `Bearer ${process.env.Deepseek}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify(body),
@@ -214,7 +227,7 @@ export async function POST(request: NextRequest) {
     try {
       const cleaned = content.replace(/```json\s*|\s*```/g, "").trim();
       parsed = JSON.parse(cleaned);
-      
+
       if (!parsed.summary) {
         throw new Error("Struktur JSON Tidak Lengkap");
       }
@@ -228,7 +241,6 @@ export async function POST(request: NextRequest) {
       summary: parsed.summary,
       budgetData: filteredData, // Also return the filtered data if needed
     });
-
   } catch (error) {
     console.error("Error calling api:", error);
     return Response.json(

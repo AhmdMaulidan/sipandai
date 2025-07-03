@@ -84,14 +84,6 @@ export default function AdminTable({
                   className="cursor-pointer mx-auto"
                   onClick={() => handleSee(item.id)}
                 />
-                {/* <Image
-                  src="/assets/report/hapus.svg"
-                  alt="logo"
-                  width={40}
-                  height={40}
-                  className="cursor-pointer mx-auto"
-                  onClick={() => handleDelete(item.id)}
-                /> */}
               </td>
               <td className="py-1 px-3 border border-gray-200 text-left">
                 {item.periodName}

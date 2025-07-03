@@ -24,7 +24,7 @@ export default function Square({
       <Image
         src={`/assets/Hero/${image}.svg`}
         alt="square"
-        width={45}
+        width={50}
         height={100}
       ></Image>
       <h2 className={`${hexa} text-md font-bold text-lg text-center mt-3`}>
