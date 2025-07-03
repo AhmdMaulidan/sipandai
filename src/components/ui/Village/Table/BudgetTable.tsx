@@ -185,7 +185,7 @@ export default function BudgetTable({
           </table>
         </div>
       ) : (
-        <div className="text-black">No budget data available</div>
+        <div className="text-black">Tidak ada data anggaran</div>
       )}
     </>
   );

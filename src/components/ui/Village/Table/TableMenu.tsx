@@ -67,7 +67,7 @@ export default function TableMenu({
     return (
       <div className="flex justify-center items-center py-8">
         <div className="text-black">
-          No budget data found for the selected period
+          Tidak ada data anggaran untuk tahun {year} dan bulan {month}.
         </div>
       </div>
     );
