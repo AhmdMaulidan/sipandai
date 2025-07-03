@@ -6,19 +6,19 @@ export default function Table({
   handleSave,
   title,
 }: any) {
-  const totalAnggaran = data.reduce(
-    (sum: number, row: any) => sum + parseInt(row.anggaran || 0),
+  const totalBudget = data.reduce(
+    (sum: number, row: any) => sum + parseInt(row.budgetAmount || 0),
     0
   );
 
   const totalRealisasi = data.reduce(
-    (sum: number, row: any) => sum + parseInt(row.realisasi || 0),
+    (sum: number, row: any) => sum + parseInt(row.realization || 0),
     0
   );
 
   const totalPersen =
-    totalAnggaran > 0
-      ? ((totalRealisasi / totalAnggaran) * 100).toFixed(2)
+    totalBudget > 0
+      ? ((totalRealisasi / totalBudget) * 100).toFixed(2)
       : "-";
 
   return (
@@ -51,14 +51,14 @@ export default function Table({
         </thead>
         <tbody>
           {data.map((row: any) => {
-            const anggaran = parseInt(row.anggaran || 0);
-            const realisasi = parseInt(row.realisasi || 0);
+            const budgetAmount = parseInt(row.budgetAmount || 0);
+            const realization = parseInt(row.realization || 0);
             const persen =
-              anggaran > 0 ? ((realisasi / anggaran) * 100).toFixed(2) : "-";
+              budgetAmount > 0 ? ((realization / budgetAmount) * 100).toFixed(2) : "-";
 
             return (
               <tr key={row.id} className="text-center">
-                <td className="p-2 border border-gray-400">{row.id}</td>
+                <td className="p-2 border border-gray-400">{row.itemCode}</td>
                 <td className="p-2 border border-gray-400">
                   {editRow === row.id ? (
                     <button
@@ -76,20 +76,20 @@ export default function Table({
                     </button>
                   )}
                 </td>
-                <td className="p-2 border border-gray-400">{row.kode}</td>
-                <td className="p-2 border border-gray-400">{row.uraian}</td>
+                <td className="p-2 border border-gray-400">{row.itemCode}</td>
+                <td className="p-2 border border-gray-400">{row.description}</td>
                 <td className="p-2 border border-gray-400">
                   {editRow === row.id ? (
                     <input
                       className="border rounded px-2 py-1 w-full"
                       type="text"
-                      value={row.anggaran}
+                      value={row.budgetAmount}
                       onChange={(e) =>
-                        handleChange(row.id, "anggaran", e.target.value)
+                        handleChange(row.id, "budgetAmount", e.target.value)
                       }
                     />
                   ) : (
-                    `Rp ${anggaran.toLocaleString("id-ID")}`
+                    `Rp ${budgetAmount.toLocaleString("id-ID")}`
                   )}
                 </td>
                 <td className="p-2 border border-gray-400">
@@ -97,13 +97,13 @@ export default function Table({
                     <input
                       className="border rounded px-2 py-1 w-full"
                       type="text"
-                      value={row.realisasi}
+                      value={row.realization}
                       onChange={(e) =>
-                        handleChange(row.id, "realisasi", e.target.value)
+                        handleChange(row.id, "realization", e.target.value)
                       }
                     />
                   ) : (
-                    `Rp ${realisasi.toLocaleString("id-ID")}`
+                    `Rp ${realization.toLocaleString("id-ID")}`
                   )}
                 </td>
                 <td className="p-2 border border-gray-400">
@@ -121,7 +121,7 @@ export default function Table({
               Total {title}
             </td>
             <td className="p-2 border border-gray-400 font-semibold text-right">
-              Rp {totalAnggaran.toLocaleString("id-ID")}
+              Rp {totalBudget.toLocaleString("id-ID")}
             </td>
             <td className="p-2 border border-gray-400 font-semibold text-right">
               Rp {totalRealisasi.toLocaleString("id-ID")}

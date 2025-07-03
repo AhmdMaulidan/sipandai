@@ -1,56 +1,59 @@
 "use client";
 
+import { prisma } from "@/lib/db";
 import Image from "next/image";
-import { useState } from "react";
+import {
+  JSXElementConstructor,
+  Key,
+  ReactElement,
+  ReactNode,
+  ReactPortal,
+  use,
+  useEffect,
+  useState,
+} from "react";
+import { updateIsActive } from "@/action/updateIsActive";
 
-export default function AdminTable({ setTable }: { setTable: any }) {
-  const [final, setFinal] = useState(false);
-  const [laporanData, setLaporanData] = useState([
-    {
-      id: 1,
-      judulLaporan: "APDes Januari 2024",
-      tahun: 2025,
-      tanggal: "25 Januari 2025 14:17:55",
-      final: "Sudah Finalisasi",
-    },
-    {
-      id: 2,
-      judulLaporan: "APDes Maret 2024",
-      tahun: 2025,
-      tanggal: "20 Maret 2025 14:17:55",
-      final: "Sudah Finalisasi",
-    },
-    {
-      id: 3,
-      judulLaporan: "APDes Juni 2024",
-      tahun: 2025,
-      tanggal: "15 Juni 2025 14:17:55",
-      final: "Sudah Finalisasi",
-    },
-    {
-      id: 4,
-      judulLaporan: "APDes Oktober 2024",
-      tahun: 2025,
-      tanggal: "10 Oktober 2025 14:17:55",
-      final: "Sudah Finalisasi",
-    },
-    {
-      id: 5,
-      judulLaporan: "APDes Desember 2024",
-      tahun: 2025,
-      tanggal: "5 Desember 2025 14:17:55",
-      final: "Sudah Finalisasi",
-    },
-  ]);
+export default function AdminTable({
+  handleSee,
+  year,
+  slug,
+}: {
+  handleSee: (id: string) => void;
+  year: number;
+  slug: string;
+}) {
+  const [budgetPeriod, setBudgetPeriod] = useState<{ data: any[] }>({
+    data: [],
+  });
+  const [isLoading, setIsLoading] = useState(true);
+  const [isActive, setIsActive] = useState<boolean[]>([]);
 
-  const handleDelete = (id: number) => {
-    setLaporanData((prev) => prev.filter((laporan) => laporan.id !== id));
-  };
+  useEffect(() => {
+    const fetchbudgetPeriod = async () => {
+      try {
+        setIsLoading(true);
+        const response = await fetch(
+          `/api/villages/budgetPeriod?slug=${slug}&year=${year}`
+        );
+        const data = await response.json();
+        setBudgetPeriod(data);
+        console.log("Budget Period Data:", data);
+        setIsActive(data.data.map((item: any) => item.isActive));
 
-  const handleSee = () => {
-    setTable(true);
-  };
+      } catch (error) {
+        console.error("Error fetching budgetPeriod:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
+    fetchbudgetPeriod();
+  }, [slug, year]);
+  if (isLoading) {
+    return <div className="text-center">Loading...</div>;
+  }
+  console.log(isActive)
   return (
     <div className="overflow-hidden rounded-lg border border-gray-300 w-[100%] mx-auto my-4">
       <table className="w-full text-sm">
@@ -69,8 +72,8 @@ export default function AdminTable({ setTable }: { setTable: any }) {
           </tr>
         </thead>
         <tbody className="text-center font-semibold">
-          {laporanData.map((laporan, index) => (
-            <tr key={laporan.id}>
+          {budgetPeriod.data.map((item: any, index: number) => (
+            <tr key={item.id}>
               <td className="py-1 px-3 border border-gray-200">{index + 1}</td>
               <td className="py-2 border border-gray-200 flex">
                 <Image
@@ -79,43 +82,53 @@ export default function AdminTable({ setTable }: { setTable: any }) {
                   width={40}
                   height={40}
                   className="cursor-pointer mx-auto"
-                  onClick={() => handleSee()}
+                  onClick={() => handleSee(item.id)}
                 />
-                <Image
+                {/* <Image
                   src="/assets/report/hapus.svg"
                   alt="logo"
                   width={40}
                   height={40}
                   className="cursor-pointer mx-auto"
-                  onClick={() => handleDelete(laporan.id)}
-                />
+                  onClick={() => handleDelete(item.id)}
+                /> */}
               </td>
               <td className="py-1 px-3 border border-gray-200 text-left">
-                {laporan.judulLaporan}
+                {item.periodName}
               </td>
               <td className="py-1 px-3 border border-gray-200 text-left">
-                {laporan.tahun}
+                {item.year}
               </td>
               <td className="py-1 px-3 border border-gray-200">
-                {laporan.tanggal}
+                {item.updatedAt}
               </td>
               <td className="py-1 px-3 border border-gray-200">
-                {final ? (
-                  <Image
-                    src={"/assets/Village/VillageMain/admincheck.svg"}
-                    alt="check"
-                    width={40}
-                    height={40}
-                    className="mx-auto cursor-pointer"
-                  ></Image>
+                {isActive[index] ? (
+                  <div>
+                    <Image
+                      src={"/assets/Village/VillageMain/admincheck.svg"}
+                      alt="check"
+                      width={40}
+                      height={40}
+                      className="mx-auto cursor-pointer"
+                    ></Image>
+                  </div>
                 ) : (
-                  <Image
-                    src={"/assets/Village/VillageMain/admincross.svg"}
-                    alt="cross"
-                    width={40}
-                    height={40}
-                    className="mx-auto cursor-pointer"
-                  ></Image>
+                  <div
+                    onClick={() => {
+                      console.log("Finalisasi");
+                      updateIsActive(item);
+                      isActive[index] = true;
+                    }}
+                  >
+                    <Image
+                      src={"/assets/Village/VillageMain/admincross.svg"}
+                      alt="cross"
+                      width={40}
+                      height={40}
+                      className="mx-auto cursor-pointer"
+                    ></Image>
+                  </div>
                 )}
               </td>
             </tr>

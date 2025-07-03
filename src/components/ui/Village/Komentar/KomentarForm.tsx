@@ -15,9 +15,13 @@ export default function KomentarForm({
   const [text, setText] = useState("");
   const [isPending, startTransition] = useTransition();
   const { data: session } = useSession();
-
   const handleSubmit = () => {
-    if (!session?.user?.id || !text.trim()) return;
+    if (!session?.user?.id) {
+      window.location.href = "/login";
+      return;
+    }
+
+    if (!text.trim()) return;
 
     startTransition(async () => {
       await postComment({
@@ -44,7 +48,7 @@ export default function KomentarForm({
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Tambah Komentar..."
-          className="border-b-1 border-gray-400 w-full outline-none placeholder:text-xl"
+          className="border-b-1 border-gray-400 w-full outline-none placeholder:text-lg md:text-xl"
         />
       </div>
       <div className="text-right mt-5">
@@ -58,7 +62,7 @@ export default function KomentarForm({
           onClick={handleSubmit}
           className={`ml-5 text-white ${
             role === "auditor" ? "bg-[#0093DD]" : "bg-[#08B786]"
-          } font-semibold text-md rounded-2xl px-4 py-2 cursor-pointer`}
+          } font-semibold text-md rounded-2xl px-2 md:px-4 py-2 cursor-pointer`}
         >
           {isPending ? "Mengirim..." : "Komentar"}
         </Button>

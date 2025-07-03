@@ -17,7 +17,7 @@ async function main() {
       email: "admin@village.gov.id",
       name: "Admin Desa",
       role: "admin",
-      village:['bati-bati'],
+      village: ["bati-bati"],
       password: hashedPassword,
     },
   });
@@ -27,9 +27,9 @@ async function main() {
     update: {},
     create: {
       email: "auditor@village.gov.id",
-      name: "auditor Desa",
+      name: "Auditor Desa",
       role: "auditor",
-      village:['bati-bati','sungai-pinang'],
+      village: ["bati-bati", "sungai-pinang"],
       password: hashedPassword,
     },
   });
@@ -40,6 +40,17 @@ async function main() {
     create: {
       email: "warga@village.gov.id",
       name: "Warga Desa",
+      role: "user",
+      password: hashedPassword,
+    },
+  });
+
+  const secondUser = await prisma.user.upsert({
+    where: { email: "warga2@village.gov.id" },
+    update: {},
+    create: {
+      email: "warga2@village.gov.id",
+      name: "Warga Desa Lainnya",
       role: "user",
       password: hashedPassword,
     },
@@ -69,6 +80,13 @@ async function main() {
       regency: "Banjar",
       province: "Kalimantan Selatan",
     },
+    {
+      villageName: "Desa Tambak Rejo",
+      slug: "tambak-rejo",
+      subDistrict: "Pelaihari",
+      regency: "Tanah Laut",
+      province: "Kalimantan Selatan",
+    },
   ];
 
   const createdVillages = [];
@@ -81,652 +99,277 @@ async function main() {
     createdVillages.push(createdVillage);
   }
 
-  // 3. Create Budget Categories (APBDes Structure)
-  console.log("📊 Creating budget categories...");
-  const budgetCategories = [
-    // PENDAPATAN
-    {
-      code: "4",
-      name: "PENDAPATAN",
-      parentCode: null,
-      level: 1,
-      isParent: true,
-    },
-    {
-      code: "4.1",
-      name: "Pendapatan Asli Desa",
-      parentCode: "4",
-      level: 2,
-      isParent: true,
-    },
-    {
-      code: "4.1.1",
-      name: "Hasil Usaha",
-      parentCode: "4.1",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "4.1.2",
-      name: "Hasil Aset",
-      parentCode: "4.1",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "4.1.3",
-      name: "Swadaya, Partisipasi dan Gotong Royong",
-      parentCode: "4.1",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "4.1.4",
-      name: "Lain-lain Pendapatan Asli Desa",
-      parentCode: "4.1",
-      level: 3,
-      isParent: false,
-    },
-
-    {
-      code: "4.2",
-      name: "Transfer",
-      parentCode: "4",
-      level: 2,
-      isParent: true,
-    },
-    {
-      code: "4.2.1",
-      name: "Dana Desa",
-      parentCode: "4.2",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "4.2.2",
-      name: "Bagi Hasil Pajak dan Retribusi",
-      parentCode: "4.2",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "4.2.3",
-      name: "Alokasi Dana Desa",
-      parentCode: "4.2",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "4.2.4",
-      name: "Bantuan Keuangan Provinsi",
-      parentCode: "4.2",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "4.2.5",
-      name: "Bantuan Keuangan Kabupaten/Kota",
-      parentCode: "4.2",
-      level: 3,
-      isParent: false,
-    },
-
-    {
-      code: "4.3",
-      name: "Pendapatan Lain-lain",
-      parentCode: "4",
-      level: 2,
-      isParent: true,
-    },
-    {
-      code: "4.3.1",
-      name: "Hibah dan Sumbangan dari Pihak Ketiga",
-      parentCode: "4.3",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "4.3.2",
-      name: "Lain-lain Pendapatan Desa yang Sah",
-      parentCode: "4.3",
-      level: 3,
-      isParent: false,
-    },
-
-    // BELANJA
-    { code: "5", name: "BELANJA", parentCode: null, level: 1, isParent: true },
-    {
-      code: "5.1",
-      name: "Bidang Penyelenggaraan Pemerintahan Desa",
-      parentCode: "5",
-      level: 2,
-      isParent: true,
-    },
-    {
-      code: "5.1.1",
-      name: "Penyelenggaraan Belanja Siltap, Tunjangan dan Operasional Pemerintahan Desa",
-      parentCode: "5.1",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.1.2",
-      name: "Sarana dan Prasarana Pemerintahan Desa",
-      parentCode: "5.1",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.1.3",
-      name: "Administrasi Kependudukan, Pencatatan Sipil, Statistik dan Kearsipan",
-      parentCode: "5.1",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.1.4",
-      name: "Tata Praja Pemerintahan, Perencanaan, Keuangan dan Pelaporan",
-      parentCode: "5.1",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.1.5",
-      name: "Pertanahan",
-      parentCode: "5.1",
-      level: 3,
-      isParent: false,
-    },
-
-    {
-      code: "5.2",
-      name: "Bidang Pelaksanaan Pembangunan Desa",
-      parentCode: "5",
-      level: 2,
-      isParent: true,
-    },
-    {
-      code: "5.2.1",
-      name: "Pendidikan",
-      parentCode: "5.2",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.2.2",
-      name: "Kesehatan",
-      parentCode: "5.2",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.2.3",
-      name: "Pekerjaan Umum dan Penataan Ruang",
-      parentCode: "5.2",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.2.4",
-      name: "Kawasan Permukiman",
-      parentCode: "5.2",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.2.5",
-      name: "Kehutanan dan Lingkungan Hidup",
-      parentCode: "5.2",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.2.6",
-      name: "Perhubungan, Komunikasi dan Informatika",
-      parentCode: "5.2",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.2.7",
-      name: "Energi dan Pertambangan",
-      parentCode: "5.2",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.2.8",
-      name: "Pariwisata",
-      parentCode: "5.2",
-      level: 3,
-      isParent: false,
-    },
-
-    {
-      code: "5.3",
-      name: "Bidang Pembinaan Kemasyarakatan",
-      parentCode: "5",
-      level: 2,
-      isParent: true,
-    },
-    {
-      code: "5.3.1",
-      name: "Ketentraman, Ketertiban Umum dan Pelindungan Masyarakat",
-      parentCode: "5.3",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.3.2",
-      name: "Kebudayaan dan Keagamaan",
-      parentCode: "5.3",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.3.3",
-      name: "Kepemudaan dan Olahraga",
-      parentCode: "5.3",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.3.4",
-      name: "Kelembagaan Masyarakat",
-      parentCode: "5.3",
-      level: 3,
-      isParent: false,
-    },
-
-    {
-      code: "5.4",
-      name: "Bidang Pemberdayaan Masyarakat",
-      parentCode: "5",
-      level: 2,
-      isParent: true,
-    },
-    {
-      code: "5.4.1",
-      name: "Kelautan dan Perikanan",
-      parentCode: "5.4",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.4.2",
-      name: "Pertanian dan Peternakan",
-      parentCode: "5.4",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.4.3",
-      name: "Peningkatan Kapasitas Aparatur Desa",
-      parentCode: "5.4",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.4.4",
-      name: "Pemberdayaan Perempuan, Pelindungan Anak dan Keluarga",
-      parentCode: "5.4",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.4.5",
-      name: "Koperasi, Usaha Mikro Kecil dan Menengah",
-      parentCode: "5.4",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.4.6",
-      name: "Dukungan Penanaman Modal",
-      parentCode: "5.4",
-      level: 3,
-      isParent: false,
-    },
-
-    {
-      code: "5.5",
-      name: "Bidang Penanggulangan Bencana, Darurat dan Mendesak",
-      parentCode: "5",
-      level: 2,
-      isParent: true,
-    },
-    {
-      code: "5.5.1",
-      name: "Penanggulangan Bencana",
-      parentCode: "5.5",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.5.2",
-      name: "Keadaan Darurat",
-      parentCode: "5.5",
-      level: 3,
-      isParent: false,
-    },
-    {
-      code: "5.5.3",
-      name: "Keadaan Mendesak",
-      parentCode: "5.5",
-      level: 3,
-      isParent: false,
-    },
+  // 3. Create Main Categories
+  console.log("📊 Creating main budget categories...");
+  const mainCategoriesData = [
+    { code: "1", name: "PENDAPATAN",  },
+    { code: "2", name: "BELANJA",  },
+    { code: "3", name: "PEMBIAYAAN",  },
   ];
 
-  for (const category of budgetCategories) {
-    await prisma.budgetCategory.upsert({
-      where: { code: category.code },
-      update: category,
-      create: category,
+  for (const cat of mainCategoriesData) {
+    await prisma.mainCategory.upsert({
+      where: { code: cat.code },
+      update: cat,
+      create: cat,
     });
   }
+  const mainCategories = await prisma.mainCategory.findMany();
+  const mainCategoryMap = new Map(mainCategories.map((c) => [c.code, c.id]));
 
-  // 4. Create Budget Periods
+  // 4. Create Sub Categories
+  console.log("📈 Creating sub budget categories...");
+  const subCategoriesData = [
+    // PENDAPATAN
+    { code: "1.1", name: "Pendapatan Asli Desa", mainCategoryCode: "1" },
+    { code: "1.2", name: "Pendapatan Transfer", mainCategoryCode: "1" },
+    { code: "1.3", name: "Pendapatan Lain-lain", mainCategoryCode: "1" },
+    // BELANJA
+    { code: "2.1", name: "Bidang Penyelenggaraan Pemerintahan Desa", mainCategoryCode: "2" },
+    { code: "2.2", name: "Bidang Pelaksanaan Pembangunan Desa", mainCategoryCode: "2" },
+    { code: "2.3", name: "Bidang Pembinaan Kemasyarakatan", mainCategoryCode: "2" },
+    { code: "2.4", name: "Bidang Pemberdayaan Masyarakat", mainCategoryCode: "2" },
+    { code: "2.5", name: "Bidang Penanggulangan Bencana, Keadaan Darurat dan Mendesak Desa", mainCategoryCode: "2" },
+    // PEMBIAYAAN
+    { code: "3.1", name: "Penerimaan Pembiayaan", mainCategoryCode: "3" },
+    { code: "3.2", name: "Pengeluaran Pembiayaan", mainCategoryCode: "3" },
+  ];
+
+  for (const subCat of subCategoriesData) {
+    const mainCategoryId = mainCategoryMap.get(subCat.mainCategoryCode);
+    if (mainCategoryId) {
+      await prisma.subCategory.upsert({
+        where: { code: subCat.code },
+        update: { name: subCat.name, mainCategoryId },
+        create: { code: subCat.code, name: subCat.name, mainCategoryId },
+      });
+    }
+  }
+  const subCategories = await prisma.subCategory.findMany();
+  const subCategoryMap = new Map(subCategories.map((sc) => [sc.code, sc.id]));
+
+  // 5. Create Budget Periods
   console.log("📅 Creating budget periods...");
   const budgetPeriods = [];
-
   for (const village of createdVillages) {
-    // Create budget periods for 2024 and 2025
-    for (const year of [2024, 2025]) {
+    // Create budget periods for 2024, 2025, and June 2025
+    const periods = [
+      { year: 2023, periodName: `APBDes 2023`, month: 12, isActive: false },
+      { year: 2024, periodName: `APBDes 2024`, month: 12, isActive: false },
+      { year: 2025, periodName: `APBDes 2025`, month: 1, isActive: false },
+      { year: 2025, periodName: `APBDes Juni 2025`, month: 6, isActive: true }, // June 2025 as active
+    ];
+
+    for (const period of periods) {
       const budgetPeriod = await prisma.budgetPeriod.upsert({
         where: {
           villageId_periodName: {
             villageId: village.id,
-            periodName: `APBDes ${year}`,
+            periodName: period.periodName,
           },
         },
         update: {},
         create: {
           villageId: village.id,
-          periodName: `APBDes ${year}`,
-          year: year,
-          isActive: year === 2025, // 2025 is active
+          periodName: period.periodName,
+          year: period.year,
+          month: period.month,
+          isActive: period.isActive,
         },
       });
       budgetPeriods.push(budgetPeriod);
     }
   }
 
-  // 5. Create Budget Items
-  console.log("💰 Creating budget items...");
+  // 6. Create Budget Items for June 2025 periods
+  console.log("💰 Creating budget items for June 2025...");
+  const june2025Periods = budgetPeriods.filter((bp) => bp.month === 6 && bp.year === 2025);
 
-  // Sample budget items for the first village and active period
-  const activeBudgetPeriod = budgetPeriods.find((bp) => bp.isActive);
+  // Sample budget amounts for different villages (in IDR)
+  const villageBudgetData = {
+    "bati-bati": {
+      "1.2.1": 850000000, // Dana Desa
+      "1.2.3": 450000000, // Alokasi Dana Desa
+      "2.1.1": 180000000, // Belanja Pemerintahan
+      "2.2.3": 300000000, // Pekerjaan Umum
+      "2.4.2": 120000000, // Pertanian dan Peternakan
+    },
+    "sungai-pinang": {
+      "1.2.1": 750000000, // Dana Desa
+      "1.2.3": 400000000, // Alokasi Dana Desa
+      "2.1.1": 160000000, // Belanja Pemerintahan
+      "2.2.1": 200000000, // Pendidikan
+      "2.4.1": 150000000, // Kelautan dan Perikanan
+    },
+    "kertak-hanyar": {
+      "1.2.1": 700000000, // Dana Desa
+      "1.2.3": 380000000, // Alokasi Dana Desa
+      "2.1.1": 150000000, // Belanja Pemerintahan
+      "2.2.4": 250000000, // Kawasan Permukiman
+      "2.3.2": 80000000,  // Kebudayaan dan Keagamaan
+    },
+    "tambak-rejo": {
+      "1.2.1": 650000000, // Dana Desa
+      "1.2.3": 350000000, // Alokasi Dana Desa
+      "2.1.1": 140000000, // Belanja Pemerintahan
+      "2.2.2": 220000000, // Kesehatan
+      "2.3.3": 95000000,  // Kepemudaan dan Olah Raga
+    },
+  };
 
-  if (activeBudgetPeriod) {
-    const sampleBudgetItems = [
-      // Pendapatan
-      {
-        categoryCode: "4.1.1",
-        description: "Penyewaan Aset Desa",
-        budgetAmount: 15000000,
-        realization: 12000000,
-        orderNumber: 1,
-      },
-      {
-        categoryCode: "4.1.2",
-        description: "Tanah Kas Desa",
-        budgetAmount: 25000000,
-        realization: 25000000,
-        orderNumber: 2,
-      },
-      {
-        categoryCode: "4.2.1",
-        description: "Dana Desa Tahun 2025",
-        budgetAmount: 800000000,
-        realization: 600000000,
-        orderNumber: 3,
-      },
-      {
-        categoryCode: "4.2.3",
-        description: "Alokasi Dana Desa",
-        budgetAmount: 300000000,
-        realization: 250000000,
-        orderNumber: 4,
-      },
-      {
-        categoryCode: "4.2.4",
-        description: "Bantuan Keuangan Provinsi",
-        budgetAmount: 50000000,
-        realization: 50000000,
-        orderNumber: 5,
-      },
-      {
-        categoryCode: "4.2.5",
-        description: "Bantuan Keuangan Kabupaten",
-        budgetAmount: 75000000,
-        realization: 60000000,
-        orderNumber: 6,
-      },
+  for (const budgetPeriod of june2025Periods) {
+    // Clear existing items for the period to avoid duplicates on re-seed
+    await prisma.budgetItem.deleteMany({
+      where: { budgetPeriodId: budgetPeriod.id }
+    });
 
-      // Belanja Penyelenggaraan Pemerintahan
-      {
-        categoryCode: "5.1.1",
-        description: "Belanja Penghasilan Tetap dan Tunjangan Kepala Desa",
-        budgetAmount: 60000000,
-        realization: 45000000,
-        orderNumber: 7,
-      },
-      {
-        categoryCode: "5.1.1",
-        description: "Belanja Penghasilan Tetap dan Tunjangan Perangkat Desa",
-        budgetAmount: 120000000,
-        realization: 90000000,
-        orderNumber: 8,
-      },
-      {
-        categoryCode: "5.1.2",
-        description: "Belanja Barang dan Jasa untuk Kebutuhan Kantor Desa",
-        budgetAmount: 80000000,
-        realization: 65000000,
-        orderNumber: 9,
-      },
-      {
-        categoryCode: "5.1.3",
-        description: "Administrasi Kependudukan dan Pencatatan Sipil",
-        budgetAmount: 15000000,
-        realization: 12000000,
-        orderNumber: 10,
-      },
+    // Get village slug from the budget period
+    const village = createdVillages.find(v => v.id === budgetPeriod.villageId);
+    const villageSlug = village?.slug;
+    const budgetData = villageSlug ? villageBudgetData[villageSlug as keyof typeof villageBudgetData] : {};
 
-      // Belanja Pembangunan
-      {
-        categoryCode: "5.2.1",
-        description: "Penyelenggaraan PAUD/TK/TPA/TKA/TPQ/Madrasah Non-Formal",
-        budgetAmount: 20000000,
-        realization: 15000000,
-        orderNumber: 11,
-      },
-      {
-        categoryCode: "5.2.2",
-        description: "Penyelenggaraan Posyandu",
-        budgetAmount: 25000000,
-        realization: 20000000,
-        orderNumber: 12,
-      },
-      {
-        categoryCode: "5.2.3",
-        description: "Pembangunan/Rehabilitasi/Peningkatan Jalan Lingkungan",
-        budgetAmount: 200000000,
-        realization: 150000000,
-        orderNumber: 13,
-      },
-      {
-        categoryCode: "5.2.3",
-        description: "Pembangunan/Rehabilitasi/Peningkatan Jembatan",
-        budgetAmount: 100000000,
-        realization: 80000000,
-        orderNumber: 14,
-      },
-      {
-        categoryCode: "5.2.4",
-        description:
-          "Dukungan Pelaksanaan Program Pembangunan/Rehab Rumah Tidak Layak Huni",
-        budgetAmount: 50000000,
-        realization: 40000000,
-        orderNumber: 15,
-      },
-
-      // Belanja Pembinaan Kemasyarakatan
-      {
-        categoryCode: "5.3.1",
-        description:
-          "Pembinaan Keamanan, Ketertiban dan Ketentraman Wilayah Desa",
-        budgetAmount: 30000000,
-        realization: 25000000,
-        orderNumber: 16,
-      },
-      {
-        categoryCode: "5.3.2",
-        description: "Pembinaan Kerukunan Umat Beragama",
-        budgetAmount: 15000000,
-        realization: 12000000,
-        orderNumber: 17,
-      },
-      {
-        categoryCode: "5.3.3",
-        description: "Pembinaan Karang Taruna",
-        budgetAmount: 10000000,
-        realization: 8000000,
-        orderNumber: 18,
-      },
-      {
-        categoryCode: "5.3.4",
-        description: "Pembinaan Lembaga Kemasyarakatan",
-        budgetAmount: 20000000,
-        realization: 15000000,
-        orderNumber: 19,
-      },
-
-      // Belanja Pemberdayaan Masyarakat
-      {
-        categoryCode: "5.4.1",
-        description: "Pelatihan Usaha Perikanan",
-        budgetAmount: 25000000,
-        realization: 20000000,
-        orderNumber: 20,
-      },
-      {
-        categoryCode: "5.4.2",
-        description: "Pelatihan Usaha Pertanian",
-        budgetAmount: 30000000,
-        realization: 25000000,
-        orderNumber: 21,
-      },
-      {
-        categoryCode: "5.4.3",
-        description: "Peningkatan Kapasitas Aparatur Pemerintah Desa",
-        budgetAmount: 15000000,
-        realization: 12000000,
-        orderNumber: 22,
-      },
-      {
-        categoryCode: "5.4.4",
-        description: "Pemberdayaan Perempuan",
-        budgetAmount: 20000000,
-        realization: 15000000,
-        orderNumber: 23,
-      },
-      {
-        categoryCode: "5.4.5",
-        description: "Pelatihan Usaha Mikro, Kecil dan Menengah",
-        budgetAmount: 35000000,
-        realization: 30000000,
-        orderNumber: 24,
-      },
-
-      // Belanja Penanggulangan Bencana
-      {
-        categoryCode: "5.5.1",
-        description: "Kegiatan Tanggap Darurat Bencana",
-        budgetAmount: 40000000,
-        realization: 25000000,
-        orderNumber: 25,
-      },
-      {
-        categoryCode: "5.5.2",
-        description: "Penanganan Keadaan Darurat Desa",
-        budgetAmount: 20000000,
-        realization: 10000000,
-        orderNumber: 26,
-      },
+    const budgetTemplateItems = [
+      // --- PENDAPATAN ---
+      { orderNumber: 2, subCategoryCode: "1.1", itemCode: "1.1.1", description: "Hasil Usaha" },
+      { orderNumber: 3, subCategoryCode: "1.1", itemCode: "1.1.2", description: "Hasil Aset" },
+      { orderNumber: 4, subCategoryCode: "1.1", itemCode: "1.1.3", description: "Swadaya, Partisipasi dan Gotong Royong" },
+      { orderNumber: 5, subCategoryCode: "1.1", itemCode: "1.1.4", description: "Lain-lain Pendapatan Asli Desa" },
+      { orderNumber: 7, subCategoryCode: "1.2", itemCode: "1.2.1", description: "Dana Desa" },
+      { orderNumber: 8, subCategoryCode: "1.2", itemCode: "1.2.2", description: "Bagian dari Hasil Pajak dan Retribusi Daerah Kabupaten/Kota" },
+      { orderNumber: 9, subCategoryCode: "1.2", itemCode: "1.2.3", description: "Alokasi Dana Desa" },
+      { orderNumber: 10, subCategoryCode: "1.2", itemCode: "1.2.4", description: "Bantuan Keuangan Provinsi" },
+      { orderNumber: 11, subCategoryCode: "1.2", itemCode: "1.2.5", description: "Bantuan Keuangan APBD Kabupaten/Kota" },
+      { orderNumber: 13, subCategoryCode: "1.3", itemCode: "1.3.1", description: "Penerimaan dari Hasil Kerjasama antar Desa" },
+      { orderNumber: 14, subCategoryCode: "1.3", itemCode: "1.3.2", description: "Penerimaan dari Hasil Kerjasama Desa dengan Pihak Ketiga" },
+      { orderNumber: 15, subCategoryCode: "1.3", itemCode: "1.3.3", description: "Penerimaan dari Bantuan Perusahaan yang berlokasi di Desa" },
+      { orderNumber: 16, subCategoryCode: "1.3", itemCode: "1.3.4", description: "Hibah dan sumbangan dari Pihak ketiga" },
+      { orderNumber: 17, subCategoryCode: "1.3", itemCode: "1.3.5", description: "Koreksi kesalahan Belanja Tahun-Tahun Sebelumnya" },
+      { orderNumber: 18, subCategoryCode: "1.3", itemCode: "1.3.6", description: "Bunga Bank" },
+      { orderNumber: 19, subCategoryCode: "1.3", itemCode: "1.3.9", description: "Lain-lain Pendapatan Desa yang Sah" },
+      // --- BELANJA ---
+      { orderNumber: 22, subCategoryCode: "2.1", itemCode: "2.1.1", description: "Penyelenggaraan Belanja Siltap, Tunjangan dan Operasional Pemerintahan Desa" },
+      { orderNumber: 23, subCategoryCode: "2.1", itemCode: "2.1.2", description: "Administrasi Kependudukan, Pencatatan Sipil, Statistik dan Kearsipan" },
+      { orderNumber: 24, subCategoryCode: "2.1", itemCode: "2.1.3", description: "Tata Praja Pemerintahan, Perencanaan, Keuangan dan Pelaporan" },
+      { orderNumber: 25, subCategoryCode: "2.1", itemCode: "2.1.4", description: "Pertanahan" },
+      { orderNumber: 27, subCategoryCode: "2.2", itemCode: "2.2.1", description: "Sub Bidang Pendidikan" },
+      { orderNumber: 28, subCategoryCode: "2.2", itemCode: "2.2.2", description: "Sub Bidang Kesehatan" },
+      { orderNumber: 29, subCategoryCode: "2.2", itemCode: "2.2.3", description: "Sub Bidang Pekerjaan Umum dan Penataan Ruang" },
+      { orderNumber: 30, subCategoryCode: "2.2", itemCode: "2.2.4", description: "Sub Bidang Kawasan Permukiman" },
+      { orderNumber: 31, subCategoryCode: "2.2", itemCode: "2.2.5", description: "Sub Bidang Kehutanan dan Lingkungan Hidup" },
+      { orderNumber: 32, subCategoryCode: "2.2", itemCode: "2.2.6", description: "Sub Bidang Perhubungan, Komunikasi dan Informatika" },
+      { orderNumber: 33, subCategoryCode: "2.2", itemCode: "2.2.7", description: "Sub Bidang Energi dan Sumber Daya Mineral" },
+      { orderNumber: 34, subCategoryCode: "2.2", itemCode: "2.2.8", description: "Sub Bidang Pariwisata" },
+      { orderNumber: 36, subCategoryCode: "2.3", itemCode: "2.3.1", description: "Sub Bidang Ketenteraman, Ketertiban Umum, dan Pelindungan Masyarakat" },
+      { orderNumber: 37, subCategoryCode: "2.3", itemCode: "2.3.2", description: "Kebudayaan dan Keagamaan" },
+      { orderNumber: 38, subCategoryCode: "2.3", itemCode: "2.3.3", description: "Kepemudaan dan Olah Raga" },
+      { orderNumber: 39, subCategoryCode: "2.3", itemCode: "2.3.4", description: "Kelembagaan Masyarakat" },
+      { orderNumber: 41, subCategoryCode: "2.4", itemCode: "2.4.1", description: "Sub Bidang Kelautan dan Perikanan" },
+      { orderNumber: 42, subCategoryCode: "2.4", itemCode: "2.4.2", description: "Sub Bidang Pertanian dan Peternakan" },
+      { orderNumber: 43, subCategoryCode: "2.4", itemCode: "2.4.3", description: "Peningkatan Kapasitas Aparatur Desa" },
+      { orderNumber: 44, subCategoryCode: "2.4", itemCode: "2.4.4", description: "Pemberdayaan Perempuan, Perlindungan Anak dan Keluarga" },
+      { orderNumber: 45, subCategoryCode: "2.4", itemCode: "2.4.5", description: "Koperasi, Usaha Mikro Kecil dan Menengah (UMKM)" },
+      { orderNumber: 46, subCategoryCode: "2.4", itemCode: "2.4.6", description: "Dukungan Penanaman Modal" },
+      { orderNumber: 47, subCategoryCode: "2.4", itemCode: "2.4.7", description: "Perdagangan dan Perindustrian" },
+      { orderNumber: 49, subCategoryCode: "2.5", itemCode: "2.5.1", description: "Penanggulangan Bencana" },
+      { orderNumber: 50, subCategoryCode: "2.5", itemCode: "2.5.2", description: "Keadaan Darurat" },
+      { orderNumber: 51, subCategoryCode: "2.5", itemCode: "2.5.3", description: "Mendesak" },
+      // --- PEMBIAYAAN ---
+      { orderNumber: 54, subCategoryCode: "3.1", itemCode: "3.1.1", description: "SILPA Tahun Sebelumnya" },
+      { orderNumber: 55, subCategoryCode: "3.1", itemCode: "3.1.2", description: "Pencairan Dana Cadangan" },
+      { orderNumber: 56, subCategoryCode: "3.1", itemCode: "3.1.3", description: "Hasil Penjualan Kekayaan Desa yang Dipisahkan" },
+      { orderNumber: 57, subCategoryCode: "3.1", itemCode: "3.1.4", description: "Penerimaan Pinjaman/Utang Lainnya" },
+      { orderNumber: 59, subCategoryCode: "3.2", itemCode: "3.2.1", description: "Pembentukan Dana Cadangan" },
+      { orderNumber: 60, subCategoryCode: "3.2", itemCode: "3.2.2", description: "Penyertaan Modal Desa" },
+      { orderNumber: 61, subCategoryCode: "3.2", itemCode: "3.2.3", description: "Pembayaran Utang Pokok" },
     ];
 
-    for (const item of sampleBudgetItems) {
-      const category = await prisma.budgetCategory.findUnique({
-        where: { code: item.categoryCode },
-      });
+    for (const item of budgetTemplateItems) {
+      if (!item.subCategoryCode) {
+        continue;
+      }
 
-      if (category) {
+      const mainCategoryCode = item.subCategoryCode.split('.')[0];
+      const mainCategoryId = mainCategoryMap.get(mainCategoryCode);
+      const subCategoryId = subCategoryMap.get(item.subCategoryCode);
+
+      if (mainCategoryId && subCategoryId) {
+        // Get budget amount from village-specific data, default to 0
+        const budgetAmount = budgetData[item.itemCode as keyof typeof budgetData] || 0;
+        // Set realization to 40-70% of budget amount for realistic data
+        const realizationPercentage = 0.4 + Math.random() * 0.3; // 40-70%
+        const realization = Math.floor(budgetAmount * realizationPercentage);
+
         await prisma.budgetItem.create({
           data: {
-            budgetPeriodId: activeBudgetPeriod.id,
-            categoryId: category.id,
-            orderNumber: item.orderNumber,
+            budgetPeriodId: budgetPeriod.id,
+            mainCategoryId: mainCategoryId,
+            subCategoryId: subCategoryId,
+            itemCode: item.itemCode,
             description: item.description,
-            budgetAmount: item.budgetAmount,
-            realization: item.realization,
-            notes: `Catatan untuk ${item.description}`,
+            budgetAmount: budgetAmount,
+            realization: realization,
+            notes: budgetAmount > 0 ? `Realisasi sampai Juni 2025: ${Math.round(realizationPercentage * 100)}%` : "",
           },
         });
       }
     }
+
+    console.log(`✅ Created budget items for ${village?.villageName} - June 2025`);
   }
 
-  // 6. Create Sample Comments
-console.log("💬 Creating sample comments...");
-
-await prisma.villageComment.createMany({
-  data: [
-    {
-      text: "Terima kasih atas transparansi anggaran desa. Sangat membantu masyarakat untuk memahami penggunaan dana desa.",
-      userId: userDemo.id,
-      VillageSlug: 'bati-bati', // Added this line
-    },
-    {
-      text: "Mohon penjelasan lebih detail mengenai realisasi anggaran untuk bidang pendidikan.",
-      userId: userDemo.id,
-      VillageSlug: 'bati-bati', // Added this line
-    },
-    {
-      text: "Bagus sekali ada sistem seperti ini. Semoga bisa terus dipertahankan dan dikembangkan.",
-      userId: userDemo.id,
-      VillageSlug: 'bati-bati', // Added this line
-    },
-    {
-      text: "Saran untuk pembangunan jalan di RT 03, sepertinya lebih mendesak daripada jembatan.",
-      userId: userDemo.id,
-      VillageSlug: "sungai-pinang", // Example for another village
-    },
-  ],
-  skipDuplicates: true, // Optional: useful to prevent errors on re-running the seed
-});
+  // 7. Create Sample Comments for June 2025
+  console.log("💬 Creating sample comments for June 2025...");
+  await prisma.villageComment.deleteMany({}); // Clear existing comments
+  
+  await prisma.villageComment.createMany({
+    data: [
+      { text: "Terima kasih atas transparansi anggaran Juni 2025.", userId: userDemo.id, VillageSlug: "bati-bati" },
+      { text: "Mohon penjelasan lebih detail mengenai realisasi Dana Desa bulan Juni.", userId: userDemo.id, VillageSlug: "bati-bati" },
+      { text: "Bagus sekali realisasi pembangunan infrastruktur di bulan Juni.", userId: userDemo.id, VillageSlug: "sungai-pinang" },
+      { text: "Saran untuk meningkatkan program pertanian di semester kedua 2025.", userId: userDemo.id, VillageSlug: "kertak-hanyar" },
+      { text: "Mohon info jadwal musrenbangdes untuk periode Juli-Desember 2025.", userId: userDemo.id, VillageSlug: "bati-bati" },
+      { text: "Apakah ada program pemberdayaan UMKM untuk desa kita?", userId: secondUser.id, VillageSlug: "bati-bati" },
+      { text: "Berharap ada peningkatan anggaran untuk pendidikan.", userId: secondUser.id, VillageSlug: "sungai-pinang" },
+      { text: "Bagaimana rencana penggunaan dana cadangan?", userId: secondUser.id, VillageSlug: "kertak-hanyar" },
+      { text: "Mohon perhatian untuk perbaikan jalan di RT 03.", userId: secondUser.id, VillageSlug: "tambak-rejo" },
+    ],
+    skipDuplicates: true,
+  });
 
   console.log("✅ Seeding completed successfully!");
   console.log("\n📊 Summary:");
   console.log(`- Users: ${await prisma.user.count()}`);
   console.log(`- Villages: ${await prisma.village.count()}`);
-  console.log(`- Budget Categories: ${await prisma.budgetCategory.count()}`);
+  console.log(`- Main Categories: ${await prisma.mainCategory.count()}`);
+  console.log(`- Sub Categories: ${await prisma.subCategory.count()}`);
   console.log(`- Budget Periods: ${await prisma.budgetPeriod.count()}`);
   console.log(`- Budget Items: ${await prisma.budgetItem.count()}`);
   console.log(`- Comments: ${await prisma.villageComment.count()}`);
-
+  
+  console.log("\n📅 Budget Periods Created:");
+  const periods = await prisma.budgetPeriod.findMany({
+    include: { village: true },
+    orderBy: [{ village: { villageName: 'asc' } }, { year: 'asc' }, { month: 'asc' }]
+  });
+  
+  periods.forEach(period => {
+    const status = period.isActive ? '✅ ACTIVE' : '⏸️ Inactive';
+    console.log(`- ${period.village.villageName}: ${period.periodName} ${status}`);
+  });
+  
   console.log("\n🔐 Login credentials:");
   console.log("Admin: admin@village.gov.id / password123");
+  console.log("Auditor: auditor@village.gov.id / password123");
   console.log("User: warga@village.gov.id / password123");
+  console.log("User 2: warga2@village.gov.id / password123");
 }
 
 main()
-  .then(async () => {
-    await prisma.$disconnect();
-  })
   .catch(async (e) => {
     console.error("❌ Error during seeding:", e);
     await prisma.$disconnect();
     process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
   });

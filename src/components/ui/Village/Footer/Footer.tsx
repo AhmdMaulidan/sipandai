@@ -8,7 +8,7 @@ export default async function Footer() {
     <div
       className={` ${getBgColor(
         session?.user?.role || "user"
-      )} text-white pt-0.5 pb-2 px-10 mb-4 mt-12 rounded-2xl`}
+      )} text-white pt-0.5 pb-2 px-10 mb-4 mt-12 rounded-2xl hidden md:block`}
     >
       <div className="flex items-center">
         <div className="flex justify-center items-start">

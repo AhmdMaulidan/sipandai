@@ -11,12 +11,14 @@ export default function VillageSideBar({
   regency,
   subDistrict,
   role,
+  id
 }: {
   villageName: String;
   province: String;
   regency: string;
   subDistrict: String;
   role: any;
+  id: string;
 }) {
   const route = useRouter();
 
@@ -24,7 +26,7 @@ export default function VillageSideBar({
     if (role === "auditor") {
       route.push("/reports");
     } else {
-      route.push("/reports/1");
+      route.push(`/reports/${id}`);
     }
   };
 
@@ -52,7 +54,7 @@ export default function VillageSideBar({
       )}
 
       {role !== "admin" && (
-        <div className="w-3/12">
+        <div className=" w-full lg:w-3/12">
           <VillageName
             villageName={villageName || ""}
             province={province || ""}
@@ -75,12 +77,14 @@ export default function VillageSideBar({
               logo="anggaran"
               arrow="/assets/Village/arrowright.svg"
             ></SideNav>
-            <SideNav
-              title="Laporan"
-              logo="laporan"
-              arrow={null}
-              onClick={handleReport}
-            ></SideNav>
+            {id && (
+              <SideNav
+                title="Laporan"
+                logo="laporan"
+                arrow={null}
+                onClick={handleReport}
+              />
+            )}
           </div>
         </div>
       )}

@@ -16,12 +16,13 @@ export default async function Desa({ slug }: { slug: string }) {
   }
 
   const session = await auth();
-
+  
   return (
     <>
-      <div className=" mx-15 pt-10">
-        <div className="flex">
+      <div className=" mx-3 md:mx-15 pt-10">
+        <div className="flex flex-col lg:flex-row">
           <VillageSideBar
+            id ={session?.user.id || ""}
             villageName={village?.villageName || ""}
             province={village?.province || ""}
             regency={village?.regency || ""}

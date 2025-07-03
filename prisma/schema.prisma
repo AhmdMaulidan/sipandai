@@ -21,6 +21,7 @@ model User {
   village       String[]
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
+  Laporan       Laporan[]
 }
 
 model Account {
@@ -64,6 +65,7 @@ model Village {
   budgetPeriods BudgetPeriod[]
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
+  Laporan       Laporan[]
 }
 
 //perlu karena biar pemerintah bisa input kedepannya, jadi bisa nyalakan matikan isActive
@@ -82,35 +84,66 @@ model BudgetPeriod {
   @@unique([villageId, periodName])
 }
 
-// untuk hirarki atas bawah
-model BudgetCategory {
-  id          String       @id @default(cuid())
-  code        String       @unique
-  name        String
-  parentCode  String?
-  level       Int
-  isParent    Boolean      @default(false)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  budgetItems BudgetItem[]
+// Main Categories (Level 1)
+model MainCategory {
+  id            String        @id @default(cuid())
+  code          String        @unique
+  name          String
+  description   String?
+  isActive      Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  subCategories SubCategory[]
+  budgetItems   BudgetItem[]
 }
 
-//item budget kyk dari category anggarannya berapa 
+// Sub Categories (Level 2)
+model SubCategory {
+  id             String       @id @default(cuid())
+  code           String       @unique
+  name           String
+  description    String?
+  mainCategoryId String
+  mainCategory   MainCategory @relation(fields: [mainCategoryId], references: [id], onDelete: Cascade)
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  budgetItems    BudgetItem[]
+}
+
 model BudgetItem {
-  id             String         @id @default(cuid())
+  id             String       @id @default(cuid())
   budgetPeriodId String
-  budgetPeriod   BudgetPeriod   @relation(fields: [budgetPeriodId], references: [id])
-  categoryId     String
-  category       BudgetCategory @relation(fields: [categoryId], references: [id])
-  orderNumber    Int
+  budgetPeriod   BudgetPeriod @relation(fields: [budgetPeriodId], references: [id])
+  mainCategoryId String
+  mainCategory   MainCategory @relation(fields: [mainCategoryId], references: [id])
+  subCategoryId  String?
+  subCategory    SubCategory? @relation(fields: [subCategoryId], references: [id])
   actionCode     String?
   itemCode       String?
   description    String
-  budgetAmount   Decimal        @default(0) @db.Decimal(15, 2)
-  realization    Decimal        @default(0) @db.Decimal(15, 2)
+  budgetAmount   Int          @default(0)
+  realization    Int          @default(0)
   notes          String?
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 
-  @@unique([budgetPeriodId, orderNumber])
 }
+
+model Laporan {
+  id           String   @id @default(cuid())
+  villageId    String
+  village      Village  @relation(fields: [villageId], references: [id])
+  year         Int
+  month        Int?
+  title        String
+  description  String
+  mainCategory String
+  status       String   @default("sedang diproses")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+}
+
