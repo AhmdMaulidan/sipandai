@@ -12,7 +12,6 @@ export default function BudgetTable({
   budgetData: BudgetPeriod;
   year: number;
 }) {
-  // Helper function to format currency
   const formatCurrency = (amount: number): string => {
     return new Intl.NumberFormat("id-ID", {
       style: "currency",
@@ -22,18 +21,14 @@ export default function BudgetTable({
     }).format(amount);
   };
 
-  // Helper function to calculate percentage
   const calculatePercentage = (realization: number, budget: number): string => {
     if (budget === 0) return "0%";
     return `${((realization / budget) * 100).toFixed(1)}%`;
   };
 
-  // Modified transformBudgetData function
   const transformBudgetData = (budgetPeriod: BudgetPeriod): BudgetSection[] => {
     const sections: BudgetSection[] = [];
     const mainCategories = new Map<string, BudgetItem[]>();
-
-    // Group items by main category
     budgetPeriod.budgetItems.forEach((item) => {
       const categoryCode = item.mainCategory.code;
       if (!mainCategories.has(categoryCode)) {
@@ -42,12 +37,10 @@ export default function BudgetTable({
       mainCategories.get(categoryCode)!.push(item);
     });
 
-    // Create sections for each main category
     mainCategories.forEach((items, categoryCode) => {
       const mainCategory = items[0].mainCategory;
       const subCategories = new Map<string, BudgetItem[]>();
 
-      // Group by subcategory
       items.forEach((item) => {
         const subCatCode = item.subCategory?.code || "other";
         if (!subCategories.has(subCatCode)) {
@@ -59,10 +52,7 @@ export default function BudgetTable({
       const sectionData: BudgetSection["data"] = [];
       let totalBudget = 0;
       let totalRealization = 0;
-
-      // Process each subcategory
       subCategories.forEach((subItems, subCatCode) => {
-        // Add subcategory header if it exists
         if (subItems[0].subCategory) {
           sectionData.push({
             kode: subItems[0].subCategory.code,
@@ -73,7 +63,6 @@ export default function BudgetTable({
           });
         }
 
-        // Add items under subcategory
         subItems
           .sort((a, b) => a.orderNumber - b.orderNumber)
           .forEach((item) => {
@@ -196,7 +185,7 @@ export default function BudgetTable({
           </table>
         </div>
       ) : (
-        <div className="text-black">No budget data available</div>
+        <div className="text-black">Tidak ada data anggaran</div>
       )}
     </>
   );

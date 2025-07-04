@@ -77,12 +77,14 @@ export default function VillageSideBar({
               logo="anggaran"
               arrow="/assets/Village/arrowright.svg"
             ></SideNav>
-            <SideNav
-              title="Laporan"
-              logo="laporan"
-              arrow={null}
-              onClick={handleReport}
-            ></SideNav>
+            {id && (
+              <SideNav
+                title="Laporan"
+                logo="laporan"
+                arrow={null}
+                onClick={handleReport}
+              />
+            )}
           </div>
         </div>
       )}
