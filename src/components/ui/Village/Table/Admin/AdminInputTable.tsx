@@ -11,8 +11,12 @@ const AdminInputTable = ({
   table: string;
 }) => {
   const [tableData, setTableData] = useState<{ data: any }>({ data: {} });
-  const [_mainCategory, setMainCategory] = useState<{ data: any[] }>({ data: [] });
-  const [_subCategory, setSubCategory] = useState<{ data: any[] }>({ data: [] });
+  const [_mainCategory, setMainCategory] = useState<{ data: any[] }>({
+    data: [],
+  });
+  const [_subCategory, setSubCategory] = useState<{ data: any[] }>({
+    data: [],
+  });
   const [isLoading, setIsLoading] = useState(true);
   const [updatedItems, setUpdatedItems] = useState<any[]>([]);
 
@@ -37,7 +41,7 @@ const AdminInputTable = ({
         const tableData = await tableResponse.json();
         const mainCategoryData = await mainCategoryResponse.json();
         const subCategoryData = await subCategoryResponse.json();
-      
+
         setTableData(tableData);
         setMainCategory(mainCategoryData);
         setSubCategory(subCategoryData);
@@ -71,16 +75,16 @@ const AdminInputTable = ({
   }
 
   const formatCurrency = (amount: number): string => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(amount);
   };
 
   const calculatePercentage = (realization: number, budget: number): string => {
-    if (budget === 0) return '0%';
+    if (budget === 0) return "0%";
     return `${((realization / budget) * 100).toFixed(1)}%`;
   };
 
@@ -89,7 +93,7 @@ const AdminInputTable = ({
     const mainCategories = new Map<string, any[]>();
 
     // Group items by main category
-    budgetItems.forEach(item => {
+    budgetItems.forEach((item) => {
       const categoryCode = item.mainCategory.code;
       if (!mainCategories.has(categoryCode)) {
         mainCategories.set(categoryCode, []);
@@ -101,10 +105,10 @@ const AdminInputTable = ({
     mainCategories.forEach((items, categoryCode) => {
       const mainCategory = items[0].mainCategory;
       const subCategories = new Map<string, any[]>();
-      
+
       // Group by subcategory
-      items.forEach(item => {
-        const subCatCode = item.subCategory?.code || 'other';
+      items.forEach((item) => {
+        const subCatCode = item.subCategory?.code || "other";
         if (!subCategories.has(subCatCode)) {
           subCategories.set(subCatCode, []);
         }
@@ -122,9 +126,9 @@ const AdminInputTable = ({
           sectionData.push({
             kode: subItems[0].subCategory.code,
             uraian: subItems[0].subCategory.name,
-            anggaran: '',
-            realisasi: '',
-            persen: '',
+            anggaran: "",
+            realisasi: "",
+            persen: "",
             isSubcategory: true,
             item: null,
           });
@@ -133,16 +137,19 @@ const AdminInputTable = ({
         // Add items under subcategory
         subItems
           .sort((a, b) => a.orderNumber - b.orderNumber)
-          .forEach(item => {
+          .forEach((item) => {
             totalBudget += Number(item.budgetAmount);
             totalRealization += Number(item.realization);
-            
+
             sectionData.push({
-              kode: item.itemCode || '',
+              kode: item.itemCode || "",
               uraian: `    ${item.description}`,
               anggaran: Number(item.budgetAmount),
               realisasi: Number(item.realization),
-              persen: calculatePercentage(Number(item.realization), Number(item.budgetAmount)),
+              persen: calculatePercentage(
+                Number(item.realization),
+                Number(item.budgetAmount)
+              ),
               isSubcategory: false,
               item: item,
             });
@@ -157,49 +164,51 @@ const AdminInputTable = ({
           summary: `JUMLAH ${mainCategory.name}`,
           anggaran: totalBudget,
           realisasi: totalRealization,
-          persen: calculatePercentage(totalRealization, totalBudget)
-        }
+          persen: calculatePercentage(totalRealization, totalBudget),
+        },
       });
     });
 
     return sections.sort((a, b) => a.no.localeCompare(b.no));
   };
 
- // Update the handleItemChange function to handle formatted currency input
-const handleItemChange = (item: any, field: string, value: string) => {
-  // Remove currency symbol and separators
-  const numValue = Number(value.replace(/[^\d]/g, ''));
-  
-  // Update updatedItems state
-  const existingIndex = updatedItems.findIndex(i => i.id === item.id);
-  
-  if (existingIndex >= 0) {
-    const updatedItem = { ...updatedItems[existingIndex], [field]: numValue };
-    const newUpdatedItems = [...updatedItems];
-    newUpdatedItems[existingIndex] = updatedItem;
-    setUpdatedItems(newUpdatedItems);
-  } else {
-    const newItem = { ...item, [field]: numValue };
-    setUpdatedItems([...updatedItems, newItem]);
-  }
-  
-  // Also update the local data to reflect changes immediately
-  const updatedBudgetItems = [...budgetItems];
-  const budgetItemIndex = updatedBudgetItems.findIndex(i => i.id === item.id);
-  if (budgetItemIndex >= 0) {
-    updatedBudgetItems[budgetItemIndex] = {
-      ...updatedBudgetItems[budgetItemIndex],
-      [field === 'budgetAmount' ? 'budgetAmount' : 'realization']: numValue
-    };
-    setTableData({
-      ...tableData,
-      data: {
-        ...tableData.data,  
-        budgetItems: updatedBudgetItems
-      }
-    });
-  }
-};
+  // Update the handleItemChange function to handle formatted currency input
+  const handleItemChange = (item: any, field: string, value: string) => {
+    // Remove currency symbol and separators
+    const numValue = Number(value.replace(/[^\d]/g, ""));
+
+    // Update updatedItems state
+    const existingIndex = updatedItems.findIndex((i) => i.id === item.id);
+
+    if (existingIndex >= 0) {
+      const updatedItem = { ...updatedItems[existingIndex], [field]: numValue };
+      const newUpdatedItems = [...updatedItems];
+      newUpdatedItems[existingIndex] = updatedItem;
+      setUpdatedItems(newUpdatedItems);
+    } else {
+      const newItem = { ...item, [field]: numValue };
+      setUpdatedItems([...updatedItems, newItem]);
+    }
+
+    // Also update the local data to reflect changes immediately
+    const updatedBudgetItems = [...budgetItems];
+    const budgetItemIndex = updatedBudgetItems.findIndex(
+      (i) => i.id === item.id
+    );
+    if (budgetItemIndex >= 0) {
+      updatedBudgetItems[budgetItemIndex] = {
+        ...updatedBudgetItems[budgetItemIndex],
+        [field === "budgetAmount" ? "budgetAmount" : "realization"]: numValue,
+      };
+      setTableData({
+        ...tableData,
+        data: {
+          ...tableData.data,
+          budgetItems: updatedBudgetItems,
+        },
+      });
+    }
+  };
 
   const anggaranDesa = transformBudgetData(budgetItems);
   const year = tableData.data.year || new Date().getFullYear();
@@ -238,9 +247,7 @@ const handleItemChange = (item: any, field: string, value: string) => {
           </tr>
           <tr>
             <th className="border border-white py-1">Kode Rekening</th>
-            <th className="border border-white pl-2 text-left py-1">
-              Uraian
-            </th>
+            <th className="border border-white pl-2 text-left py-1">Uraian</th>
             <th className="border border-white py-1">Anggaran (Rp)</th>
             <th className="border border-white py-1">Realisasi (Rp)</th>
             <th className="border border-white py-1">% Realisasi</th>
@@ -267,27 +274,45 @@ const handleItemChange = (item: any, field: string, value: string) => {
                     {data.uraian}
                   </td>
                   <td className="border border-white py-1">
-                    {data.isSubcategory ? '' : (
+                    {data.isSubcategory ? (
+                      ""
+                    ) : (
                       <input
                         type="text"
                         className="w-full px-2 py-1 text-right"
                         value={formatCurrency(data.anggaran)}
-                        onChange={(e) => handleItemChange(data.item, 'budgetAmount', e.target.value)}
+                        onChange={(e) =>
+                          handleItemChange(
+                            data.item,
+                            "budgetAmount",
+                            e.target.value
+                          )
+                        }
                       />
                     )}
                   </td>
                   <td className="border border-white py-1">
-                    {data.isSubcategory ? '' : (
+                    {data.isSubcategory ? (
+                      ""
+                    ) : (
                       <input
                         type="text"
                         className="w-full px-2 py-1 text-right"
                         value={formatCurrency(data.realisasi)}
-                        onChange={(e) => handleItemChange(data.item, 'realization', e.target.value)}
+                        onChange={(e) =>
+                          handleItemChange(
+                            data.item,
+                            "realization",
+                            e.target.value
+                          )
+                        }
                       />
                     )}
                   </td>
                   <td className="border border-white py-1">
-                    {data.isSubcategory ? '' : calculatePercentage(data.realisasi, data.anggaran)}
+                    {data.isSubcategory
+                      ? ""
+                      : calculatePercentage(data.realisasi, data.anggaran)}
                   </td>
                 </tr>
               ))}
@@ -312,19 +337,12 @@ const handleItemChange = (item: any, field: string, value: string) => {
 
       <div className="flex justify-end items-center gap-3 mt-4">
         <Button
-          className="rounded-md bg-red-500 text-white py-2 px-4 font-semibold flex justify-around items-center cursor-pointer"
-          onClick={() => setUpdatedItems([])}
-        >
-          <p>Reset</p>
-        </Button>
-
-        <Button
           className="rounded-md bg-blue-500 text-white py-2 px-4 font-semibold flex justify-around items-center cursor-pointer"
           onClick={async () => {
             if (updatedItems.length > 0) {
               console.log("Saving changes:", updatedItems);
               const done = updateBudgetItem(updatedItems);
-              if((await done).success) {
+              if ((await done).success) {
                 alert("Changes saved successfully");
                 setUpdatedItems([]);
                 setTable({ table: false, id: "" });

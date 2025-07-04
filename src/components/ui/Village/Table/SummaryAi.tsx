@@ -1,6 +1,6 @@
 import { BudgetPeriod } from "@prisma/client";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function SummaryAi({
   role,
@@ -12,6 +12,7 @@ export default function SummaryAi({
   const [message, setMessage] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [summary, setSummary] = useState<string>("");
+  const [dots, setDots] = useState<string>("");
 
   const sendMessage = async (): Promise<void> => {
     if (!message.trim()) return;
@@ -20,15 +21,18 @@ export default function SummaryAi({
     setSummary("");
 
     try {
-      const res = await fetch(`/api/villages/AI?village=${budgetData.id}&role=${role}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          message: message,
-        }),
-      });
+      const res = await fetch(
+        `/api/villages/AI?village=${budgetData.id}&role=${role}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            message: message,
+          }),
+        }
+      );
 
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
@@ -49,10 +53,25 @@ export default function SummaryAi({
     }
   };
 
+  useEffect(() => {
+    if (!loading) {
+      setDots("");
+      return;
+    }
+
+    const interval = setInterval(() => {
+      setDots((prev) => (prev.length === 3 ? "" : prev + "."));
+    }, 500);
+
+    return () => {
+      clearInterval(interval);
+    };
+  }, [loading]);
+
   return (
     <>
       <div className="rounded-md bg-[#E2E8F0] pt-4 pl-2 pr-4 md:pr-7 pb-5 flex justify-between items-start">
-        <Image
+        <img
           src={`/assets/Village/VIllageMain/${
             role === "auditor" ? "auditorshuriken" : "shuriken"
           }.svg`}
@@ -72,7 +91,7 @@ export default function SummaryAi({
             </h1>
             <p className="mt-2 text-sm md:text-lg text-gray-700">
               {loading
-                ? "Memuat ringkasan..."
+                ? "Memuat ringkasan" + dots
                 : summary || "Belum ada ringkasan yang dihasilkan"}
             </p>
           </div>
@@ -90,7 +109,7 @@ export default function SummaryAi({
         />
         <button
           onClick={sendMessage}
-          disabled={loading || !message.trim()}
+          disabled={loading}
           className={`absolute top-2 right-3 ${
             loading ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
           }`}

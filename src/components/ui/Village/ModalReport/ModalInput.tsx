@@ -2,13 +2,13 @@
 
 import { postBudgetPeriod } from "@/action/postBudgetPeriod";
 import Button from "../../Navbar/Button";
-import { createContext, useActionState, useState } from "react";
+import { createContext, useActionState, useEffect, useState } from "react";
 
 export const ModalInputContext = createContext<any>(null);
 
 export default function ModalInputProvider({
   villageSlug,
-  children
+  children,
 }: {
   villageSlug: string;
   children: React.ReactNode;
@@ -18,9 +18,9 @@ export default function ModalInputProvider({
     async (_prevState: any, formData: FormData) => {
       // Extract form data
       console.log("Form Data:", formData);
-      const periodName = formData.get('periodName') as string;
-      const year = Number(formData.get('year'));
-      const month = Number(formData.get('month'));
+      const periodName = formData.get("periodName") as string;
+      const year = Number(formData.get("year"));
+      const month = Number(formData.get("month"));
       const slug = villageSlug ?? ""; // Add appropriate value or extract from context
       if (!periodName || !year || !month || !slug) {
         console.error("All fields must be filled out.");
@@ -32,12 +32,18 @@ export default function ModalInputProvider({
         periodName,
         year,
         month,
-        villageSlug: slug
+        villageSlug: slug,
       });
-      
-    }, 
+    },
     null
   );
+
+  useEffect(() => {
+    if (_state?.success) {
+      setModal(false);
+    }
+  }, [_state]);
+
   return (
     <ModalInputContext.Provider value={{ modal, setModal }}>
       {children}
@@ -50,12 +56,15 @@ export default function ModalInputProvider({
             <div className="w-full mb-3">
               <div className="mb-4">
                 <h2 className="text-xl font-semibold text-gray-400 ml-4">
-                  Lapor
+                  Tambah Laporan
                 </h2>
               </div>
             </div>
 
-            <form className="bg-gray-200 px-6 py-7 border-t-3 border-gray-400 w-full" action={formActions}>
+            <form
+              className="bg-gray-200 px-6 py-7 border-t-3 border-gray-400 w-full"
+              action={formActions}
+            >
               <div>
                 <label className="block font-semibold" htmlFor="title">
                   Judul
@@ -71,7 +80,10 @@ export default function ModalInputProvider({
 
               <div>
                 <label className="block font-semibold">Tahun</label>
-                <select className="mt-1 rounded-md w-[45%] px-2 py-2 border border-gray-300 bg-gray-100" name="year">
+                <select
+                  className="mt-1 rounded-md w-[45%] px-2 py-2 border border-gray-300 bg-gray-100"
+                  name="year"
+                >
                   <option value="2025">2025</option>
                   <option value="2024">2024</option>
                   <option value="2023">2023</option>
@@ -80,7 +92,10 @@ export default function ModalInputProvider({
 
               <div>
                 <label className="block font-semibold">Bulan</label>
-                <select className="mt-1 w-[45%] rounded-md px-2 py-2 bg-gray-100 border border-gray-300" name="month">
+                <select
+                  className="mt-1 w-[45%] rounded-md px-2 py-2 bg-gray-100 border border-gray-300"
+                  name="month"
+                >
                   <option value="1">Januari</option>
                   <option value="2">Februari</option>
                   <option value="3">Maret</option>

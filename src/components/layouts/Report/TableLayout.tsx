@@ -1,13 +1,4 @@
 "use client";
-import { Laporan } from "@prisma/client";
-import {
-  JSXElementConstructor,
-  Key,
-  ReactElement,
-  ReactNode,
-  ReactPortal,
-  useState,
-} from "react";
 
 export default function TableLayout({
   id,

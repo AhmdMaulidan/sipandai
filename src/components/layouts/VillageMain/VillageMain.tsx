@@ -32,6 +32,7 @@ export default async function VillageMain({
                 <Overview
                   village={village}
                   role={session?.user.role ?? "user"}
+                  session={session}
                 ></Overview>
               </ModalProvider>
             </div>

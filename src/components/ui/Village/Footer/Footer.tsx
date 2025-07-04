@@ -26,12 +26,12 @@ export default async function Footer() {
             </p>
           </div>
         </div>
-        <Image
+        <img
           src="/assets/Village/VIllageMain/kotak.svg"
           alt="logo"
           width={170}
           height={50}
-        ></Image>
+        ></img>
       </div>
     </div>
   );
