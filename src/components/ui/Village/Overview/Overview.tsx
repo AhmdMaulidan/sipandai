@@ -75,34 +75,52 @@ export default function Overview({
           </Button>
         )}
       </div>
-      <div className="flex gap-3">
-        <Dropdown
-          dateValue={selectedYear}
-          onChange={(e) => setSelectedYear(e.target.value)}
-        >
-          <option value="2023">2023</option>
-          <option value="2024">2024</option>
-          <option value="2025">2025</option>
-          <option value="2026">2026</option>
-        </Dropdown>
+      <div className="flex justify-between">
+        <div className="flex gap-3">
+          <Dropdown
+            dateValue={selectedYear}
+            onChange={(e) => setSelectedYear(e.target.value)}
+          >
+            <option value="2023">2023</option>
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+          </Dropdown>
 
-        <Dropdown
-          dateValue={selectedMonth}
-          onChange={(e) => setSelectedMonth(e.target.value)}
-        >
-          <option value="1">Januari</option>
-          <option value="2">Februari</option>
-          <option value="3">Maret</option>
-          <option value="4">April</option>
-          <option value="5">Mei</option>
-          <option value="6">Juni</option>
-          <option value="7">Juli</option>
-          <option value="8">Agustus</option>
-          <option value="9">September</option>
-          <option value="10">Oktober</option>
-          <option value="11">November</option>
-          <option value="12">Desember</option>
-        </Dropdown>
+          <Dropdown
+            dateValue={selectedMonth}
+            onChange={(e) => setSelectedMonth(e.target.value)}
+          >
+            <option value="1">Januari</option>
+            <option value="2">Februari</option>
+            <option value="3">Maret</option>
+            <option value="4">April</option>
+            <option value="5">Mei</option>
+            <option value="6">Juni</option>
+            <option value="7">Juli</option>
+            <option value="8">Agustus</option>
+            <option value="9">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+          </Dropdown>
+        </div>
+
+        <div>
+          <select
+            name="status"
+            id="status"
+            className="p-2 bg-gray-100 rounded-lg"
+            defaultValue={"Pilih Status"}
+          >
+            <option value="2025" className="hidden">
+              Pilih Status
+            </option>
+            <option value="2025">Sedang di Audit</option>
+            <option value="2024">Sedang di Proses</option>
+            <option value="2023">Selesai</option>
+          </select>
+        </div>
       </div>
 
       <TableMenu

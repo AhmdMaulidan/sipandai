@@ -1,17 +1,23 @@
 "use client";
 import { Laporan } from "@prisma/client";
-import { JSXElementConstructor, Key, ReactElement, ReactNode, ReactPortal, useState } from "react";
+import {
+  JSXElementConstructor,
+  Key,
+  ReactElement,
+  ReactNode,
+  ReactPortal,
+  useState,
+} from "react";
 
-export default function TableLayout({ 
+export default function TableLayout({
   id,
   role,
-  laporanData
+  laporanData,
 }: {
   id?: string[];
   role: string;
   laporanData: any;
 }) {
-  console.log(laporanData)
   return (
     <div
       className={`bg-white py-2 px-4 border-t-3 ${
@@ -24,7 +30,7 @@ export default function TableLayout({
             <tr>
               <th className="py-2 px-3 border border-gray-300">NO</th>
               {!id && (
-                <th className="py-2 px-3 border border-gray-300">EMAIL</th>
+                <th className="py-2 px-3 border border-gray-300">USER ID</th>
               )}
               <th className="py-2 px-3 border border-gray-300">NAMA DESA</th>
               <th className="py-2 px-3 border border-gray-300">JUDUL DUGAAN</th>
@@ -40,9 +46,7 @@ export default function TableLayout({
                 </td>
 
                 {!id && (
-                  <td className="py-2 px-3 border border-gray-200">
-                    Email Pengguna
-                  </td>
+                  <td className="py-2 px-3 border border-gray-200">USER ID</td>
                 )}
                 <td className="py-2 px-3 border border-gray-200">
                   {laporan.village?.villageName}

@@ -28,7 +28,7 @@ export default async function VillageMain({
         ) : (
           <>
             <div className="bg-white rounded-lg ml-0 md:ml-4 py-3 px-3 md:px-7">
-              <ModalProvider slug={slug} userId={session?.user.id||""}>
+              <ModalProvider slug={slug} userId={session?.user.id || ""}>
                 <Overview
                   village={village}
                   role={session?.user.role ?? "user"}

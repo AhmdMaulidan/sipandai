@@ -8,11 +8,10 @@ import { useRouter } from "next/navigation";
 import AdminInputTable from "../Table/Admin/AdminInputTable";
 import AdminTable from "../Table/Admin/AdminTable";
 
-
-export default function AdminOverview({slug}: {slug: string}) {
+export default function AdminOverview({ slug }: { slug: string }) {
   const { setModal } = useContext(ModalInputContext);
 
-  const [table, setTable] = useState({ table: false , id: ""});
+  const [table, setTable] = useState({ table: false, id: "" });
   const route = useRouter();
   const currentDate = new Date();
   const [selectedYear, setSelectedYear] = useState(
@@ -20,7 +19,7 @@ export default function AdminOverview({slug}: {slug: string}) {
   );
   const handleSee = (id: string) => {
     setTable({ table: true, id: id });
-  }
+  };
 
   return (
     <div>
@@ -28,7 +27,7 @@ export default function AdminOverview({slug}: {slug: string}) {
       <div className="w-full h-[3px] bg-[#E27303]"></div>
 
       {table.table ? (
-        <AdminInputTable  setTable={setTable} table={table.id} />
+        <AdminInputTable setTable={setTable} table={table.id} />
       ) : (
         <>
           <div className=" my-5 flex gap-3">
@@ -62,7 +61,11 @@ export default function AdminOverview({slug}: {slug: string}) {
               <option value="2026">2026</option>
             </Dropdown>
           </div>
-          <AdminTable handleSee={handleSee} year={Number(selectedYear)} slug={slug} ></AdminTable>
+          <AdminTable
+            handleSee={handleSee}
+            year={Number(selectedYear)}
+            slug={slug}
+          ></AdminTable>
         </>
       )}
     </div>

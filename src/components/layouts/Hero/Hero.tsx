@@ -122,13 +122,13 @@ export default function Hero({
             <Square
               countEnd={statistik[0]}
               title={title[0]}
-              image="auditorlapor"
+              image="auditorceklis"
               hexa="text-[#1177A7]"
             />
             <Square
               countEnd={statistik[2]}
               title={title[2]}
-              image="auditorpolisi"
+              image="auditorhourglass"
               hexa="text-[#1177A7]"
             />
             <Square
@@ -141,7 +141,7 @@ export default function Hero({
             <Square
               countEnd={statistik[3]}
               title={title[3]}
-              image="auditorberkas"
+              image="auditorlapor"
               hexa="text-[#1177A7]"
             />
           </div>
