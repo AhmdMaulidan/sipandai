@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Button from "../../Navbar/Button";
 import { createContext, useState } from "react";
 import { postLaporan } from "@/action/postLaporan";
@@ -10,29 +9,22 @@ export const ModalContext = createContext<any>(null);
 export default function ModalProvider({
   children,
   slug,
-  userId
+  userId,
 }: {
   children: React.ReactNode;
   slug: string;
   userId: string;
 }) {
   const [modal, setModal] = useState(false);
-
-  const [fileName, setFileName] = useState<string | null>(null);
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setFileName(file.name);
-    }
-  };
+  const [loading, setLoading] = useState(false);
 
   const handleFormSubmit = async (formData: FormData) => {
-    const title = formData.get('title') as string;
-    const year = parseInt(formData.get('year') as string);
-    const month = parseInt(formData.get('month') as string);
-    const mainCategory = formData.get('mainCategory') as string;
-    const description = formData.get('description') as string;
+    setLoading(true);
+    const title = formData.get("title") as string;
+    const year = parseInt(formData.get("year") as string);
+    const month = parseInt(formData.get("month") as string);
+    const mainCategory = formData.get("mainCategory") as string;
+    const description = formData.get("description") as string;
     const result = await postLaporan({
       title,
       year,
@@ -40,14 +32,16 @@ export default function ModalProvider({
       mainCategory,
       description,
       villageSlug: slug,
-      userId  
+      userId,
     });
-    
+
     if (result.success) {
       setModal(false);
     } else if (result.message) {
       console.error(result.message);
     }
+
+    setLoading(false);
   };
 
   return (
@@ -61,12 +55,12 @@ export default function ModalProvider({
           <div className="z-10 bg-white w-11/12 md:w-[40%] h-fit py-4 px-3 md:px-10 rounded-lg shadow-lg">
             <div className="w-full mb-3">
               <div className="flex items-center mb-4">
-                <Image
+                <img
                   src="/assets/Village/VIllageMain/laporan.svg"
                   alt="lapor"
                   width={25}
                   height={25}
-                ></Image>
+                ></img>
                 <h2 className="text-xl font-semibold text-red-600 ml-2">
                   Lapor
                 </h2>
@@ -84,7 +78,10 @@ export default function ModalProvider({
               </Button>
             </div>
 
-            <form action={handleFormSubmit} className="bg-gray-200 p-3 md:p-6 rounded-lg border-t-3 border-red-600 w-full">
+            <form
+              action={handleFormSubmit}
+              className="bg-gray-200 p-3 md:p-6 rounded-lg border-t-3 border-red-600 w-full"
+            >
               <div className="flex flex-col">
                 <label
                   className="block font-semibold text-sm md:text-lg"
@@ -145,8 +142,9 @@ export default function ModalProvider({
                   name="mainCategory"
                   className="mt-1 w-full rounded-md px-2 py-2 bg-gray-100 border border-gray-300"
                 >
-                  <option value={"belanjadesa"}>Belanja Desa</option>
                   <option value={"pendapatandesa"}>Pendapatan Desa</option>
+                  <option value={"belanjadesa"}>Belanja Desa</option>
+                  <option value={"pembiayaandesa"}>Pembiayaan Desa</option>
                 </select>
               </div>
 
@@ -169,8 +167,11 @@ export default function ModalProvider({
                   Batal
                 </Button>
                 <button
+                  disabled={loading}
                   type="submit"
-                  className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded cursor-pointer"
+                  className={`bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded cursor-pointer ${
+                    loading ? "opacity-50 cursor-not-allowed" : ""
+                  }`}
                 >
                   Simpan
                 </button>

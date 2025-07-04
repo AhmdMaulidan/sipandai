@@ -11,7 +11,7 @@ export default function VillageSideBar({
   regency,
   subDistrict,
   role,
-  id
+  id,
 }: {
   villageName: String;
   province: String;
@@ -77,14 +77,12 @@ export default function VillageSideBar({
               logo="anggaran"
               arrow="/assets/Village/arrowright.svg"
             ></SideNav>
-            {id && (
-              <SideNav
-                title="Laporan"
-                logo="laporan"
-                arrow={null}
-                onClick={handleReport}
-              />
-            )}
+            <SideNav
+              title="Laporan"
+              logo="laporan"
+              arrow={null}
+              onClick={handleReport}
+            />
           </div>
         </div>
       )}

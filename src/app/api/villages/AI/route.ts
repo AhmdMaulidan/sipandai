@@ -77,11 +77,16 @@ function filterBudgetData(data: BudgetData | null) {
     return acc;
   }, {} as Record<string, Record<string, any[]>>);
 
-  const totalBudget = activeItems.reduce((sum, item) => sum + item.budgetAmount, 0);
-  const totalRealization = activeItems.reduce((sum, item) => sum + item.realization, 0);
-  const overallRealizationPercentage = totalBudget > 0 
-    ? Math.round((totalRealization / totalBudget) * 100) 
-    : 0;
+  const totalBudget = activeItems.reduce(
+    (sum, item) => sum + item.budgetAmount,
+    0
+  );
+  const totalRealization = activeItems.reduce(
+    (sum, item) => sum + item.realization,
+    0
+  );
+  const overallRealizationPercentage =
+    totalBudget > 0 ? Math.round((totalRealization / totalBudget) * 100) : 0;
 
   const summary = {
     periodName: data.periodName,
@@ -229,7 +234,7 @@ export async function POST(request: NextRequest) {
 
     return Response.json({
       summary: parsed.summary,
-      budgetData: filteredData, 
+      budgetData: filteredData,
     });
   } catch (error) {
     console.error("Error calling api:", error);

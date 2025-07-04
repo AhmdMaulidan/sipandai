@@ -40,7 +40,6 @@ export default function AdminTable({
         setBudgetPeriod(data);
         console.log("Budget Period Data:", data);
         setIsActive(data.data.map((item: any) => item.isActive));
-
       } catch (error) {
         console.error("Error fetching budgetPeriod:", error);
       } finally {
@@ -53,7 +52,7 @@ export default function AdminTable({
   if (isLoading) {
     return <div className="text-center">Loading...</div>;
   }
-  console.log(isActive)
+  console.log(isActive);
   return (
     <div className="overflow-hidden rounded-lg border border-gray-300 w-[100%] mx-auto my-4">
       <table className="w-full text-sm">
@@ -64,8 +63,9 @@ export default function AdminTable({
             <th className="py-2 px-3 border border-gray-300 text-left">
               JUDUL
             </th>
+            
             <th className="py-2 px-3 border border-gray-300 text-left">
-              BULAN
+              TAHUN
             </th>
             <th className="py-2 px-3 border border-gray-300">TANGGAL SUBMIT</th>
             <th className="py-2 px-3 border border-gray-300">FINALISASI</th>

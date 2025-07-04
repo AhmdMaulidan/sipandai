@@ -12,9 +12,11 @@ import { Village } from "@prisma/client";
 export default function Overview({
   village,
   role,
+  session,
 }: {
   village: Village;
   role: string;
+  session: any;
 }) {
   const route = useRouter();
   const { setModal } = useContext(ModalContext);
@@ -64,7 +66,13 @@ export default function Overview({
         {role === "user" && (
           <Button
             className="rounded-md bg-[#E20303] text-white py-2 px-4 font-semibold flex justify-center items-center  w-3/8 md:w-1/8 cursor-pointer"
-            onClick={() => setModal(true)}
+            onClick={
+              session
+                ? () => setModal(true)
+                : () => {
+                    route.push("/login");
+                  }
+            }
           >
             <img
               src="/assets/Village/VillageMain/lapor.svg"
@@ -106,21 +114,23 @@ export default function Overview({
           </Dropdown>
         </div>
 
-        <div>
-          <select
-            name="status"
-            id="status"
-            className="p-2 bg-gray-100 rounded-lg"
-            defaultValue={"Pilih Status"}
-          >
-            <option value="2025" className="hidden">
-              Pilih Status
-            </option>
-            <option value="2025">Sedang di Audit</option>
-            <option value="2024">Sedang di Proses</option>
-            <option value="2023">Selesai</option>
-          </select>
-        </div>
+        {role === "auditor" && (
+          <div>
+            <select
+              name="status"
+              id="status"
+              className="p-2 bg-gray-100 rounded-lg"
+              defaultValue={"Pilih Status"}
+            >
+              <option value="2025" className="hidden">
+                Pilih Status
+              </option>
+              <option value="2025">Sedang di Audit</option>
+              <option value="2024">Sedang di Proses</option>
+              <option value="2023">Selesai</option>
+            </select>
+          </div>
+        )}
       </div>
 
       <TableMenu
