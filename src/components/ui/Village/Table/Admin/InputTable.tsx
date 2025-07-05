@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import Table from "./Table";
 
 export default function InputTable({
-  sections = [], // array of { judul: string, rows: object[] }
+  sections = [], 
 }: {
   sections: { judul: string; rows: any[] }[];
 }) {
@@ -25,7 +25,6 @@ export default function InputTable({
 
   const handleSave = () => {
     setEditRow(null);
-    console.log("Data disimpan: ", data);
   };
 
   return (

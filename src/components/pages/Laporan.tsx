@@ -14,17 +14,33 @@ export default async function Laporan({
   role: string;
 }) {
   const session = await auth();
+  let laporan: any[] = [];
+
   if (!id && role == "user") {
     return notFound();
   }
-  const laporan = await prisma.laporan.findMany({
-    where: {
-      userId: session?.user.id,
-    },
-    include: {
-      village: true,
-    },
-  });
+  if (role !== "user" && role !== "auditor") {
+    return notFound();
+  }
+  if (role === "user") {
+    laporan = await prisma.laporan.findMany({
+      where: {
+        userId: session?.user.id,
+      },
+      include: {
+        user: true,
+        village: true,
+      },
+    });
+  }
+  if (role === "auditor") {
+    laporan = await prisma.laporan.findMany({
+      include: {
+        user: true,
+        village: true
+      },
+    });
+  }
 
   return (
     <div className=" mx-4 md:mx-15">

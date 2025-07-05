@@ -1,10 +1,10 @@
 "use client";
 
 import { postBudgetPeriod } from "@/action/postBudgetPeriod";
-import Button from "../../Navbar/Button";
 import { createContext, useActionState, useEffect, useState } from "react";
-
+import { FormButtons } from "@/components/ui/component/FormButton";
 export const ModalInputContext = createContext<any>(null);
+
 
 export default function ModalInputProvider({
   villageSlug,
@@ -14,35 +14,30 @@ export default function ModalInputProvider({
   children: React.ReactNode;
 }) {
   const [modal, setModal] = useState(false);
-  const [_state, formActions] = useActionState(
+  const [state, formActions] = useActionState(
     async (_prevState: any, formData: FormData) => {
-      // Extract form data
-      console.log("Form Data:", formData);
       const periodName = formData.get("periodName") as string;
       const year = Number(formData.get("year"));
       const month = Number(formData.get("month"));
-      const slug = villageSlug ?? ""; // Add appropriate value or extract from context
+      const slug = villageSlug ?? "";
       if (!periodName || !year || !month || !slug) {
-        console.error("All fields must be filled out.");
-        return { success: false, message: "Semua field harus diisi." };
+        return { success: false, message: "Semua data harus diisi." };
       }
-
-      // Call the original action
       return await postBudgetPeriod({
         periodName,
         year,
         month,
         villageSlug: slug,
+      }).then((result) => {
+        if (result.success) {
+          setModal(false);
+          window.location.reload();
+        }
+        return result;
       });
     },
     null
   );
-
-  useEffect(() => {
-    if (_state?.success) {
-      setModal(false);
-    }
-  }, [_state]);
 
   return (
     <ModalInputContext.Provider value={{ modal, setModal }}>
@@ -65,7 +60,13 @@ export default function ModalInputProvider({
               className="bg-gray-200 px-6 py-7 border-t-3 border-gray-400 w-full"
               action={formActions}
             >
-              <div>
+              {state?.message && !state.success && (
+                <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+                  {state.message}
+                </div>
+              )}
+
+              <div className="mb-4">
                 <label className="block font-semibold" htmlFor="title">
                   Judul
                 </label>
@@ -74,28 +75,42 @@ export default function ModalInputProvider({
                   type="text"
                   name="periodName"
                   placeholder="Masukkan judul laporan"
-                  className="w-[45%] rounded-md px-3 py-2 bg-gray-100 border border-gray-300"
+                  className={`w-[45%] rounded-md px-3 py-2 bg-gray-100 border ${
+                    state?.success === false
+                      ? "border-red-500"
+                      : "border-gray-300"
+                  }`}
                 />
               </div>
 
-              <div>
+              <div className="mb-4">
                 <label className="block font-semibold">Tahun</label>
                 <select
-                  className="mt-1 rounded-md w-[45%] px-2 py-2 border border-gray-300 bg-gray-100"
+                  className={`mt-1 rounded-md w-[45%] px-2 py-2 border ${
+                    state?.success === false
+                      ? "border-red-500"
+                      : "border-gray-300"
+                  } bg-gray-100`}
                   name="year"
                 >
+                  <option value="">Pilih Tahun</option>
                   <option value="2025">2025</option>
                   <option value="2024">2024</option>
                   <option value="2023">2023</option>
                 </select>
               </div>
 
-              <div>
+              <div className="mb-4">
                 <label className="block font-semibold">Bulan</label>
                 <select
-                  className="mt-1 w-[45%] rounded-md px-2 py-2 bg-gray-100 border border-gray-300"
+                  className={`mt-1 w-[45%] rounded-md px-2 py-2 bg-gray-100 border ${
+                    state?.success === false
+                      ? "border-red-500"
+                      : "border-gray-300"
+                  }`}
                   name="month"
                 >
+                  <option value="">Pilih Bulan</option>
                   <option value="1">Januari</option>
                   <option value="2">Februari</option>
                   <option value="3">Maret</option>
@@ -111,20 +126,7 @@ export default function ModalInputProvider({
                 </select>
               </div>
 
-              <div className="flex justify-between px-4 pt-4">
-                <Button
-                  className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded cursor-pointer"
-                  onClick={() => setModal(false)}
-                >
-                  Batal
-                </Button>
-                <button
-                  type="submit"
-                  className="bg-blue-500 hover:bg-green-700 text-white px-6 py-2 rounded cursor-pointer"
-                >
-                  Simpan
-                </button>
-              </div>
+              <FormButtons onCancel={() => setModal(false)} />
             </form>
           </div>
         </div>

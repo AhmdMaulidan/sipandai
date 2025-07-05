@@ -1,11 +1,13 @@
-import { BudgetPeriod } from "@prisma/client";
+import { BudgetPeriod, Village } from "@prisma/client";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
 export default function SummaryAi({
   role,
   budgetData,
+  village,
 }: {
+  village: Village;
   role: string;
   budgetData: BudgetPeriod;
 }) {
@@ -87,7 +89,7 @@ export default function SummaryAi({
                 role === "auditor" ? "text-[#0093DD]" : "text-[#08B786]"
               }`}
             >
-              Ringkasan Pendapatan Desa Bati-Bati Tahun 2025
+              Ringkasan Pendapatan Desa {village.villageName} Tahun {budgetData.year}
             </h1>
             <p className="mt-2 text-sm md:text-lg text-gray-700">
               {loading
