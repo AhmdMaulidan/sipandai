@@ -75,8 +75,7 @@ export default function SummaryAi({
       <div className="rounded-md bg-[#E2E8F0] pt-4 pl-2 pr-4 md:pr-7 pb-5 flex justify-between items-start">
         <Image
           src={`/assets/Village/VIllageMain/${
-            role === "auditor" ? "auditorshuriken.svg" : "shuriken.svg"
-          }`}
+            role === "auditor" ? "auditorshuriken.svg" : "shuriken.svg"}`}
           alt="logo"
           width={50}
           height={50}
