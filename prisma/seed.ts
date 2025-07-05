@@ -102,9 +102,9 @@ async function main() {
   // 3. Create Main Categories
   console.log("📊 Creating main budget categories...");
   const mainCategoriesData = [
-    { code: "1", name: "PENDAPATAN" },
-    { code: "2", name: "BELANJA" },
-    { code: "3", name: "PEMBIAYAAN" },
+    { code: "4", name: "PENDAPATAN" },
+    { code: "5", name: "BELANJA" },
+    { code: "6", name: "PEMBIAYAAN" },
   ];
 
   for (const cat of mainCategoriesData) {
@@ -121,38 +121,38 @@ async function main() {
   console.log("📈 Creating sub budget categories...");
   const subCategoriesData = [
     // PENDAPATAN
-    { code: "1.1", name: "Pendapatan Asli Desa", mainCategoryCode: "1" },
-    { code: "1.2", name: "Pendapatan Transfer", mainCategoryCode: "1" },
-    { code: "1.3", name: "Pendapatan Lain-lain", mainCategoryCode: "1" },
+    { code: "4.1", name: "Pendapatan Asli Desa", mainCategoryCode: "4" },
+    { code: "4.2", name: "Pendapatan Transfer", mainCategoryCode: "4" },
+    { code: "4.3", name: "Pendapatan Lain-lain", mainCategoryCode: "4" },
     // BELANJA
     {
-      code: "2.1",
+      code: "5.1",
       name: "Bidang Penyelenggaraan Pemerintahan Desa",
-      mainCategoryCode: "2",
+      mainCategoryCode: "5",
     },
     {
-      code: "2.2",
+      code: "5.2",
       name: "Bidang Pelaksanaan Pembangunan Desa",
-      mainCategoryCode: "2",
+      mainCategoryCode: "5",
     },
     {
-      code: "2.3",
+      code: "5.3",
       name: "Bidang Pembinaan Kemasyarakatan",
-      mainCategoryCode: "2",
+      mainCategoryCode: "5",
     },
     {
-      code: "2.4",
+      code: "5.4",
       name: "Bidang Pemberdayaan Masyarakat",
-      mainCategoryCode: "2",
+      mainCategoryCode: "5",
     },
     {
-      code: "2.5",
+      code: "5.5",
       name: "Bidang Penanggulangan Bencana, Keadaan Darurat dan Mendesak Desa",
-      mainCategoryCode: "2",
+      mainCategoryCode: "5",
     },
     // PEMBIAYAAN
-    { code: "3.1", name: "Penerimaan Pembiayaan", mainCategoryCode: "3" },
-    { code: "3.2", name: "Pengeluaran Pembiayaan", mainCategoryCode: "3" },
+    { code: "6.1", name: "Penerimaan Pembiayaan", mainCategoryCode: "6" },
+    { code: "6.2", name: "Pengeluaran Pembiayaan", mainCategoryCode: "6" },
   ];
 
   for (const subCat of subCategoriesData) {
@@ -210,32 +210,32 @@ async function main() {
   // Sample budget amounts for different villages (in IDR)
   const villageBudgetData = {
     "bati-bati": {
-      "1.2.1": 850000000, // Dana Desa
-      "1.2.3": 450000000, // Alokasi Dana Desa
-      "2.1.1": 180000000, // Belanja Pemerintahan
-      "2.2.3": 300000000, // Pekerjaan Umum
-      "2.4.2": 120000000, // Pertanian dan Peternakan
+      "4.2.1": 850000000, // Dana Desa
+      "4.2.3": 450000000, // Alokasi Dana Desa
+      "5.1.1": 180000000, // Belanja Pemerintahan
+      "5.2.3": 300000000, // Pekerjaan Umum
+      "5.4.2": 120000000, // Pertanian dan Peternakan
     },
     "sungai-pinang": {
-      "1.2.1": 750000000, // Dana Desa
-      "1.2.3": 400000000, // Alokasi Dana Desa
-      "2.1.1": 160000000, // Belanja Pemerintahan
-      "2.2.1": 200000000, // Pendidikan
-      "2.4.1": 150000000, // Kelautan dan Perikanan
+      "4.2.1": 750000000, // Dana Desa
+      "4.2.3": 400000000, // Alokasi Dana Desa
+      "5.1.1": 160000000, // Belanja Pemerintahan
+      "5.2.1": 200000000, // Pendidikan
+      "5.4.1": 150000000, // Kelautan dan Perikanan
     },
     "kertak-hanyar": {
-      "1.2.1": 700000000, // Dana Desa
-      "1.2.3": 380000000, // Alokasi Dana Desa
-      "2.1.1": 150000000, // Belanja Pemerintahan
-      "2.2.4": 250000000, // Kawasan Permukiman
-      "2.3.2": 80000000, // Kebudayaan dan Keagamaan
+      "4.2.1": 700000000, // Dana Desa
+      "4.2.3": 380000000, // Alokasi Dana Desa
+      "5.1.1": 150000000, // Belanja Pemerintahan
+      "5.2.4": 250000000, // Kawasan Permukiman
+      "5.3.2": 80000000, // Kebudayaan dan Keagamaan
     },
     "tambak-rejo": {
-      "1.2.1": 650000000, // Dana Desa
-      "1.2.3": 350000000, // Alokasi Dana Desa
-      "2.1.1": 140000000, // Belanja Pemerintahan
-      "2.2.2": 220000000, // Kesehatan
-      "2.3.3": 95000000, // Kepemudaan dan Olah Raga
+      "4.2.1": 650000000, // Dana Desa
+      "4.2.3": 350000000, // Alokasi Dana Desa
+      "5.1.1": 140000000, // Belanja Pemerintahan
+      "5.2.2": 220000000, // Kesehatan
+      "5.3.3": 95000000, // Kepemudaan dan Olah Raga
     },
   };
 
@@ -255,307 +255,306 @@ async function main() {
       : {};
 
     const budgetTemplateItems = [
-      // --- PENDAPATAN ---
       {
         orderNumber: 2,
-        subCategoryCode: "1.1",
-        itemCode: "1.1.1",
+        subCategoryCode: "4.1",
+        itemCode: "4.1.1",
         description: "Hasil Usaha",
       },
       {
         orderNumber: 3,
-        subCategoryCode: "1.1",
-        itemCode: "1.1.2",
+        subCategoryCode: "4.1",
+        itemCode: "4.1.2",
         description: "Hasil Aset",
       },
       {
         orderNumber: 4,
-        subCategoryCode: "1.1",
-        itemCode: "1.1.3",
+        subCategoryCode: "4.1",
+        itemCode: "4.1.3",
         description: "Swadaya, Partisipasi dan Gotong Royong",
       },
       {
         orderNumber: 5,
-        subCategoryCode: "1.1",
-        itemCode: "1.1.4",
+        subCategoryCode: "4.1",
+        itemCode: "4.1.4",
         description: "Lain-lain Pendapatan Asli Desa",
       },
       {
         orderNumber: 7,
-        subCategoryCode: "1.2",
-        itemCode: "1.2.1",
+        subCategoryCode: "4.2",
+        itemCode: "4.2.1",
         description: "Dana Desa",
       },
       {
         orderNumber: 8,
-        subCategoryCode: "1.2",
-        itemCode: "1.2.2",
+        subCategoryCode: "4.2",
+        itemCode: "4.2.2",
         description:
           "Bagian dari Hasil Pajak dan Retribusi Daerah Kabupaten/Kota",
       },
       {
         orderNumber: 9,
-        subCategoryCode: "1.2",
-        itemCode: "1.2.3",
+        subCategoryCode: "4.2",
+        itemCode: "4.2.3",
         description: "Alokasi Dana Desa",
       },
       {
         orderNumber: 10,
-        subCategoryCode: "1.2",
-        itemCode: "1.2.4",
+        subCategoryCode: "4.2",
+        itemCode: "4.2.4",
         description: "Bantuan Keuangan Provinsi",
       },
       {
         orderNumber: 11,
-        subCategoryCode: "1.2",
-        itemCode: "1.2.5",
+        subCategoryCode: "4.2",
+        itemCode: "4.2.5",
         description: "Bantuan Keuangan APBD Kabupaten/Kota",
       },
       {
         orderNumber: 13,
-        subCategoryCode: "1.3",
-        itemCode: "1.3.1",
+        subCategoryCode: "4.3",
+        itemCode: "4.3.1",
         description: "Penerimaan dari Hasil Kerjasama antar Desa",
       },
       {
         orderNumber: 14,
-        subCategoryCode: "1.3",
-        itemCode: "1.3.2",
+        subCategoryCode: "4.3",
+        itemCode: "4.3.2",
         description: "Penerimaan dari Hasil Kerjasama Desa dengan Pihak Ketiga",
       },
       {
         orderNumber: 15,
-        subCategoryCode: "1.3",
-        itemCode: "1.3.3",
+        subCategoryCode: "4.3",
+        itemCode: "4.3.3",
         description:
           "Penerimaan dari Bantuan Perusahaan yang berlokasi di Desa",
       },
       {
         orderNumber: 16,
-        subCategoryCode: "1.3",
-        itemCode: "1.3.4",
+        subCategoryCode: "4.3",
+        itemCode: "4.3.4",
         description: "Hibah dan sumbangan dari Pihak ketiga",
       },
       {
         orderNumber: 17,
-        subCategoryCode: "1.3",
-        itemCode: "1.3.5",
+        subCategoryCode: "4.3",
+        itemCode: "4.3.5",
         description: "Koreksi kesalahan Belanja Tahun-Tahun Sebelumnya",
       },
       {
         orderNumber: 18,
-        subCategoryCode: "1.3",
-        itemCode: "1.3.6",
+        subCategoryCode: "4.3",
+        itemCode: "4.3.6",
         description: "Bunga Bank",
       },
       {
         orderNumber: 19,
-        subCategoryCode: "1.3",
-        itemCode: "1.3.9",
+        subCategoryCode: "4.3",
+        itemCode: "4.3.9",
         description: "Lain-lain Pendapatan Desa yang Sah",
       },
       // --- BELANJA ---
       {
         orderNumber: 22,
-        subCategoryCode: "2.1",
-        itemCode: "2.1.1",
+        subCategoryCode: "5.1",
+        itemCode: "5.1.1",
         description:
           "Penyelenggaraan Belanja Siltap, Tunjangan dan Operasional Pemerintahan Desa",
       },
       {
         orderNumber: 23,
-        subCategoryCode: "2.1",
-        itemCode: "2.1.2",
+        subCategoryCode: "5.1",
+        itemCode: "5.1.2",
         description:
           "Administrasi Kependudukan, Pencatatan Sipil, Statistik dan Kearsipan",
       },
       {
         orderNumber: 24,
-        subCategoryCode: "2.1",
-        itemCode: "2.1.3",
+        subCategoryCode: "5.1",
+        itemCode: "5.1.3",
         description:
           "Tata Praja Pemerintahan, Perencanaan, Keuangan dan Pelaporan",
       },
       {
         orderNumber: 25,
-        subCategoryCode: "2.1",
-        itemCode: "2.1.4",
+        subCategoryCode: "5.1",
+        itemCode: "5.1.4",
         description: "Pertanahan",
       },
       {
         orderNumber: 27,
-        subCategoryCode: "2.2",
-        itemCode: "2.2.1",
+        subCategoryCode: "5.2",
+        itemCode: "5.2.1",
         description: "Sub Bidang Pendidikan",
       },
       {
         orderNumber: 28,
-        subCategoryCode: "2.2",
-        itemCode: "2.2.2",
+        subCategoryCode: "5.2",
+        itemCode: "5.2.2",
         description: "Sub Bidang Kesehatan",
       },
       {
         orderNumber: 29,
-        subCategoryCode: "2.2",
-        itemCode: "2.2.3",
+        subCategoryCode: "5.2",
+        itemCode: "5.2.3",
         description: "Sub Bidang Pekerjaan Umum dan Penataan Ruang",
       },
       {
         orderNumber: 30,
-        subCategoryCode: "2.2",
-        itemCode: "2.2.4",
+        subCategoryCode: "5.2",
+        itemCode: "5.2.4",
         description: "Sub Bidang Kawasan Permukiman",
       },
       {
         orderNumber: 31,
-        subCategoryCode: "2.2",
-        itemCode: "2.2.5",
+        subCategoryCode: "5.2",
+        itemCode: "5.2.5",
         description: "Sub Bidang Kehutanan dan Lingkungan Hidup",
       },
       {
         orderNumber: 32,
-        subCategoryCode: "2.2",
-        itemCode: "2.2.6",
+        subCategoryCode: "5.2",
+        itemCode: "5.2.6",
         description: "Sub Bidang Perhubungan, Komunikasi dan Informatika",
       },
       {
         orderNumber: 33,
-        subCategoryCode: "2.2",
-        itemCode: "2.2.7",
+        subCategoryCode: "5.2",
+        itemCode: "5.2.7",
         description: "Sub Bidang Energi dan Sumber Daya Mineral",
       },
       {
         orderNumber: 34,
-        subCategoryCode: "2.2",
-        itemCode: "2.2.8",
+        subCategoryCode: "5.2",
+        itemCode: "5.2.8",
         description: "Sub Bidang Pariwisata",
       },
       {
         orderNumber: 36,
-        subCategoryCode: "2.3",
-        itemCode: "2.3.1",
+        subCategoryCode: "5.3",
+        itemCode: "5.3.1",
         description:
           "Sub Bidang Ketenteraman, Ketertiban Umum, dan Pelindungan Masyarakat",
       },
       {
         orderNumber: 37,
-        subCategoryCode: "2.3",
-        itemCode: "2.3.2",
+        subCategoryCode: "5.3",
+        itemCode: "5.3.2",
         description: "Kebudayaan dan Keagamaan",
       },
       {
         orderNumber: 38,
-        subCategoryCode: "2.3",
-        itemCode: "2.3.3",
+        subCategoryCode: "5.3",
+        itemCode: "5.3.3",
         description: "Kepemudaan dan Olah Raga",
       },
       {
         orderNumber: 39,
-        subCategoryCode: "2.3",
-        itemCode: "2.3.4",
+        subCategoryCCode: "5.3",
+        itemCode: "5.3.4",
         description: "Kelembagaan Masyarakat",
       },
       {
         orderNumber: 41,
-        subCategoryCode: "2.4",
-        itemCode: "2.4.1",
+        subCategoryCode: "5.4",
+        itemCode: "5.4.1",
         description: "Sub Bidang Kelautan dan Perikanan",
       },
       {
         orderNumber: 42,
-        subCategoryCode: "2.4",
-        itemCode: "2.4.2",
+        subCategoryCode: "5.4",
+        itemCode: "5.4.2",
         description: "Sub Bidang Pertanian dan Peternakan",
       },
       {
         orderNumber: 43,
-        subCategoryCode: "2.4",
-        itemCode: "2.4.3",
+        subCategoryCode: "5.4",
+        itemCode: "5.4.3",
         description: "Peningkatan Kapasitas Aparatur Desa",
       },
       {
         orderNumber: 44,
-        subCategoryCode: "2.4",
-        itemCode: "2.4.4",
+        subCategoryCode: "5.4",
+        itemCode: "5.4.4",
         description: "Pemberdayaan Perempuan, Perlindungan Anak dan Keluarga",
       },
       {
         orderNumber: 45,
-        subCategoryCode: "2.4",
-        itemCode: "2.4.5",
+        subCategoryCode: "5.4",
+        itemCode: "5.4.5",
         description: "Koperasi, Usaha Mikro Kecil dan Menengah (UMKM)",
       },
       {
         orderNumber: 46,
-        subCategoryCode: "2.4",
-        itemCode: "2.4.6",
+        subCategoryCode: "5.4",
+        itemCode: "5.4.6",
         description: "Dukungan Penanaman Modal",
       },
       {
         orderNumber: 47,
-        subCategoryCode: "2.4",
-        itemCode: "2.4.7",
+        subCategoryCode: "5.4",
+        itemCode: "5.4.7",
         description: "Perdagangan dan Perindustrian",
       },
       {
         orderNumber: 49,
-        subCategoryCode: "2.5",
-        itemCode: "2.5.1",
+        subCategoryCode: "5.5",
+        itemCode: "5.5.1",
         description: "Penanggulangan Bencana",
       },
       {
         orderNumber: 50,
-        subCategoryCode: "2.5",
-        itemCode: "2.5.2",
+        subCategoryCode: "5.5",
+        itemCode: "5.5.2",
         description: "Keadaan Darurat",
       },
       {
         orderNumber: 51,
-        subCategoryCode: "2.5",
-        itemCode: "2.5.3",
+        subCategoryCode: "5.5",
+        itemCode: "5.5.3",
         description: "Mendesak",
       },
       // --- PEMBIAYAAN ---
       {
         orderNumber: 54,
-        subCategoryCode: "3.1",
-        itemCode: "3.1.1",
+        subCategoryCode: "6.1",
+        itemCode: "6.1.1",
         description: "SILPA Tahun Sebelumnya",
       },
       {
         orderNumber: 55,
-        subCategoryCode: "3.1",
-        itemCode: "3.1.2",
+        subCategoryCode: "6.1",
+        itemCode: "6.1.2",
         description: "Pencairan Dana Cadangan",
       },
       {
         orderNumber: 56,
-        subCategoryCode: "3.1",
-        itemCode: "3.1.3",
+        subCategoryCode: "6.1",
+        itemCode: "6.1.3",
         description: "Hasil Penjualan Kekayaan Desa yang Dipisahkan",
       },
       {
         orderNumber: 57,
-        subCategoryCode: "3.1",
-        itemCode: "3.1.4",
+        subCategoryCode: "6.1",
+        itemCode: "6.1.4",
         description: "Penerimaan Pinjaman/Utang Lainnya",
       },
       {
         orderNumber: 59,
-        subCategoryCode: "3.2",
-        itemCode: "3.2.1",
+        subCategoryCode: "6.2",
+        itemCode: "6.2.1",
         description: "Pembentukan Dana Cadangan",
       },
       {
         orderNumber: 60,
-        subCategoryCode: "3.2",
-        itemCode: "3.2.2",
+        subCategoryCode: "6.2",
+        itemCode: "6.2.2",
         description: "Penyertaan Modal Desa",
       },
       {
         orderNumber: 61,
-        subCategoryCode: "3.2",
-        itemCode: "3.2.3",
+        subCategoryCode: "6.2",
+        itemCode: "6.2.3",
         description: "Pembayaran Utang Pokok",
       },
     ];
@@ -602,7 +601,6 @@ async function main() {
     );
   }
 
-  // 7. Create Sample Comments for June 2025
   console.log("💬 Creating sample comments for June 2025...");
   await prisma.villageComment.deleteMany({}); // Clear existing comments
 

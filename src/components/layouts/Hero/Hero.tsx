@@ -24,7 +24,7 @@ export default function Hero({
   const [isLoading, setIsLoading] = useState(true);
 
   const handleClick = () => {
-    route.push(`/village/${(villages ?? [])[0] || "bati-bati"}`);
+    route.push(`/village/${(villages ?? [])[0] || "sungai-pinang"}`);
   };
 
   const villageReportClick = () => {

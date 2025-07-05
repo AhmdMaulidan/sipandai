@@ -14,17 +14,35 @@ export default async function Laporan({
   role: string;
 }) {
   const session = await auth();
+  let laporan: any[] = [];
+  if (!session) {
+    return notFound();
+  }
   if (!id && role == "user") {
     return notFound();
   }
-  const laporan = await prisma.laporan.findMany({
-    where: {
-      userId: session?.user.id,
-    },
-    include: {
-      village: true,
-    },
-  });
+  if (role !== "user" && role !== "auditor") {
+    return notFound();
+  }
+  if (role === "user") {
+    laporan = await prisma.laporan.findMany({
+      where: {
+        userId: session?.user.id,
+      },
+      include: {
+        user: true,
+        village: true,
+      },
+    });
+  }
+  if (role === "auditor") {
+    laporan = await prisma.laporan.findMany({
+      include: {
+        user: true,
+        village: true
+      },
+    });
+  }
 
   return (
     <div className=" mx-4 md:mx-15">
@@ -36,10 +54,10 @@ export default async function Laporan({
       <TableLayout
         id={id}
         laporanData={laporan as any}
-        role={session?.user.role!}
+        role={session.user.role!}
       ></TableLayout>
 
-      {session?.user.role === "auditor" && (
+      {session.user.role === "auditor" && (
         <>
           <h1 className="font-semibold text-2xl my-5">
             Laporan Desa Terlambat Submit Laporan

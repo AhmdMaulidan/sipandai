@@ -124,7 +124,7 @@ export default function TableMenu({
       </div>
 
       {underLine ? (
-        <SummaryAi budgetData={budgetData} role={role}></SummaryAi>
+        <SummaryAi village={village} budgetData={budgetData} role={role}></SummaryAi>
       ) : (
         <BudgetTable
           village={village}

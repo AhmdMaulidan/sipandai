@@ -114,11 +114,11 @@ model SubCategory {
 model BudgetItem {
   id             String       @id @default(cuid())
   budgetPeriodId String
-  budgetPeriod   BudgetPeriod @relation(fields: [budgetPeriodId], references: [id])
+  budgetPeriod   BudgetPeriod @relation(fields: [budgetPeriodId], references: [id], onDelete: Cascade)
   mainCategoryId String
-  mainCategory   MainCategory @relation(fields: [mainCategoryId], references: [id])
+  mainCategory   MainCategory @relation(fields: [mainCategoryId], references: [id], onDelete: Cascade)
   subCategoryId  String?
-  subCategory    SubCategory? @relation(fields: [subCategoryId], references: [id])
+  subCategory    SubCategory? @relation(fields: [subCategoryId], references: [id], onDelete: Cascade)
   actionCode     String?
   itemCode       String?
   description    String
@@ -133,7 +133,7 @@ model BudgetItem {
 model Laporan {
   id           String   @id @default(cuid())
   villageId    String
-  village      Village  @relation(fields: [villageId], references: [id])
+  village      Village  @relation(fields: [villageId], references: [id], onDelete: Cascade)
   year         Int
   month        Int?
   title        String
@@ -144,6 +144,5 @@ model Laporan {
   updatedAt    DateTime @updatedAt
   userId       String
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
 }
 
