@@ -15,7 +15,9 @@ export default async function Laporan({
 }) {
   const session = await auth();
   let laporan: any[] = [];
-
+  if (!session) {
+    return notFound();
+  }
   if (!id && role == "user") {
     return notFound();
   }
@@ -52,10 +54,10 @@ export default async function Laporan({
       <TableLayout
         id={id}
         laporanData={laporan as any}
-        role={session?.user.role!}
+        role={session.user.role!}
       ></TableLayout>
 
-      {session?.user.role === "auditor" && (
+      {session.user.role === "auditor" && (
         <>
           <h1 className="font-semibold text-2xl my-5">
             Laporan Desa Terlambat Submit Laporan
