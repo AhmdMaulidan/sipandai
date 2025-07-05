@@ -1,18 +1,11 @@
 "use client";
 
-import { prisma } from "@/lib/db";
 import Image from "next/image";
-import {
-  JSXElementConstructor,
-  Key,
-  ReactElement,
-  ReactNode,
-  ReactPortal,
-  use,
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 import { updateIsActive } from "@/action/updateIsActive";
+import { deleteBudgetPeriod } from "@/action/deleteBudgetPeriod";
+import Loading from "@/app/loading";
+import { set } from "zod/v4";
 
 export default function AdminTable({
   handleSee,
@@ -28,6 +21,7 @@ export default function AdminTable({
   });
   const [isLoading, setIsLoading] = useState(true);
   const [isActive, setIsActive] = useState<boolean[]>([]);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     const fetchbudgetPeriod = async () => {
@@ -48,11 +42,23 @@ export default function AdminTable({
     };
 
     fetchbudgetPeriod();
-  }, [slug, year]);
+  }, [slug, year, refreshKey, ]);
+
   if (isLoading) {
     return <div className="text-center">Loading...</div>;
   }
-  console.log(isActive);
+  const formattedData = budgetPeriod.data.map((item: any) => ({
+    ...item,
+    tanggal: new Date(item.updatedAt).toLocaleDateString("id-ID", {
+      day: "numeric",
+      year: "numeric",
+      month: "long",
+    }),
+  }));
+
+  if (isLoading || budgetPeriod.data.length === 0) {
+    return Loading();
+  }
   return (
     <div className="overflow-hidden rounded-lg border border-gray-300 w-[100%] mx-auto my-4">
       <table className="w-full text-sm">
@@ -63,7 +69,9 @@ export default function AdminTable({
             <th className="py-2 px-3 border border-gray-300 text-left">
               JUDUL
             </th>
-            
+            <th className="py-2 px-3 border border-gray-300 text-left">
+              BULAN
+            </th>
             <th className="py-2 px-3 border border-gray-300 text-left">
               TAHUN
             </th>
@@ -75,24 +83,53 @@ export default function AdminTable({
           {budgetPeriod.data.map((item: any, index: number) => (
             <tr key={item.id}>
               <td className="py-1 px-3 border border-gray-200">{index + 1}</td>
-              <td className="py-2 border border-gray-200 flex">
-                <Image
-                  src="/assets/report/eye.svg"
-                  alt="logo"
-                  width={40}
-                  height={40}
-                  className="cursor-pointer mx-auto"
-                  onClick={() => handleSee(item.id)}
-                />
+              <td className="py-1 px-3 border border-gray-200">
+                <div className="flex justify-center gap-2">
+                  <button
+                    className="p-1 rounded hover:bg-gray-100 transition-colors"
+                    onClick={() => handleSee(item.id)}
+                  >
+                    <Image
+                      src="/assets/report/eye.svg"
+                      alt="View"
+                      width={30}
+                      height={30}
+                      className="cursor-pointer"
+                    />
+                  </button>
+                  <button
+                    className="p-1 rounded hover:bg-gray-100 transition-colors"
+                    onClick={async () => {
+                      setIsLoading(true);
+                      await deleteBudgetPeriod(item.id, item.villageSlug);
+                      setRefreshKey((prev) => prev + 1);
+                    }}
+                  >
+                    <Image
+                      src="/assets/report/hapus.svg"
+                      alt="Delete"
+                      width={30}
+                      height={30}
+                      className="cursor-pointer"
+                    />
+                  </button>
+                </div>
               </td>
               <td className="py-1 px-3 border border-gray-200 text-left">
                 {item.periodName}
               </td>
               <td className="py-1 px-3 border border-gray-200 text-left">
+                {typeof item.month === "number"
+                  ? new Date(0, item.month - 1).toLocaleString("id-ID", {
+                      month: "long",
+                    })
+                  : item.month}
+              </td>
+              <td className="py-1 px-3 border border-gray-200 text-left">
                 {item.year}
               </td>
               <td className="py-1 px-3 border border-gray-200">
-                {item.updatedAt}
+                {formattedData[index].tanggal}
               </td>
               <td className="py-1 px-3 border border-gray-200">
                 {isActive[index] ? (
@@ -108,7 +145,6 @@ export default function AdminTable({
                 ) : (
                   <div
                     onClick={() => {
-                      console.log("Finalisasi");
                       updateIsActive(item);
                       isActive[index] = true;
                     }}

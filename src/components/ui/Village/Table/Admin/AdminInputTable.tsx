@@ -92,7 +92,6 @@ const AdminInputTable = ({
     const sections: any[] = [];
     const mainCategories = new Map<string, any[]>();
 
-    // Group items by main category
     budgetItems.forEach((item) => {
       const categoryCode = item.mainCategory.code;
       if (!mainCategories.has(categoryCode)) {
@@ -101,12 +100,10 @@ const AdminInputTable = ({
       mainCategories.get(categoryCode)!.push(item);
     });
 
-    // Create sections for each main category
     mainCategories.forEach((items, categoryCode) => {
       const mainCategory = items[0].mainCategory;
       const subCategories = new Map<string, any[]>();
 
-      // Group by subcategory
       items.forEach((item) => {
         const subCatCode = item.subCategory?.code || "other";
         if (!subCategories.has(subCatCode)) {
@@ -119,9 +116,7 @@ const AdminInputTable = ({
       let totalBudget = 0;
       let totalRealization = 0;
 
-      // Process each subcategory
       subCategories.forEach((subItems, _subCatCode) => {
-        // Add subcategory header if it exists
         if (subItems[0].subCategory) {
           sectionData.push({
             kode: subItems[0].subCategory.code,
@@ -134,7 +129,6 @@ const AdminInputTable = ({
           });
         }
 
-        // Add items under subcategory
         subItems
           .sort((a, b) => a.orderNumber - b.orderNumber)
           .forEach((item) => {
@@ -172,12 +166,9 @@ const AdminInputTable = ({
     return sections.sort((a, b) => a.no.localeCompare(b.no));
   };
 
-  // Update the handleItemChange function to handle formatted currency input
   const handleItemChange = (item: any, field: string, value: string) => {
-    // Remove currency symbol and separators
     const numValue = Number(value.replace(/[^\d]/g, ""));
 
-    // Update updatedItems state
     const existingIndex = updatedItems.findIndex((i) => i.id === item.id);
 
     if (existingIndex >= 0) {
@@ -190,7 +181,6 @@ const AdminInputTable = ({
       setUpdatedItems([...updatedItems, newItem]);
     }
 
-    // Also update the local data to reflect changes immediately
     const updatedBudgetItems = [...budgetItems];
     const budgetItemIndex = updatedBudgetItems.findIndex(
       (i) => i.id === item.id

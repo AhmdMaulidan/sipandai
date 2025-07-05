@@ -9,26 +9,30 @@ export async function GET(request: NextRequest) {
     const id = searchParams.get("id") ?? "";
     const tableId = searchParams.get("tableId") ?? "";
     
-    if (id || year || month) {
-      const data = await prisma.budgetPeriod.findFirst({
-        where: {
-          villageId: id,
-          year: year,
-          month: month,
-        },
-        include: {
-          budgetItems: {
-            include: {
-              mainCategory: true,
-              subCategory: true,
+      if (id || year || month) {
+        const data = await prisma.budgetPeriod.findFirst({
+          where: {
+            villageId: id,
+            year: year,
+            month: month,
+          },
+          include: {
+            budgetItems: {
+              orderBy: {
+                  itemCode: 'asc',
+              },
+              include: {
+                mainCategory: true,
+                subCategory: true,
+              },
             },
           },
-        },
-      });
-      return NextResponse.json({
-        data,
-      });
-    }
+          orderBy: {}
+        });
+        return NextResponse.json({
+          data,
+        });
+      }
     
     if (tableId) {
       const data = await prisma.budgetPeriod.findFirst({
@@ -37,6 +41,9 @@ export async function GET(request: NextRequest) {
         },
         include: {
           budgetItems: {
+             orderBy: {
+                  itemCode: 'asc',
+              },
             include: {
               mainCategory: true,
               subCategory: true,
@@ -60,9 +67,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    // Extract data from request body
     const { villageId, year, month, budgetItems = [], periodName } = body;
-    // Validate required fields
     if (!villageId || !year || !month) {
       return NextResponse.json(
         { error: "Missing required fields: villageId, year, month" },
