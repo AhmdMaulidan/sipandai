@@ -7,23 +7,11 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-//user
-model User {
-  id            String           @id @default(cuid())
-  name          String?
-  email         String           @unique
-  emailVerified DateTime?
-  image         String?
-  accounts      Account[]
-  role          String           @default("user")
-  password      String?
-  comment       VillageComment[]
-  village       String[]
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
-  Laporan       Laporan[]
+enum ReportStatus {
+  PENDING    // sedang diproses
+  APPROVED
+  REJECTED
 }
-
 model Account {
   userId            String
   type              String
@@ -43,6 +31,40 @@ model Account {
   @@id([provider, providerAccountId])
 }
 
+//user
+model User {
+  id            String           @id @default(cuid())
+  name          String?
+  email         String           @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  role          String           @default("user")
+  password      String?
+  comment       VillageComment[]
+  village       String[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  Laporan       Laporan[]
+  Aspiration    Aspiration[]
+}
+
+model Aspiration {
+  id            String   @id @default(cuid())
+  title         String
+  recomendation String   @db.Text
+  status        String   @default("sedang diproses")
+  location      String
+  villageId     String
+  village       Village  @relation(fields: [villageId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([villageId, status])
+}
+
 model VillageComment {
   id          String   @id @default(cuid())
   text        String   @db.Text
@@ -55,17 +77,33 @@ model VillageComment {
 
 //desa desa
 model Village {
-  id            String           @id @default(cuid())
-  villageName   String
-  slug          String           @unique
-  subDistrict   String? // Kecamatan
-  regency       String? // Kabupaten
-  province      String? // Provinsi
-  comment       VillageComment[]
-  budgetPeriods BudgetPeriod[]
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
-  Laporan       Laporan[]
+  id              String           @id @default(cuid())
+  villageName     String
+  slug            String           @unique
+  subDistrict     String? // Kecamatan
+  regency         String? // Kabupaten
+  province        String? // Provinsi
+  comment         VillageComment[]
+  budgetPeriods   BudgetPeriod[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  aiRecomendation String? //rekomendasi ai
+  sentiment       Sentiment[] // biar ada histori sentimen desa tersebut, jadi bisa lihat perkembangan sentimen dari waktu ke waktu
+  aspiration      Aspiration[]
+  Laporan         Laporan[]
+}
+
+model Sentiment {
+  id        String   @id @default(cuid())
+  topic     String
+  score     Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  status    Boolean  @default(true)
+  villageId String
+  village   Village  @relation(fields: [villageId], references: [id], onDelete: Cascade)
+
+  @@index([villageId, status])
 }
 
 //perlu karena biar pemerintah bisa input kedepannya, jadi bisa nyalakan matikan isActive
@@ -122,27 +160,46 @@ model BudgetItem {
   actionCode     String?
   itemCode       String?
   description    String
-  budgetAmount   Int          @default(0)
-  realization    Int          @default(0)
+  budgetAmount   BigInt       @default(0)
+  realization    BigInt       @default(0)
   notes          String?
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
+  @@index([budgetPeriodId])
+  @@index([mainCategoryId])
 }
 
 model Laporan {
-  id           String   @id @default(cuid())
+  id           String         @id @default(cuid())
   villageId    String
-  village      Village  @relation(fields: [villageId], references: [id], onDelete: Cascade)
+  village      Village        @relation(fields: [villageId], references: [id], onDelete: Cascade)
   year         Int
   month        Int?
   title        String
   description  String
   mainCategory String
-  status       String   @default("sedang diproses")
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  status       String         @default("sedang diproses")
+  target       String         @default("all")
   userId       String
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prove        FileMetadata[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([villageId, status])
+  @@index([userId])
 }
 
+model FileMetadata {
+  id         String   @id @default(uuid())
+  fileName   String   @map("file_name")
+  fileSize   BigInt   @map("file_size")
+  fileType   String   @map("file_type")
+  fileUrl    String   @map("file_url")
+  uploadedAt DateTime @default(now()) @map("uploaded_at")
+  laporanId  String?
+  laporan    Laporan? @relation(fields: [laporanId], references: [id], onDelete: Cascade)
+
+  @@index([laporanId])
+}
