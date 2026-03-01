@@ -1,6 +1,7 @@
 import React, { Fragment, useEffect, useState } from "react";
 import { BudgetItem, BudgetPeriod, BudgetSection } from "@/utils/types/index";
 import { Village } from "@prisma/client";
+import { getBgColor } from "@/utils/colors";
 export default function BudgetTable({
   role,
   village,
@@ -76,7 +77,7 @@ export default function BudgetTable({
               realisasi: formatCurrency(Number(item.realization)),
               persen: calculatePercentage(
                 Number(item.realization),
-                Number(item.budgetAmount)
+                Number(item.budgetAmount),
               ),
             });
           });
@@ -105,11 +106,7 @@ export default function BudgetTable({
       {anggaranDesa.length > 0 ? (
         <div className="w-full overflow-x-auto">
           <table className="w-full min-w-[700px] text-white rounded-lg border-collapse">
-            <thead
-              className={`${
-                role === "auditor" ? "bg-[#0093DD]" : "bg-[#08B786]"
-              }`}
-            >
+            <thead className={`${getBgColor(role)}`}>
               <tr>
                 <th className="border border-white py-1" rowSpan={2}>
                   {village.villageName}

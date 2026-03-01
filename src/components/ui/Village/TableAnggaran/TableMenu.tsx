@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import SummaryAi from "./SummaryAi";
 import { Village } from "@prisma/client";
 import { BudgetPeriod } from "@/utils/types";
+import { get } from "http";
+import { getBorderColor, getTextColor } from "@/utils/colors";
 
 export default function TableMenu({
   role,
@@ -18,7 +20,9 @@ export default function TableMenu({
   year: number;
   village: Village;
 }) {
-  const [underLine, setUnderLine] = useState(false);
+  const [activeTab, setActiveTab] = useState<"visualisasi" | "table" | "ai">(
+    "visualisasi",
+  );
   const [budgetData, setBudgetData] = useState<BudgetPeriod | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +32,7 @@ export default function TableMenu({
       try {
         setLoading(true);
         const response = await fetch(
-          `/api/villages/table?id=${village.id}&year=${year}&month=${month}`
+          `/api/villages/table?id=${village.id}&year=${year}&month=${month}`,
         );
 
         if (!response.ok) {
@@ -46,6 +50,17 @@ export default function TableMenu({
 
     fetchBudgetData();
   }, [village.id, year, month]);
+
+  const getTabClass = (tabName: "visualisasi" | "table" | "ai") => {
+    const isActive = activeTab === tabName;
+    const activeBorderColor = getBorderColor(role);
+
+    return `flex justify-center items-center cursor-pointer pb-0.5 border-b-3 transition-all duration-200 ${
+      isActive
+        ? `${activeBorderColor} opacity-100`
+        : "border-transparent opacity-40 hover:opacity-70"
+    }`;
+  };
 
   if (loading) {
     return (
@@ -77,61 +92,67 @@ export default function TableMenu({
     <>
       <div className="flex gap-6 items-center my-5">
         <div
-          className={`flex justify-center items-center border-b-3 ${
-            role === "auditor" ? "border-[#0093DD]" : "border-[#08B786]"
-          } cursor-pointer pb-0.5 ${
-            underLine && "opacity-40 border-0 border-transparent"
-          }`}
-          onClick={() => setUnderLine(false)}
+          className={getTabClass("visualisasi")}
+          onClick={() => setActiveTab("visualisasi")}
         >
           <Image
-            src="/assets/Village/VillageMain/table.svg"
+            src={`/assets/Village/VillageMain/${role === "user" ? "visualisasi" : role === "admin" ? "visualisasiadmin" : "visualisasiauditor"}.svg`}
             width={23}
             height={20}
             alt="tabel"
           />
-          <h3
-            className={`ml-2 font-semibold ${
-              role === "auditor" ? "text-[#0a6d98]" : "text-[#16604B]"
-            }`}
-          >
-            Data Tabel
+          <h3 className={`ml-2 font-semibold ${getTextColor(role)}`}>
+            Visualisasi
           </h3>
         </div>
 
         <div
-          className={`flex justify-center items-center opacity-40 ${
-            role === "auditor" ? "border-[#0093DD]" : "border-[#08B786]"
-          } cursor-pointer pb-0.5 ${
-            underLine && "border-b-3 border-[#08B786] opacity-100"
-          }`}
-          onClick={() => setUnderLine(true)}
+          className={getTabClass("table")}
+          onClick={() => setActiveTab("table")}
         >
           <Image
-            src="/assets/Village/VillageMain/ai.svg"
+            src={`/assets/Village/VillageMain/${role === "user" ? "table" : role === "admin" ? "tableadmin" : "tableauditor"}.svg`}
+            width={23}
+            height={20}
+            alt="tabel"
+          />
+          <h3 className={`ml-2 font-semibold ${getTextColor(role)}`}>
+            Data Tabel
+          </h3>
+        </div>
+
+        <div className={getTabClass("ai")} onClick={() => setActiveTab("ai")}>
+          <Image
+            src={`/assets/Village/VillageMain/${role === "user" ? "ai" : role === "admin" ? "aiadmin" : "aiauditor"}.svg`}
             width={20}
             height={20}
             alt="ai"
           />
-          <h3
-            className={`ml-2 font-semibold ${
-              role === "auditor" ? "text-[#0a6d98]" : "text-[#16604B]"
-            }`}
-          >
+          <h3 className={`ml-2 font-semibold ${getTextColor(role)}`}>
             AI Summary
           </h3>
         </div>
       </div>
 
-      {underLine ? (
-        <SummaryAi village={village} budgetData={budgetData} role={role}></SummaryAi>
-      ) : (
+      {activeTab === "visualisasi" && (
         <BudgetTable
           village={village}
           role={role}
           budgetData={budgetData}
           year={year}
-        ></BudgetTable>
+        />
+      )}
+      {activeTab === "table" && (
+        <BudgetTable
+          village={village}
+          role={role}
+          budgetData={budgetData}
+          year={year}
+        />
+      )}
+
+      {activeTab === "ai" && (
+        <SummaryAi village={village} budgetData={budgetData} role={role} />
       )}
     </>
   );

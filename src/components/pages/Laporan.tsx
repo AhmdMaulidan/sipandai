@@ -2,7 +2,6 @@ import { auth } from "@/auth";
 import Footer from "../ui/Village/Footer/Footer";
 import HeaderReport from "../ui/Report/HeaderReport";
 import TableLayout from "../layouts/Report/TableLayout";
-import TableVillageLayout from "../layouts/Report/TableVillageLayout";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 
@@ -34,37 +33,36 @@ export default async function Laporan({
         village: true,
       },
     });
-  }
-  if (role === "auditor") {
+  } else if (role === "auditor") {
     laporan = await prisma.laporan.findMany({
       include: {
         user: true,
-        village: true
+        village: true,
       },
     });
   }
 
   return (
-    <div className=" mx-4 md:mx-15">
+    <div className=" mx-4 md:mx-15 min-h-screen flex flex-col">
       <HeaderReport></HeaderReport>
 
-      <h1 className="font-semibold text-2xl my-5">
-        {id ? "Laporan Anda" : "Laporan Pengguna"}
-      </h1>
-      <TableLayout
-        id={id}
-        laporanData={laporan as any}
-        role={session.user.role!}
-      ></TableLayout>
-
-      {session.user.role === "auditor" && (
-        <>
-          <h1 className="font-semibold text-2xl my-5">
-            Laporan Desa Terlambat Submit Laporan
-          </h1>
-          <TableVillageLayout></TableVillageLayout>
-        </>
-      )}
+      <div className="my-8">
+        <h1 className="font-bold text-3xl text-gray-900">
+          {id ? "Laporan Anda" : "Laporan Masyarakat"}
+        </h1>
+        <p className="text-gray-500 mt-2 text-sm md:text-base">
+          {id
+            ? "Pantau status dan riwayat laporan yang telah Anda kirimkan."
+            : "Daftar seluruh laporan dari masyarakat."}
+        </p>
+      </div>
+      <div className="flex-grow mb-10">
+        <TableLayout
+          id={id}
+          laporanData={laporan as any}
+          role={session.user.role!}
+        />
+      </div>
       <Footer></Footer>
     </div>
   );

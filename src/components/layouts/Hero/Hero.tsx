@@ -2,7 +2,7 @@
 import Loading from "@/app/loading";
 import Search from "@/components/ui/Hero/Search";
 import Square from "@/components/ui/Hero/Square";
-import getBgColor from "@/utils/colors";
+import { getBgColor } from "@/utils/colors";
 import { Village } from "@/utils/types";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -36,7 +36,7 @@ export default function Hero({
       try {
         setIsLoading(true);
         const response = await fetch(
-          `/api/villages?include=${(villages ?? [])[0] || "bati-bati"}`
+          `/api/villages?include=${(villages ?? [])[0] || "bati-bati"}`,
         );
         const data = await response.json();
         setVillages(data);
@@ -58,7 +58,7 @@ export default function Hero({
       {role === "admin" && village && (
         <main
           className={`bg-gradient-to-b ${getBgColor(
-            role
+            role,
           )} to-white h-[75vh] pt-10 transition-all duration-700 ease-in-out`}
         >
           <div className="flex justify-center items-center mt-8 gap-3">
@@ -109,7 +109,7 @@ export default function Hero({
       {role === "auditor" && (
         <main
           className={`bg-gradient-to-b ${getBgColor(
-            role
+            role,
           )} to-white h-[75vh] pt-10 transition-all duration-700 ease-in-out`}
         >
           <div className="mx-auto w-[38%]">
@@ -151,7 +151,7 @@ export default function Hero({
       {role != "admin" && role != "auditor" && (
         <main
           className={`bg-gradient-to-b ${getBgColor(
-            role
+            role,
           )} to-white h-[75vh] pt-10 transition-all duration-700 ease-in-out`}
         >
           <div className="mx-auto w-[80%] md:w-[50%] lg:w-[38%]">

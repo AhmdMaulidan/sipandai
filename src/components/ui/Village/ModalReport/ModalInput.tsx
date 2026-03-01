@@ -3,8 +3,8 @@
 import { postBudgetPeriod } from "@/action/postBudgetPeriod";
 import { createContext, useActionState, useEffect, useState } from "react";
 import { FormButtons } from "@/components/ui/component/FormButton";
-export const ModalInputContext = createContext<any>(null);
 
+export const ModalInputContext = createContext<any>(null);
 
 export default function ModalInputProvider({
   villageSlug,
@@ -14,6 +14,7 @@ export default function ModalInputProvider({
   children: React.ReactNode;
 }) {
   const [modal, setModal] = useState(false);
+  const [modalAspirasi, setModalAspirasi] = useState(false);
   const [state, formActions] = useActionState(
     async (_prevState: any, formData: FormData) => {
       const periodName = formData.get("periodName") as string;
@@ -36,11 +37,13 @@ export default function ModalInputProvider({
         return result;
       });
     },
-    null
+    null,
   );
 
   return (
-    <ModalInputContext.Provider value={{ modal, setModal }}>
+    <ModalInputContext.Provider
+      value={{ modal, setModal, modalAspirasi, setModalAspirasi }}
+    >
       {children}
 
       {modal && (
