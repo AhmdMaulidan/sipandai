@@ -4,6 +4,7 @@ import VillageSideBar from "../layouts/VillageSideBar/VillageSideBar";
 import Footer from "../ui/Village/Footer/Footer";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
+import { WrapperVillageProvider } from "../ui/Village/WrapperVillage";
 
 export default async function Desa({ slug }: { slug: string }) {
   const village = await prisma.village.findUnique({
@@ -16,23 +17,25 @@ export default async function Desa({ slug }: { slug: string }) {
   }
 
   const session = await auth();
-  
+
   return (
     <>
-      <div className=" mx-3 md:mx-15 pt-10">
-        <div className="flex flex-col lg:flex-row">
-          <VillageSideBar
-            id ={session?.user.id || ""}
-            villageName={village?.villageName || ""}
-            province={village?.province || ""}
-            regency={village?.regency || ""}
-            subDistrict={village?.subDistrict || ""}
-            role={session?.user.role || "user"}
-          />
-          <VillageMain village={village} slug={slug}></VillageMain>
+      <WrapperVillageProvider>
+        <div className=" mx-3 md:mx-15 pt-10">
+          <div className="flex flex-col lg:flex-row">
+            <VillageSideBar
+              id={session?.user.id || ""}
+              villageName={village?.villageName || ""}
+              province={village?.province || ""}
+              regency={village?.regency || ""}
+              subDistrict={village?.subDistrict || ""}
+              role={session?.user.role || "user"}
+            />
+            <VillageMain village={village} slug={slug}></VillageMain>
+          </div>
+          <Footer></Footer>
         </div>
-        <Footer></Footer>
-      </div>
+      </WrapperVillageProvider>
     </>
   );
 }

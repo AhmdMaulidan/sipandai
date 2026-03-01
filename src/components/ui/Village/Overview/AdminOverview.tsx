@@ -1,12 +1,12 @@
 "use client";
 
 import Dropdown from "./Dropdown";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import Button from "../../Navbar/Button";
 import { ModalInputContext } from "../ModalReport/ModalInput";
 import { useRouter } from "next/navigation";
-import AdminInputTable from "../Table/Admin/AdminInputTable";
-import AdminTable from "../Table/Admin/AdminTable";
+import AdminInputTable from "../TableAnggaran/Admin/AdminInputTable";
+import AdminTable from "../TableAnggaran/Admin/AdminTable";
 
 export default function AdminOverview({ slug }: { slug: string }) {
   const { setModal } = useContext(ModalInputContext);
@@ -15,7 +15,7 @@ export default function AdminOverview({ slug }: { slug: string }) {
   const route = useRouter();
   const currentDate = new Date();
   const [selectedYear, setSelectedYear] = useState(
-    currentDate.getFullYear().toString()
+    currentDate.getFullYear().toString(),
   );
   const handleSee = (id: string) => {
     setTable({ table: true, id: id });

@@ -3,6 +3,7 @@
 import Button from "../../Navbar/Button";
 import { createContext, useState } from "react";
 import { postLaporan } from "@/action/postLaporan";
+import Image from "next/image";
 
 export const ModalContext = createContext<any>(null);
 
@@ -52,39 +53,24 @@ export default function ModalProvider({
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div className="absolute inset-0 bg-black opacity-50"></div>
 
-          <div className="z-10 bg-white w-11/12 md:w-[40%] h-fit py-4 px-3 md:px-10 rounded-lg shadow-lg">
-            <div className="w-full mb-3">
-              <div className="flex items-center mb-4">
-                <img
-                  src="/assets/Village/VIllageMain/laporan.svg"
-                  alt="lapor"
-                  width={25}
-                  height={25}
-                ></img>
-                <h2 className="text-xl font-semibold text-red-600 ml-2">
-                  Lapor
-                </h2>
-              </div>
-              <Button
-                className="rounded-md bg-[#0093DD] text-white py-2 px-4 font-semibold flex justify-center items-center w-4/12 md:w-[19%] cursor-pointer"
-                onClick={() => setModal(false)}
-              >
-                <img
-                  src="/assets/Village/VillageMain/arrowleft.svg"
-                  className="mr-2"
-                  alt=""
-                />
-                <p>Kembali</p>
-              </Button>
+          <div className="z-10 bg-white w-4/12 h-fit py-8 px-10 rounded-2xl shadow-lg">
+            <div className="flex items-center mb-4">
+              <Image
+                src="/assets/Village/VIllageMain/laporan.svg"
+                alt="lapor"
+                width={32}
+                height={32}
+              ></Image>
+              <h2 className="text-2xl font-semibold ml-2">Lapor Dugaan</h2>
             </div>
+            <p className="text-gray-500 mb-4">
+              Laporkan dugaan penyimpangan anggaran desa
+            </p>
 
-            <form
-              action={handleFormSubmit}
-              className="bg-gray-200 p-3 md:p-6 rounded-lg border-t-3 border-red-600 w-full"
-            >
+            <form action={handleFormSubmit} className="rounded-lg w-full">
               <div className="flex flex-col">
                 <label
-                  className="block font-semibold text-sm md:text-lg"
+                  className="block font-semibold text-sm md:text-lg text-gray-600"
                   htmlFor="title"
                 >
                   Judul Dugaan
@@ -94,53 +80,30 @@ export default function ModalProvider({
                   id="title"
                   type="text"
                   placeholder="Masukkan judul dugaan"
-                  className="w-full rounded-md px-3 py-2 bg-gray-100 border border-gray-300"
+                  className="w-full rounded-md px-3 py-2 bg-gray-50 border border-gray-300"
                 />
               </div>
-
               <div className="flex flex-col">
-                <label className="block font-semibold text-sm md:text-lg">
-                  Tahun Anggaran
-                </label>
-                <select
-                  name="month"
-                  className="mt-1 rounded-md w-full px-2 py-2 border border-gray-300 bg-gray-100"
-                >
-                  <option value="1">Januari</option>
-                  <option value="2">Februari</option>
-                  <option value="3">Maret</option>
-                  <option value="4">April</option>
-                  <option value="5">Mei</option>
-                  <option value="6">Juni</option>
-                  <option value="7">Juli</option>
-                  <option value="8">Agustus</option>
-                  <option value="9">September</option>
-                  <option value="10">Oktober</option>
-                  <option value="11">November</option>
-                  <option value="12">Desember</option>
-                </select>
-              </div>
-              <div className="flex flex-col">
-                <label className="block font-semibold text-sm md:text-lg">
-                  Tahun Anggaran
+                <label className="block font-semibold text-sm md:text-lg text-gray-600">
+                  Semester Anggaran
                 </label>
                 <select
                   name="year"
-                  className="mt-1 rounded-md w-full px-2 py-2 border border-gray-300 bg-gray-100"
+                  className="mt-1 rounded-md w-full px-2 py-2 border border-gray-300 bg-gray-50"
                 >
-                  <option value="2025">2025</option>
-                  <option value="2024">2024</option>
-                  <option value="2023">2023</option>
+                  <option value="2025">Semester 1</option>
+                  <option value="2024">Semester 2</option>
+                  <option value="2023">Semua</option>
                 </select>
               </div>
 
               <div className="flex flex-col">
-                <label className="block font-semibold text-sm md:text-lg">
+                <label className="block font-semibold text-sm md:text-lg text-gray-600">
                   Sasaran Anggaran
                 </label>
                 <select
                   name="mainCategory"
-                  className="mt-1 w-full rounded-md px-2 py-2 bg-gray-100 border border-gray-300"
+                  className="mt-1 w-full rounded-md px-2 py-2 bg-gray-50 border border-gray-300"
                 >
                   <option value={"pendapatandesa"}>Pendapatan Desa</option>
                   <option value={"belanjadesa"}>Belanja Desa</option>
@@ -149,19 +112,19 @@ export default function ModalProvider({
               </div>
 
               <div className="flex flex-col">
-                <label className="block font-semibold text-sm md:text-lg">
+                <label className="block font-semibold text-sm md:text-lg text-gray-600">
                   Keterangan
                 </label>
                 <textarea
                   name="description"
                   placeholder="Pengeluaran fiktif"
-                  className="mt-1 w-full rounded-md px-3 py-1 border border-gray-300 bg-gray-100 placeholder:text-sm"
+                  className="mt-1 w-full rounded-md px-3 py-1 border border-gray-300 bg-gray-50 placeholder:text-sm"
                   rows={3}
                 />
               </div>
               <div className="flex justify-between pt-4">
                 <Button
-                  className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded cursor-pointer"
+                  className="bg-gray-50 hover:bg-gray-200 text-gray-600 px-6 py-2 border border-gray-300 rounded-lg cursor-pointer"
                   onClick={() => setModal(false)}
                 >
                   Batal
@@ -169,11 +132,25 @@ export default function ModalProvider({
                 <button
                   disabled={loading}
                   type="submit"
-                  className={`bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded cursor-pointer ${
+                  className={`bg-red-600 hover:bg-red-700 flex items-center gap-2 font-semibold text-white px-6 py-2 rounded-lg cursor-pointer ${
                     loading ? "opacity-50 cursor-not-allowed" : ""
                   }`}
                 >
-                  Simpan
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth={2}
+                    stroke="currentColor"
+                    className="w-5 h-5"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"
+                    />
+                  </svg>
+                  Kirim Laporan
                 </button>
               </div>
             </form>

@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import getBgColor from "@/utils/colors";
+import { getBgColor } from "@/utils/colors";
 import Image from "next/image";
 
 export default async function Footer() {
@@ -7,7 +7,7 @@ export default async function Footer() {
   return (
     <div
       className={` ${getBgColor(
-        session?.user?.role || "user"
+        session?.user?.role || "user",
       )} text-white pt-0.5 pb-2 px-10 mb-4 mt-12 rounded-2xl hidden md:block`}
     >
       <div className="flex items-center">

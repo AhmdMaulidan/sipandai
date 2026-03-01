@@ -31,8 +31,7 @@ export default function VillageName({
           {villageName}
         </h1>
         <p className=" text-gray-900 w-full">
-          Kecamatan {subDistrict}, Kabupaten {regency}, Provinsi {province}
-          Selatan.
+          Kecamatan {subDistrict}, Kabupaten {regency}, Provinsi {province}.
         </p>
       </div>
     </div>

@@ -1,30 +1,27 @@
-// Komentar.tsx
-import Netizen from "./Netizen";
-import { prisma } from "@/lib/db";
-import KomentarForm from "./KomentarForm"; // 👈 import the form
+"use client";
 
-export default async function Komentar({
+import Netizen from "./Netizen";
+import KomentarForm from "./KomentarForm";
+import { VillageComment, User } from "@prisma/client";
+
+export default function Komentar({
   slug,
   role,
+  comments,
 }: {
   slug: string;
   role: string;
+  comments: (VillageComment & { user: User })[];
 }) {
-  const comment = await prisma.villageComment.findMany({
-    where: { VillageSlug: slug },
-    include: { user: true },
-    orderBy: { createdAt: "desc" },
-  });
-
   return (
     <div>
       <h1 className="font-bold text-xl md:text-2xl">
-        {comment.length} Komentar
+        {comments.length} Komentar
       </h1>
       <KomentarForm slug={slug} role={role} />
 
       <div className="mt-7">
-        {comment.map((data) => (
+        {comments.map((data) => (
           <Netizen
             key={data.id}
             user={data.user.email || "Anonim"}

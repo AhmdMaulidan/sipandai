@@ -12,8 +12,14 @@ export default function TableLayout({
   laporanData: any;
 }) {
   if (!laporanData || laporanData.length === 0) {
-    return null;
+    return (
+      <div className="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-10 text-center text-gray-500">
+        Belum ada laporan yang tersedia.
+      </div>
+    );
   }
+
+  // Format data sekaligus agar bisa langsung di-map
   const formattedData = laporanData.map((item: any) => ({
     ...item,
     tanggal: new Date(item.createdAt).toLocaleDateString("id-ID", {
@@ -23,49 +29,56 @@ export default function TableLayout({
     }),
   }));
 
-  console.log("Formatted data:", formattedData[0].tanggal);
   return (
-    <div
-      className={`bg-white py-2 px-4 border-t-3 ${
-        id ? "border-green-400" : "border-blue-400"
-      } rounded-xl`}
-    >
-      <div className="overflow-x-auto md:w-[98%] rounded-lg border border-gray-300 mx-auto my-4">
-        <table className="w-full min-w-[750px] text-sm">
-          <thead className="text-center">
+    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div
+        className={`h-1 w-full ${id ? "bg-[#08B786]" : "bg-[#0093DD]"}`}
+      ></div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[800px] text-sm text-left">
+          <thead className="text-md text-gray-700 uppercase bg-gray-50/80 border-b border-gray-200">
             <tr>
-              <th className="py-2 px-3 border border-gray-300">NO</th>
-              {!id && (
-                <th className="py-2 px-3 border border-gray-300">USER EMAIL</th>
-              )}
-              <th className="py-2 px-3 border border-gray-300">NAMA DESA</th>
-              <th className="py-2 px-3 border border-gray-300">JUDUL DUGAAN</th>
-              <th className="py-2 px-3 border border-gray-300">TANGGAL</th>
-              <th className="py-2 px-3 border border-gray-300">STATUS</th>
+              <th className="py-4 px-6 font-semibold w-16 text-center">NO</th>
+              {!id && <th className="py-4 px-6 font-semibold">USER EMAIL</th>}
+              <th className="py-4 px-6 font-semibold">NAMA DESA</th>
+              <th className="py-4 px-6 font-semibold w-1/4">JUDUL DUGAAN</th>
+              <th className="py-4 px-6 font-semibold">TANGGAL</th>
+              <th className="py-4 px-6 font-semibold text-center">STATUS</th>
             </tr>
           </thead>
-          <tbody className="text-center font-semibold">
-            {laporanData.map((laporan: any, index: number) => (
-              <tr key={laporan.id}>
-                <td className="py-2 px-3 border border-gray-200">
+
+          <tbody className="text-gray-700">
+            {formattedData.map((laporan: any, index: number) => (
+              <tr
+                key={laporan.id}
+                className="border-b border-gray-100 hover:bg-gray-100 transition-colors cursor-pointer"
+              >
+                <td className="py-4 px-6 text-center text-gray-600">
                   {index + 1}
                 </td>
 
                 {!id && (
-                  <td className="py-2 px-3 border border-gray-200">
-                    {laporan.user?.email || "Email tidak tersedia"}
+                  <td className="py-4 px-6 font-medium text-gray-700">
+                    {laporan.user?.email || (
+                      <span className="text-gray-400 italic">
+                        Tidak tersedia
+                      </span>
+                    )}
                   </td>
                 )}
-                <td className="py-2 px-3 border border-gray-200">
-                  {laporan.village?.villageName}
+
+                <td className="py-4 px-6">
+                  {laporan.village?.villageName || "-"}
                 </td>
-                <td className="py-2 px-3 border border-gray-200">
+
+                <td className="py-4 px-6 font-medium text-gray-800">
                   {laporan.title}
                 </td>
-                <td className="py-2 px-3 border border-gray-200">
-                  {formattedData[index]?.tanggal || "Tanggal tidak tersedia"}
-                </td>
-                <td className="py-2 px-3 border border-gray-200">
+
+                <td className="py-4 px-6 text-gray-700">{laporan.tanggal}</td>
+
+                <td className="py-4 px-6 text-center">
                   {!id ? (
                     <select
                       onChange={async (e) => {
@@ -79,15 +92,16 @@ export default function TableLayout({
                       }}
                       name="status"
                       id={`status-${laporan.id}`}
-                      className="py-1 px-2 rounded-lg text-sm border border-gray-500"
+                      className="py-1.5 px-3 rounded-lg text-sm border border-gray-300 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0093DD] focus:border-transparent cursor-pointer transition-all"
                       defaultValue={laporan.status}
                     >
                       <option value="Sedang Diproses">Sedang Diproses</option>
-                      <option value="Sedang di Audit">Sedang di Audit</option>
                       <option value="Selesai">Selesai</option>
                     </select>
                   ) : (
-                    <span className="bg-blue-600 py-1 px-3 rounded-md text-sm font-semibold text-white">
+                    <span
+                      className={`${laporan.status === "Selesai" ? "bg-green-50 text-green-700" : "bg-blue-50 text-blue-700"} border border-blue-200 py-1.5 px-3 rounded-lg text-xs font-semibold tracking-wide capitalize`}
+                    >
                       {laporan.status}
                     </span>
                   )}

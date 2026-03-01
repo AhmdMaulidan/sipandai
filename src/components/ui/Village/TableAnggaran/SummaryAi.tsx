@@ -1,3 +1,4 @@
+import { getTextColor } from "@/utils/colors";
 import { BudgetPeriod, Village } from "@prisma/client";
 import Image from "next/image";
 import { useEffect, useState } from "react";
@@ -33,7 +34,7 @@ export default function SummaryAi({
           body: JSON.stringify({
             message: message,
           }),
-        }
+        },
       );
 
       if (!res.ok) {
@@ -48,7 +49,7 @@ export default function SummaryAi({
       setSummary(
         `Error: ${
           error instanceof Error ? error.message : "Failed to get response"
-        }`
+        }`,
       );
     } finally {
       setLoading(false);
@@ -75,21 +76,21 @@ export default function SummaryAi({
       <div className="rounded-md bg-[#E2E8F0] pt-4 pl-2 pr-4 md:pr-7 pb-5 flex justify-between items-start">
         <img
           src={`/assets/Village/VIllageMain/${
-            role === "auditor" ? "auditorshuriken" : "shuriken"
-          }.svg`}
+            role === "auditor" ? "auditorshuriken.svg" : "shuriken.svg"
+          }`}
           alt="logo"
           width={50}
           height={50}
-          className="w-9 md:w-11"
         />
         <div className="my-4 w-full">
           <div className="mb-5">
             <h1
-              className={`text-lg md:text-2xl font-semibold ${
-                role === "auditor" ? "text-[#0093DD]" : "text-[#08B786]"
-              }`}
+              className={`text-lg md:text-2xl font-semibold ${getTextColor(
+                role,
+              )}`}
             >
-              Ringkasan Pendapatan Desa {village.villageName} Tahun {budgetData.year}
+              Ringkasan Pendapatan Desa {village.villageName} Tahun{" "}
+              {budgetData.year}
             </h1>
             <p className="mt-2 text-sm md:text-lg text-gray-700">
               {loading

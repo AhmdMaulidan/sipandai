@@ -2,7 +2,7 @@
 
 import NavList from "@/components/ui/Navbar/NavList";
 import NavModal from "@/components/ui/Navbar/NavModal";
-import getBgColor from "@/utils/colors";
+import { getBgColor } from "@/utils/colors";
 import { SessionProvider, signOut } from "next-auth/react";
 
 import Image from "next/image";
@@ -19,7 +19,7 @@ function Navbar({ role = "user" }: { role: string | null }) {
     <SessionProvider>
       <div
         className={`flex justify-between px-2 md:px-10 ${getBgColor(
-          role!
+          role!,
         )} p-2`}
       >
         <div className="flex space-x-5">
