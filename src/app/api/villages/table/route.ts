@@ -29,7 +29,6 @@ export async function GET(request: NextRequest) {
         },
         orderBy: {}
       });
-      console.log("Fetched budget data:", data);
       const safeData = JSON.parse(
         JSON.stringify(data, (key, value) =>
           typeof value === "bigint" ? value.toString() : value
@@ -57,10 +56,13 @@ export async function GET(request: NextRequest) {
           },
         },
       });
-
-      console.log("Fetched budget data by tableId:", data);
+      const safeData = JSON.parse(
+        JSON.stringify(data, (key, value) =>
+          typeof value === "bigint" ? value.toString() : value
+        )
+      );
       return NextResponse.json({
-        data,
+        data: safeData,
       });
     }
   } catch (error) {

@@ -1,11 +1,12 @@
-import { Village } from "@prisma/client";
+import { Village, Aspiration } from "@prisma/client";
 import Button from "../../Navbar/Button";
 import { useRouter } from "next/navigation";
-import { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import AspirasiData from "./AspirasiData";
 import AspirasiSection from "../TableAspirasi/AspirasiSection/AspirasiSection";
 import { ModalAspirasiContext } from "../ModalReport/ModalAspirasi";
 import { getTextColor } from "@/utils/colors";
+import Swal from "sweetalert2";
 
 export default function AspirasiOverview({
   village,
@@ -18,6 +19,42 @@ export default function AspirasiOverview({
 }) {
   const route = useRouter();
   const { setModal } = useContext(ModalAspirasiContext);
+  const [aspiration, setAspiration] = useState<Aspiration[] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  //biar di filter berdasarkan status gak berubah
+  let totalAspirasi = aspiration ? aspiration.length : 0
+  let totalDitolak = aspiration ? aspiration.filter(a => a.status === "rejected").length : 0
+  let totalSelesai = aspiration ? aspiration.filter(a => a.status === "completed").length : 0
+  const getAspirasiData = async (status?: string | null) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/villages/aspiration?villageId=${village.id}&status=${status ? `&status=${status}` : ""}`);
+      const result = await response.json();
+      setAspiration(result.data);
+    } catch (error) {
+      setError('Failed to fetch aspirasi data');
+      Swal.fire({
+        icon: 'error',
+        title: 'Gagal memuat data aspirasi',
+        text: 'Terjadi kesalahan saat mengambil data aspirasi. Silakan coba lagi nanti.',
+      });
+    } finally {
+      setLoading(false);
+    }
+
+  }
+
+  useEffect(() => {
+    getAspirasiData();
+
+    let totalAspirasi = aspiration ? aspiration.length : 0
+    let totalDitolak = aspiration ? aspiration.filter(a => a.status === "rejected").length : 0
+    let totalSelesai = aspiration ? aspiration.filter(a => a.status === "completed").length : 0
+  }, [village.id]);
+
+
   return (
     <>
       <div className="flex justify-between items-center mb-5">
@@ -39,8 +76,8 @@ export default function AspirasiOverview({
               session
                 ? () => setModal(true)
                 : () => {
-                    route.push("/login");
-                  }
+                  route.push("/login");
+                }
             }
           >
             <img
@@ -54,19 +91,19 @@ export default function AspirasiOverview({
       </div>
       <div className="flex gap-5">
         <AspirasiData
-          total={128}
-          text="Total Aspirasi"
+          total={totalAspirasi}
+          text="Total Aspirasti"
           colorText={role === "admin" ? "text-[#9A3412]" : "text-gray-700"}
           bgColor={role === "admin" ? "bg-[#FFF7ED]" : "bg-gray-200"}
         />
         <AspirasiData
-          total={45}
+          total={totalDitolak}
           text="Ditolak"
           colorText="text-red-600"
           bgColor="bg-[#F8E1E1]"
         />
         <AspirasiData
-          total={83}
+          total={totalSelesai}
           text="Selesai"
           colorText="text-[#5DAB2C]"
           bgColor="bg-[#F0F8E9]"

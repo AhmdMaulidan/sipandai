@@ -2,14 +2,17 @@
 
 import Image from "next/image";
 import BudgetTable from "./AspirasiCard";
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import SummaryAi from "../SummaryAi";
-import { Village } from "@prisma/client";
+import { Aspiration, Village } from "@prisma/client";
 import { BudgetPeriod } from "@/utils/types";
 import AspirasiCard from "./AspirasiCard";
 import { get } from "http";
 import { getBorderColor, getTextColor } from "@/utils/colors";
 import Dropdown from "../../Overview/Dropdown";
+import Swal from "sweetalert2";
+import LoadingSpinner from "@/components/ui/component/loading";
+import { set } from "zod/v4";
 
 export default function AspirasiSection({
   role,
@@ -19,9 +22,6 @@ export default function AspirasiSection({
   village: Village;
 }) {
   const [activeTab, setActiveTab] = useState<"aspirasi" | "ai">("aspirasi");
-  const [budgetData, setBudgetData] = useState<BudgetPeriod | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const getTabClass = (tabName: "aspirasi" | "ai") => {
     const isActive = activeTab === tabName;
@@ -35,11 +35,7 @@ export default function AspirasiSection({
   };
 
   // if (loading) {
-  //   return (
-  //     <div className="flex justify-center items-center py-8">
-  //       <div className="text-black">Loading budget data...</div>
-  //     </div>
-  //   );
+  //   return <LoadingSpinner />;
   // }
 
   // if (error) {

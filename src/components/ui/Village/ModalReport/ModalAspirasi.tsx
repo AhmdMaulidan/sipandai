@@ -18,7 +18,7 @@ export default function ModalAspirasiProvider({
 }) {
   const [modal, setModal] = useState(false);
   const [loading, setLoading] = useState(false);
-
+  
   return (
     <ModalAspirasiContext.Provider value={{ modal, setModal }}>
       {children}

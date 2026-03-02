@@ -1,16 +1,20 @@
 "use client";
 import Button from "@/components/ui/Navbar/Button";
+import Swal from "sweetalert2";
 import React, { Fragment, useEffect, useState } from "react";
 import { updateBudgetItem } from "@/action/updateBudgetItem";
+import { set } from "zod/v4";
+import { BudgetPeriod } from "@/utils/types";
+import LoadingSpinner from "@/components/ui/component/loading";
 
 const AdminInputTable = ({
-  setTable,
   table,
+  setEditMode
 }: {
-  setTable: any;
-  table: string;
+  table: BudgetPeriod;
+  setEditMode: any;
 }) => {
-  const [tableData, setTableData] = useState<{ data: any }>({ data: {} });
+  const [tableData, setTableData] = useState<{ data: any }>({ data: table });
   const [_mainCategory, setMainCategory] = useState<{ data: any[] }>({
     data: [],
   });
@@ -19,30 +23,24 @@ const AdminInputTable = ({
   });
   const [isLoading, setIsLoading] = useState(true);
   const [updatedItems, setUpdatedItems] = useState<any[]>([]);
-
   useEffect(() => {
     const fetchData = async () => {
       try {
         setIsLoading(true);
 
-        const [tableResponse, mainCategoryResponse, subCategoryResponse] =
+        const [ mainCategoryResponse, subCategoryResponse] =
           await Promise.all([
-            fetch(`/api/villages/table?tableId=${table}`),
             fetch(`/api/villages/table/mainCategory`),
             fetch(`/api/villages/table/subCategory`),
           ]);
-
-        if (!tableResponse.ok) throw new Error("Failed to fetch table data");
+        setTableData({ data: table });
         if (!mainCategoryResponse.ok)
           throw new Error("Failed to fetch main category data");
         if (!subCategoryResponse.ok)
           throw new Error("Failed to fetch sub category data");
-
-        const tableData = await tableResponse.json();
         const mainCategoryData = await mainCategoryResponse.json();
         const subCategoryData = await subCategoryResponse.json();
 
-        setTableData(tableData);
         setMainCategory(mainCategoryData);
         setSubCategory(subCategoryData);
         setIsLoading(false);
@@ -56,7 +54,7 @@ const AdminInputTable = ({
   }, [table]);
 
   if (isLoading) {
-    return <div className="text-center">Loading...</div>;
+    return <LoadingSpinner />;
   }
 
   const budgetItems =
@@ -206,20 +204,6 @@ const AdminInputTable = ({
 
   return (
     <>
-      <div className="my-5 flex gap-3">
-        <Button
-          className="rounded-md bg-[#0093DD] text-white py-2 px-4 font-semibold flex justify-center items-center w-1/8 cursor-pointer"
-          onClick={() => setTable({ table: false, id: "" })}
-        >
-          <img
-            src="/assets/Village/VillageMain/arrowleft.svg"
-            className="border-r-2 border-white pr-2"
-            alt=""
-          />
-          <p className="pl-2">Keluar</p>
-        </Button>
-      </div>
-
       <table className="w-full text-white rounded-lg overflow-hidden border-collapse">
         <thead className={`bg-[#E27303]`}>
           <tr>
@@ -327,19 +311,47 @@ const AdminInputTable = ({
 
       <div className="flex justify-end items-center gap-3 mt-4">
         <Button
-          className="rounded-md bg-blue-500 text-white py-2 px-4 font-semibold flex justify-around items-center cursor-pointer"
+          className="rounded-md bg-[#E27303] hover:bg-[#C25A00] text-white py-2 px-4 font-semibold flex justify-around items-center cursor-pointer"
           onClick={async () => {
             if (updatedItems.length > 0) {
-              console.log("Saving changes:", updatedItems);
-              const done = updateBudgetItem(updatedItems);
-              if ((await done).success) {
-                alert("Changes saved successfully");
-                setUpdatedItems([]);
-                setTable({ table: false, id: "" });
+              const result = await Swal.fire({
+                title: "Are you sure?",
+                text: "Do you want to save the changes?",
+                icon: "question",
+                showCancelButton: true,
+                showLoaderOnConfirm: true,
+                confirmButtonColor: "#5DAB2C",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Yes, save it!",
+                cancelButtonText: "Cancel"
+              });
+              if (result.isConfirmed) {
+                setEditMode();
+                const done = await updateBudgetItem(updatedItems);
+                if (done.success) {
+                  Swal.fire({
+                    icon: "success",
+                    title: "Berhasil",
+                    text: "Changes saved successfully",
+                    timer: 1500,
+                    showConfirmButton: false
+                  });
+                  setUpdatedItems([]);
+                } else {
+                  Swal.fire({
+                    icon: "error",
+                    title: "Failed",
+                    text: "Failed to save changes. Please try again.",
+                  });
+                }
               }
-            } else {
-              alert("No changes to save");
-            }
+            }else{
+                Swal.fire({
+                    icon: "error",
+                    title: "Failed",
+                    text: "tidak ada perubahan yang disimpan",
+                  });
+              }
           }}
         >
           <p>Simpan</p>
