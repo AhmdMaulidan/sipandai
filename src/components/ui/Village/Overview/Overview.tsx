@@ -27,8 +27,11 @@ export default function Overview({
   const [selectedYear, setSelectedYear] = useState(
     currentDate.getFullYear().toString(),
   );
-  const [selectedMonth, setSelectedMonth] = useState(
-    (currentDate.getMonth() + 1).toString(),
+  const [selectedSemester, setSelectedSemester] = useState(
+    ()=> {
+      const month  = (currentDate.getMonth() + 1).toString()
+      return Number(month) <= 6 ? "1" : "2"
+    }
   );
   return (
     <>
@@ -94,18 +97,18 @@ export default function Overview({
         </Dropdown>
 
         <Dropdown
-          dateValue={selectedMonth}
-          onChange={(e) => setSelectedMonth(e.target.value)}
+          dateValue={selectedSemester}
+          onChange={(e) => setSelectedSemester(e.target.value)}
         >
           <option value="1">Semester 1</option>
           <option value="2">Semester 2</option>
-          <option value="6">Semua</option>
+          <option value="3">Semua</option>
         </Dropdown>
       </div>
 
       <TableMenu
         role={role}
-        month={Number(selectedMonth)}
+        semester={Number(selectedSemester)}
         year={Number(selectedYear)}
         village={village}
       ></TableMenu>

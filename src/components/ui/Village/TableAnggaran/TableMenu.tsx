@@ -8,15 +8,16 @@ import { Village } from "@prisma/client";
 import { BudgetPeriod } from "@/utils/types";
 import { get } from "http";
 import { getBorderColor, getTextColor } from "@/utils/colors";
+import { postBudgetPeriod } from "@/action/postBudgetPeriod";
 
 export default function TableMenu({
   role,
-  month,
+  semester,
   year,
   village,
 }: {
   role: string;
-  month: number;
+  semester: number;
   year: number;
   village: Village;
 }) {
@@ -28,28 +29,54 @@ export default function TableMenu({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchBudgetData = async () => {
-      try {
-        setLoading(true);
-        const response = await fetch(
-          `/api/villages/table?id=${village.id}&year=${year}&month=${month}`,
-        );
+  // Use an AbortController to prevent setting state on unmounted components
+  const controller = new AbortController();
+  
+  const initBudgetData = async () => {
+    setLoading(true);
+    setError(null);
 
-        if (!response.ok) {
-          throw new Error("Failed to fetch budget data");
+    try {
+      const url = `/api/villages/table?id=${village.id}&year=${year}&semester=${semester}`;
+      
+      // 1. Initial Fetch
+      let response = await fetch(url, { signal: controller.signal });
+      let result = await response.json();
+
+      // 2. Logical Check: If data doesn't exist, create it.
+      // Note: Use strict null/undefined checks.
+      if (!result.data) {
+        const postResponse = await postBudgetPeriod({
+          periodName: `apdes semester ${semester} tahun ${year}`,
+          year,
+          semester,
+          villageId: village.id
+        });
+
+        if (!postResponse.success) {
+          throw new Error(postResponse.message || "Failed to initialize budget period");
         }
 
-        const result = await response.json();
-        setBudgetData(result.data);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "An error occurred");
-      } finally {
-        setLoading(false);
+        // 3. Re-fetch after creation
+        response = await fetch(url, { signal: controller.signal });
+        result = await response.json();
       }
-    };
 
-    fetchBudgetData();
-  }, [village.id, year, month]);
+      setBudgetData(result.data);
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        setError(err instanceof Error ? err.message : "An unexpected error occurred");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  initBudgetData();
+
+  // Cleanup to prevent memory leaks and race conditions
+  return () => controller.abort();
+}, [village.id, year, semester]);
 
   const getTabClass = (tabName: "visualisasi" | "table" | "ai") => {
     const isActive = activeTab === tabName;
@@ -82,7 +109,7 @@ export default function TableMenu({
     return (
       <div className="flex justify-center items-center py-8">
         <div className="text-black">
-          Tidak ada data anggaran untuk tahun {year} dan bulan {month}.
+          Tidak ada data anggaran untuk tahun {year} dan semester {semester}.
         </div>
       </div>
     );

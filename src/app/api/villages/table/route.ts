@@ -4,36 +4,42 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const month = parseInt(searchParams.get("month") ?? "0");
+    const semester = parseInt(searchParams.get("semester") ?? "0");
     const year = parseInt(searchParams.get("year") ?? "0");
     const id = searchParams.get("id") ?? "";
     const tableId = searchParams.get("tableId") ?? "";
-    
-      if (id || year || month) {
-        const data = await prisma.budgetPeriod.findFirst({
-          where: {
-            villageId: id,
-            year: year,
-            month: month,
-          },
-          include: {
-            budgetItems: {
-              orderBy: {
-                  itemCode: 'asc',
-              },
-              include: {
-                mainCategory: true,
-                subCategory: true,
-              },
+
+    if (id || year || semester) {
+      const data = await prisma.budgetPeriod.findFirst({
+        where: {
+          villageId: id,
+          year: year,
+          semester: semester
+        },
+        include: {
+          budgetItems: {
+            orderBy: {
+              itemCode: 'asc',
+            },
+            include: {
+              mainCategory: true,
+              subCategory: true,
             },
           },
-          orderBy: {}
-        });
-        return NextResponse.json({
-          data,
-        });
-      }
-    
+        },
+        orderBy: {}
+      });
+      console.log("Fetched budget data:", data);
+      const safeData = JSON.parse(
+        JSON.stringify(data, (key, value) =>
+          typeof value === "bigint" ? value.toString() : value
+        )
+      );
+      return NextResponse.json({
+        data: safeData,
+      });
+    }
+
     if (tableId) {
       const data = await prisma.budgetPeriod.findFirst({
         where: {
@@ -41,9 +47,9 @@ export async function GET(request: NextRequest) {
         },
         include: {
           budgetItems: {
-             orderBy: {
-                  itemCode: 'asc',
-              },
+            orderBy: {
+              itemCode: 'asc',
+            },
             include: {
               mainCategory: true,
               subCategory: true,
@@ -51,6 +57,8 @@ export async function GET(request: NextRequest) {
           },
         },
       });
+
+      console.log("Fetched budget data by tableId:", data);
       return NextResponse.json({
         data,
       });
@@ -67,17 +75,17 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { villageId, year, month, budgetItems = [], periodName } = body;
-    if (!villageId || !year || !month) {
+    const { villageId, year, semester, budgetItems = [], periodName } = body;
+    if (!villageId || !year || !semester) {
       return NextResponse.json(
-        { error: "Missing required fields: villageId, year, month" },
+        { error: "Missing required fields: villageId, year, semester" },
         { status: 400 }
       );
     }
     const data = await prisma.budgetPeriod.create({
       data: {
         year,
-        month,
+        semester,
         periodName,
         village: {
           connect: {

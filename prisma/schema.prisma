@@ -113,7 +113,7 @@ model BudgetPeriod {
   village     Village      @relation(fields: [villageId], references: [id], onDelete: Cascade)
   periodName  String
   year        Int
-  month       Int?
+  semester    Int
   isActive    Boolean      @default(false)
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
