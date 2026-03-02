@@ -5,8 +5,8 @@ import SideNav from "@/components/ui/Village/Sidebar/SideNav";
 import VillageName from "@/components/ui/Village/Sidebar/VillageName";
 import { useWrapperVillage } from "@/components/ui/Village/WrapperVillage";
 import { getBorderColor, getTextColor } from "@/utils/colors";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useContext } from "react";
 
 export default function VillageSideBar({
   villageName,
@@ -99,7 +99,39 @@ export default function VillageSideBar({
               }}
             />
           ) : (
-            <div>Kolom Rekomendasi AI</div>
+            <>
+              <div className="rounded-lg bg-white pt-4 pl-2 pr-4 md:pr-7 pb-5 flex justify-between items-start">
+                <Image
+                  src={`/assets/Village/VIllageMain/${
+                    role === "user"
+                      ? "shuriken"
+                      : role === "admin"
+                        ? "shurikenadmin"
+                        : "shurikenauditor"
+                  }.svg`}
+                  alt="logo"
+                  width={50}
+                  height={50}
+                />
+                <div className="my-4 w-full">
+                  <div className="mb-5">
+                    <h1
+                      className={`text-lg md:text-2xl font-bold ${getTextColor(
+                        role,
+                      )}`}
+                    >
+                      Rekomendasi Anggaran
+                    </h1>
+                    <p className="mt-2 text-sm md:text-lg text-gray-700">
+                      Klik tab "AI Summary" untuk melihat rekomendasi anggaran
+                      berdasarkan data anggaran dan realisasi desa. Rekomendasi
+                      ini dapat membantu dalam perencanaan anggaran desa yang
+                      lebih efektif dan efisien.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </>
           )}
         </div>
       </div>
