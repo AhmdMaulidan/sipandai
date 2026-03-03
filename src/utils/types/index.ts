@@ -81,7 +81,7 @@ export interface BudgetPeriod {
   village: Village; // Added to match schema
   periodName: string;
   year: number;
-  month: number | null;
+  semester: number | null;
   isActive: boolean;
   budgetItems: BudgetItem[];
   createdAt: Date;

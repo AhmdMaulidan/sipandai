@@ -1,14 +1,20 @@
 import Button from "@/components/ui/Navbar/Button";
+import { Aspiration } from "@prisma/client";
 import Image from "next/image";
 import { useState } from "react";
 
-export default function AspirasiCard({ role }: { role: string }) {
+export default function AspirasiCard({
+  role,
+  aspiration,
+}: {
+  role: string;
+  aspiration: any;
+}) {
   const [isExpanded, setIsExpanded] = useState(false);
-  const fullText =
-    "Mohon jam operasional balai desa dipertegas, terkadang jam 2 siang sudah tutup, sehingga masyarakat kesulitan mengurus administrasi. Harap segera diperbaiki agar pelayanan lebih optimal.";
+  const fullText = aspiration.recomendation ? aspiration.recomendation : "";
   return (
     <>
-      <div className="bg-gray-50 border-2 border-gray-200 p-5 rounded-2xl">
+      <div className="bg-gray-50 border-2 border-gray-200 p-5 rounded-2xl shadow-xl">
         <div className="flex gap-3 mb-5 items-center">
           <p className="text-[#0093DD] font-bold text-sm bg-[#E8F7FF] py-1 px-3 rounded-md">
             ASPIRASI
@@ -16,15 +22,17 @@ export default function AspirasiCard({ role }: { role: string }) {
           {
             // tinjau or selesai
             <>
-              <div className="flex bg-[#e7f1df] py-1 px-3 gap-2 rounded-md items-center border-2 border-[#c3e0b8]">
-                <Image
-                  src="/assets/Village/VillageMain/selesai.svg"
-                  width={20}
-                  height={20}
-                  alt="ai"
-                />
-                <p className="text-[#278E5B] font-bold text-sm ">Selesai</p>
-              </div>
+              {aspiration.status == "disetujui" && (
+                <div className="flex bg-[#e7f1df] py-1 px-3 gap-2 rounded-md items-center border-2 border-[#c3e0b8]">
+                  <Image
+                    src="/assets/Village/VillageMain/selesai.svg"
+                    width={20}
+                    height={20}
+                    alt="ai"
+                  />
+                  <p className="text-[#278E5B] font-bold text-sm ">Selesai</p>
+                </div>
+              )}
 
               {role === "admin" && (
                 <div className="flex bg-[#FFF7ED] py-1 px-3 gap-2 rounded-md items-center border-2 border-[#f8c78c]">
@@ -32,17 +40,17 @@ export default function AspirasiCard({ role }: { role: string }) {
                 </div>
               )}
 
-              <div className="flex bg-[#F8E1E1] py-1 px-3 gap-2 rounded-md items-center border-2 border-[#f8c78c]">
-                <p className="text-red-600 font-bold text-sm ">Ditolak</p>
-              </div>
+              {aspiration.status == "ditolak" && (
+                <div className="flex bg-[#F8E1E1] py-1 px-3 gap-2 rounded-md items-center border-2 border-[#f8c78c]">
+                  <p className="text-red-600 font-bold text-sm ">Ditolak</p>
+                </div>
+              )}
             </>
           }
           <p className="font-semibold text-gray-500 text-sm">10 Januari 2026</p>
         </div>
 
-        <h1 className="font-bold text-2xl uppercase">
-          Keluhan Jam Buka Balai Desa
-        </h1>
+        <h1 className="font-bold text-2xl uppercase">{aspiration.title}</h1>
         <p className="text-gray-500 font-semibold italic">
           {isExpanded ? fullText : `${fullText.substring(0, 60)}...`}
           <button
@@ -61,7 +69,7 @@ export default function AspirasiCard({ role }: { role: string }) {
               alt="ai"
             />
             <span className="text-gray-500 font-semibold uppercase">
-              Desa Bati-Bati
+              {aspiration.village.villageName}
             </span>
             <div className="mx-3"></div>
             {role === "admin" && (
@@ -73,7 +81,7 @@ export default function AspirasiCard({ role }: { role: string }) {
                   alt="ai"
                 />
                 <span className="text-gray-500 font-semibold uppercase">
-                  Hafiz Nazwa
+                  {aspiration.user.name}
                 </span>
               </>
             )}

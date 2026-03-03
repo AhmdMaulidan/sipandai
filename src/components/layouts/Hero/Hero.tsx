@@ -122,8 +122,9 @@ export default function Hero({
             <Square
               countEnd={statistik[0]}
               title={title[0]}
-              image="auditorceklis"
+              image="auditordirect"
               hexa="text-[#1177A7]"
+              onClick={villageReportClick}
             />
             <Square
               countEnd={statistik[2]}
@@ -136,7 +137,6 @@ export default function Hero({
               title={title[1]}
               image="auditortelat"
               hexa="text-[#1177A7]"
-              onClick={villageReportClick}
             />
             <Square
               countEnd={statistik[3]}

@@ -1,7 +1,6 @@
 "use client";
-import AspirasiOverview from "@/components/ui/Village/Aspirasi/AspirasiOverview";
+import AspirasiOverviewWithProvider from "@/components/ui/Village/Aspirasi/AspirasiOverviewWithProvider";
 import Komentar from "@/components/ui/Village/Komentar/Komentar";
-import ModalAspirasiProvider from "@/components/ui/Village/ModalReport/ModalAspirasi";
 import ModalProvider from "@/components/ui/Village/ModalReport/ModalReport";
 import Overview from "@/components/ui/Village/Overview/Overview";
 import { useWrapperVillage } from "@/components/ui/Village/WrapperVillage";
@@ -43,13 +42,13 @@ export default function VillageMainClient({
         {activeTab === "aspirasi" && (
           <>
             <div className="bg-white rounded-lg ml-0 md:ml-4 py-5 px-3 md:px-7">
-              <ModalAspirasiProvider slug={slug} userId={userId}>
-                <AspirasiOverview
-                  village={village}
-                  role={role}
-                  session={session}
-                />
-              </ModalAspirasiProvider>
+              <AspirasiOverviewWithProvider
+                village={village}
+                role={role}
+                session={session}
+                slug={slug}
+                userId={userId}
+              />
             </div>
           </>
         )}
