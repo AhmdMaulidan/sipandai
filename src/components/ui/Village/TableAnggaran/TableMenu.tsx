@@ -37,7 +37,6 @@ export default function TableMenu({
   
 
   useEffect(() => {
-    const controller = new AbortController();
 
     const initBudgetData = async () => {
       setLoading(true);
@@ -47,7 +46,7 @@ export default function TableMenu({
         const url = `/api/villages/table?id=${village.id}&year=${year}&semester=${semester}`;
         
         // 1. Initial Fetch
-        let response = await fetch(url, { signal: controller.signal });
+        let response = await fetch(url);
         let result = await response.json();
 
         if (!result.data && role === "admin" && semester != 3) {
@@ -61,7 +60,7 @@ export default function TableMenu({
           if (!postResponse.success) {
             throw new Error(postResponse.message || "Failed to initialize budget period");
           }
-          response = await fetch(url, { signal: controller.signal });
+          response = await fetch(url);
           result = await response.json();
         }
 
@@ -75,7 +74,6 @@ export default function TableMenu({
     };
 
     initBudgetData();
-    return () => controller.abort();
   }, [village.id, year, semester, pathname]);
 
 

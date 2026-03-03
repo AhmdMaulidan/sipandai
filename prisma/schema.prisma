@@ -97,13 +97,10 @@ model Sentiment {
   id        String   @id @default(cuid())
   topic     String
   score     Float
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  status    Boolean  @default(true)
   villageId String
   village   Village  @relation(fields: [villageId], references: [id], onDelete: Cascade)
-
-  @@index([villageId, status])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 //perlu karena biar pemerintah bisa input kedepannya, jadi bisa nyalakan matikan isActive
