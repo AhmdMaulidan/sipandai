@@ -1,27 +1,22 @@
 "use client";
 
 import Image from "next/image";
-import BudgetTable from "./AspirasiCard";
-import { useEffect, useState } from "react";
-import SummaryAi from "../SummaryAi";
-import { Village } from "@prisma/client";
-import { BudgetPeriod } from "@/utils/types";
+import { useState } from "react";
+import { Aspiration, Village } from "@prisma/client";
 import AspirasiCard from "./AspirasiCard";
-import { get } from "http";
 import { getBorderColor, getTextColor } from "@/utils/colors";
 import Dropdown from "../../Overview/Dropdown";
 
 export default function AspirasiSection({
   role,
-  village,
+  sentimentData,
+  aspiration,
 }: {
   role: string;
-  village: Village;
+  sentimentData: any;
+  aspiration: Aspiration[] | null;
 }) {
   const [activeTab, setActiveTab] = useState<"aspirasi" | "ai">("aspirasi");
-  const [budgetData, setBudgetData] = useState<BudgetPeriod | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const getTabClass = (tabName: "aspirasi" | "ai") => {
     const isActive = activeTab === tabName;
@@ -34,29 +29,13 @@ export default function AspirasiSection({
     }`;
   };
 
-  // if (loading) {
-  //   return (
-  //     <div className="flex justify-center items-center py-8">
-  //       <div className="text-black">Loading budget data...</div>
-  //     </div>
-  //   );
-  // }
-
-  // if (error) {
-  //   return (
-  //     <div className="flex justify-center items-center py-8">
-  //       <div className="text-red-600">Error: {error}</div>
-  //     </div>
-  //   );
-  // }
-
-  // if (!budgetData) {
-  //   return (
-  //     <div className="flex justify-center items-center py-8">
-  //       <div className="text-black">Tidak ada data aspirasi.</div>
-  //     </div>
-  //   );
-  // }
+  if (!aspiration) {
+    return (
+      <div className="flex justify-center items-center py-8">
+        <div className="text-black">Tidak ada data aspirasi.</div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -106,11 +85,17 @@ export default function AspirasiSection({
           )}
         </Dropdown>
       </div>
+      {!aspiration || aspiration.length === 0 && activeTab === "aspirasi" && (
+        <div className="flex justify-center items-center py-8">
+          <p className="text-gray-500">Tidak ada data aspirasi.</p>
+        </div>
+      )}
 
-      {activeTab === "aspirasi" && (
+
+      {activeTab === "aspirasi" && aspiration && aspiration.length > 0 && (
         <div className="flex flex-col gap-5">
-          {Array.from({ length: 2 }).map((_, index) => (
-            <AspirasiCard key={index} role={role} />
+          {aspiration.map((asp, index) => (
+            <AspirasiCard key={index} role={role} aspiration={asp} />
           ))}
           <div className="bg-gray-50 border-2 border-gray-200 p-5 rounded-2xl cursor-pointer hover:bg-gray-100 transition">
             <p className="uppercase text-center text-gray-400 font-semibold">
@@ -135,30 +120,33 @@ export default function AspirasiSection({
           </h1>
           <p className="text-center text-gray-700 mt-2 mb-5 w-2/3 mx-auto">
             Fitur ini menganalisis pola aspirasi warga menggunakan kecerdasan
-            buatan untuk merangkum sentimen publik secara *real-time*.
+            buatan untuk merangkum sentimen publik yang di perbarui setiap hari.
           </p>
+          
           <div className="flex gap-5 justify-center mt-9">
             <div className="bg-white w-fit p-3 rounded-2xl text-left pr-30 pl-5">
-              <Image
+              {sentimentData && sentimentData.score > 40 && ( <Image
                 src="/assets/Village/VillageMain/graphup.svg"
                 width={30}
                 height={30}
                 alt="graphup"
                 className="my-1"
               />
+              )}
 
-              {/* if negatif = <Image
-                src="/assets/Village/VillageMain/graphdown.svg"
-                width={30}
-                height={30}
-                alt="graphdown"
-                className="my-1"
-              /> */}
+              {sentimentData && sentimentData.score <= 40 && (
+                <Image
+                  src="/assets/Village/VillageMain/graphdown.svg"
+                  width={30}
+                  height={30}
+                  alt="graphdown"
+                  className="my-1"
+              />)}
 
               <p className="text-gray-500 text-md mb-1 font-bold">
-                SENTIMEN POSITIF
+                {sentimentData && sentimentData.score > 40 ? "SENTIMEN POSITIF" : "SENTIMEN NEGATIF"}
               </p>
-              <h1 className="font-bold text-3xl text-black">78%</h1>
+              <h1 className="font-bold text-3xl text-black">{ sentimentData ? ((sentimentData.score).toFixed(2) + "%") : "belum ada sentiment data" }</h1>
             </div>
             <div className="bg-white w-fit p-3 rounded-2xl text-left pr-30 pl-5">
               <Image
@@ -171,7 +159,7 @@ export default function AspirasiSection({
               <p className="text-gray-500 text-md mb-1 font-bold">
                 TOPIK UTAMA
               </p>
-              <h1 className="font-bold text-xl text-black">INFRASTRUKTUR</h1>
+              <h1 className="font-bold text-xl text-black"> {sentimentData ? sentimentData.topic : "belum ada sentiment data"} </h1>
             </div>
           </div>
         </div>

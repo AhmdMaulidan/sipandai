@@ -4,35 +4,25 @@ import { prisma } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 
 export async function postBudgetPeriod({
-  periodName,
-  year,
-  month,
-  villageSlug,
+  periodName, year, semester, villageId,
 }: {
   periodName: string;
-  villageSlug: string;
+  villageId: string;
   year: number;
-  month: number;
+  semester: number;
 }) {
   try {
     const existingPeriod = await prisma.budgetPeriod.findFirst({
       where: {
         year,
-        month,
-        village: {
-          slug: villageSlug,
-        },
+        semester,
+        villageId
       },
     });
     if (existingPeriod) {
       return {
         success: false,
-        message: `Laporan di ${new Date(0, month - 1).toLocaleString(
-          "id-ID",
-          {
-            month: "long",
-          }
-        )} ${year} sudah ada.`,
+        message: `Laporan di ${semester} ${year} sudah ada.`,
       };
     }
 
@@ -40,20 +30,13 @@ export async function postBudgetPeriod({
       data: {
         periodName,
         year,
-        month,
+        semester,
         budgetItems: {
           create: [],
         },
-        village: {
-          connect: {
-            slug: villageSlug,
-          },
-        },
+        villageId
       },
     });
-    console.log(
-      `✅ Created budget period for ${villageSlug} - ${periodName} ${year}-${month}`
-    );
     const mainCategories = await prisma.mainCategory.findMany();
     const mainCategoryMap = new Map(
       mainCategories.map((cat) => [cat.code, cat.id])
@@ -400,11 +383,6 @@ export async function postBudgetPeriod({
         });
       }
     }
-    console.log(
-      `✅ Created budget items for ${villageSlug} - ${periodName} ${year}-${month}`
-    );
-    revalidatePath(`/village/${villageSlug}`);
-
     return { success: true };
   } catch (err) {
     console.error(err);

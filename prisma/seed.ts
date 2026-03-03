@@ -184,19 +184,21 @@ async function main() {
   console.log("📅 Creating budget periods...");
   const budgetPeriods = [];
   for (const village of createdVillages) {
+
+    // Use 0 for annual, 1-12 for monthly/semesterly
     const periods = [
-      { year: 2023, periodName: `APBDes 2023`, month: 12, isActive: false },
-      { year: 2024, periodName: `APBDes 2024`, month: 12, isActive: false },
-      { year: 2025, periodName: `APBDes 2025 (Tahunan)`, month: 0, isActive: false }, // Annual period for 2025
+      { year: 2023, periodName: `APBDes 2023`, semester: 0, isActive: false },
+      { year: 2024, periodName: `APBDes 2024`, semester: 0, isActive: false },
+      { year: 2025, periodName: `APBDes 2025 (Tahunan)`, semester: 0, isActive: false }, // Annual period for 2025
     ];
 
-    // Add monthly periods for 2025 for ALL villages
-    for (let month = 1; month <= 12; month++) {
+    // Add monthly/semesterly periods for 2025 for ALL villages
+    for (let semester = 1; semester <= 12; semester++) {
       periods.push({
         year: 2025,
-        periodName: `APBDes ${new Date(2025, month - 1, 1).toLocaleString('id-ID', { month: 'long' })} 2025`,
-        month: month,
-        isActive: month === 6, // Only June is active by default
+        periodName: `APBDes Semester ${semester} 2025`,
+        semester: semester,
+        isActive: semester === 6, // Only June is active by default
       });
     }
 
@@ -213,7 +215,7 @@ async function main() {
           villageId: village.id,
           periodName: period.periodName,
           year: period.year,
-          month: period.month,
+          semester: period.semester,
           isActive: period.isActive,
         },
       });
@@ -223,9 +225,9 @@ async function main() {
 
   // 6. Create Budget Items for 2025 periods
   console.log("💰 Creating budget items for 2025...");
-  const all2025Periods = budgetPeriods.filter(
-    (bp) => bp.year === 2025 && bp.month !== null // Includes both monthly and annual 2025 periods
-  );
+    const all2025Periods = budgetPeriods.filter(
+      (bp) => bp.year === 2025 && typeof bp.semester === 'number' // Includes both semesterly and annual 2025 periods
+    );
 
   // Define budget ranges for different categories (in IDR)
   const budgetRanges = {
@@ -347,34 +349,34 @@ async function main() {
         }
 
 
-        // Scale budget for monthly periods (annual budget divided by 12)
+        // Scale budget for semesterly periods (annual budget divided by 12)
         // Or if it's the annual period, use the full amount.
         let baseBudgetAmount: number;
-        if (budgetPeriod.month === 0) { // Annual period
+        if (budgetPeriod.semester === 0) { // Annual period
           baseBudgetAmount = getRandomInt(minBudget, maxBudget);
-        } else { // Monthly period
-          // For monthly items, divide the potential annual budget by 12
-          baseBudgetAmount = getRandomInt(minBudget / 12, maxBudget / 12);
+        } else { // semesterly/monthly period
+          // For semesterly items, divide the potential annual budget by 12
+          baseBudgetAmount = getRandomInt(Math.floor(minBudget / 12), Math.floor(maxBudget / 12));
         }
 
         const budgetAmount = baseBudgetAmount;
 
         // Calculate realization:
-        // For monthly periods, realization increases up to the current month.
-        // For annual periods (month: 0), it represents the overall realization.
+        // For semesterly periods, realization increases up to the current semester.
+        // For annual periods (semester: 0), it represents the overall realization.
         let realization: number;
         let completionPercentage: number;
 
-        if (budgetPeriod.month && budgetPeriod.month > 0) { // Monthly period
-            // Realization for a month should be proportional to the month number, plus some randomness
-            const monthFactor = budgetPeriod.month / 12; // e.g., June (6) = 0.5
-            completionPercentage = getRandomArbitrary(monthFactor * 0.7, monthFactor * 1.1); // e.g., for June, 35-55%
-            realization = Math.floor(budgetAmount * completionPercentage);
-            if (realization > budgetAmount) realization = budgetAmount; // Cap at budget amount
-        } else { // Annual period (month: 0)
-            // For annual periods, a general realization percentage
-            completionPercentage = getRandomArbitrary(0.6, 0.9); // 60-90% for annual
-            realization = Math.floor(budgetAmount * completionPercentage);
+        if (budgetPeriod.semester && budgetPeriod.semester > 0) { // semesterly/monthly period
+          // Realization for a semester should be proportional to the semester number, plus some randomness
+          const semesterFactor = budgetPeriod.semester / 12; // e.g., June (6) = 0.5
+          completionPercentage = getRandomArbitrary(semesterFactor * 0.7, semesterFactor * 1.1); // e.g., for June, 35-55%
+          realization = Math.floor(budgetAmount * completionPercentage);
+          if (realization > budgetAmount) realization = budgetAmount; // Cap at budget amount
+        } else { // Annual period (semester: 0)
+          // For annual periods, a general realization percentage
+          completionPercentage = getRandomArbitrary(0.6, 0.9); // 60-90% for annual
+          realization = Math.floor(budgetAmount * completionPercentage);
         }
 
         await prisma.budgetItem.create({
@@ -386,12 +388,7 @@ async function main() {
             description: item.description,
             budgetAmount: budgetAmount,
             realization: realization,
-            notes:
-              budgetAmount > 0
-                ? `Realisasi sampai ${budgetPeriod.periodName.includes('Tahunan') ? 'akhir periode' : new Date(budgetPeriod.year, (budgetPeriod.month || 1) - 1, 1).toLocaleString('id-ID', { month: 'long' })} ${budgetPeriod.year}: ${Math.round(
-                    (realization / budgetAmount) * 100
-                  )}%`
-                : "",
+            notes: "hello world",
           },
         });
       }
@@ -471,15 +468,15 @@ async function main() {
     orderBy: [
       { village: { villageName: "asc" } },
       { year: "asc" },
-      { month: "asc" },
+      { semester: "asc" },
     ],
   });
 
   periods.forEach((period) => {
     const status = period.isActive ? "✅ ACTIVE" : "⏸️ Inactive";
-    const monthName = period.month ? new Date(period.year, period.month - 1, 1).toLocaleString('id-ID', { month: 'long' }) : 'Tahunan';
+    const semesterName = period.semester === 0 ? 'Tahunan' : `Semester ${period.semester}`;
     console.log(
-      `- ${period.village.villageName}: APBDes ${monthName} ${period.year} ${status}`
+      `- ${period.village.villageName}: APBDes ${semesterName} ${period.year} ${status}`
     );
   });
 

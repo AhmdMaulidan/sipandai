@@ -10,7 +10,7 @@ export default function SummaryAi({
 }: {
   village: Village;
   role: string;
-  budgetData: BudgetPeriod;
+  budgetData: any;
 }) {
   const [message, setMessage] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
