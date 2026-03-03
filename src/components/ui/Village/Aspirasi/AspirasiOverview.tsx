@@ -25,43 +25,48 @@ export default function AspirasiOverview({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentimentData, setSentimentData] = useState<{}>();
-  //biar di filter berdasarkan status gak 
-  
+  //biar di filter berdasarkan status gak
+
   const getSentimentData = async () => {
     try {
-      const response = await fetch(`/api/villages/aspiration/sentiment?slug=${village.slug}`);
+      const response = await fetch(
+        `/api/villages/aspiration/sentiment?slug=${village.slug}`,
+      );
       const result = await response.json();
       setSentimentData(result.data);
       console.log("Sentiment data:", result.data);
     } catch (error) {
       Swal.fire({
-        icon: 'error',
-        title: 'Gagal memuat data sentimen',
-        text: 'Terjadi kesalahan saat mengambil data sentimen. Silakan coba lagi nanti.',
+        icon: "error",
+        title: "Gagal memuat data sentimen",
+        text: "Terjadi kesalahan saat mengambil data sentimen. Silakan coba lagi nanti.",
       });
       return null;
     }
-  }
+  };
 
   const getAspirasiData = async (status?: string | null) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(`/api/villages/aspiration?villageId=${village.id}`);
+      const response = await fetch(
+        `/api/villages/aspiration?villageId=${village.id}`,
+      );
       const result = await response.json();
-      setAspiration(result.data.filter((a: Aspiration) => !status || a.status === status));
+      setAspiration(
+        result.data.filter((a: Aspiration) => !status || a.status === status),
+      );
     } catch (error) {
-      setError('Failed to fetch aspirasi data');
+      setError("Failed to fetch aspirasi data");
       Swal.fire({
-        icon: 'error',
-        title: 'Gagal memuat data aspirasi',
-        text: 'Terjadi kesalahan saat mengambil data aspirasi. Silakan coba lagi nanti.',
+        icon: "error",
+        title: "Gagal memuat data aspirasi",
+        text: "Terjadi kesalahan saat mengambil data aspirasi. Silakan coba lagi nanti.",
       });
     } finally {
       setLoading(false);
     }
-
-  }
+  };
   useEffect(() => {
     getAspirasiData();
     if (setGetAspirasiDataRef) {
@@ -91,8 +96,8 @@ export default function AspirasiOverview({
               session
                 ? () => setModal(true)
                 : () => {
-                  route.push("/login");
-                }
+                    route.push("/login");
+                  }
             }
           >
             <img
@@ -107,24 +112,36 @@ export default function AspirasiOverview({
       <div className="flex gap-5">
         <AspirasiData
           total={aspiration ? aspiration.length : 0}
-          text="Total Aspirasti"
+          text="Total Aspirasi"
           colorText={role === "admin" ? "text-[#9A3412]" : "text-gray-700"}
           bgColor={role === "admin" ? "bg-[#FFF7ED]" : "bg-gray-200"}
         />
         <AspirasiData
-          total={aspiration ? aspiration.filter((a) => a.status === "rejected").length : 0}
+          total={
+            aspiration
+              ? aspiration.filter((a) => a.status === "rejected").length
+              : 0
+          }
           text="Ditolak"
           colorText="text-red-600"
           bgColor="bg-[#F8E1E1]"
         />
         <AspirasiData
-          total={aspiration ? aspiration.filter((a) => a.status === "completed").length : 0}
+          total={
+            aspiration
+              ? aspiration.filter((a) => a.status === "completed").length
+              : 0
+          }
           text="Selesai"
           colorText="text-[#5DAB2C]"
           bgColor="bg-[#F0F8E9]"
         />
       </div>
-      <AspirasiSection role={role} aspiration={aspiration} sentimentData={sentimentData}/>
+      <AspirasiSection
+        role={role}
+        aspiration={aspiration}
+        sentimentData={sentimentData}
+      />
     </>
   );
 }
