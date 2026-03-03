@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import BudgetTable from "./BudgetTable";
+import BudgetVisualization from "./BudgetVisualization";
 import { useEffect, useState } from "react";
 import SummaryAi from "./SummaryAi";
 import { Village } from "@prisma/client";
@@ -186,7 +187,7 @@ export default function TableMenu({
       </div>
 
       {activeTab === "visualisasi" && (
-        <BudgetTable
+        <BudgetVisualization
           village={village}
           role={role}
           budgetData={budgetData}
