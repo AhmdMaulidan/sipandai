@@ -164,7 +164,7 @@ export async function POST(request: NextRequest) {
     };
 
     const body = {
-      model: "deepseek/deepseek-chat-v3-0324:free",
+      model: "deepseek/deepseek-chat-v3-0324",
       messages: [
         {
           role: "system",
@@ -212,11 +212,22 @@ export async function POST(request: NextRequest) {
     }
 
     if (!response?.ok) {
-      throw new Error(`HTTP error: ${response?.status}`);
+      const errorBody = await response?.text().catch(() => "Could not read response body");
+      console.error("OpenRouter API error:", {
+        status: response?.status,
+        statusText: response?.statusText,
+        body: errorBody,
+      });
+      throw new Error(`OpenRouter API error (${response?.status}): ${errorBody}`);
     }
 
     const result = await response.json();
     const content = result.choices?.[0]?.message?.content || "";
+
+    if (!content) {
+      console.error("Empty content from OpenRouter. Full result:", JSON.stringify(result));
+      throw new Error("Empty response from AI model");
+    }
 
     let parsed;
     try {
@@ -226,7 +237,8 @@ export async function POST(request: NextRequest) {
       if (!parsed.summary) {
         throw new Error("Struktur JSON Tidak Lengkap");
       }
-    } catch (error) {
+    } catch (parseError) {
+      console.error("Failed to parse LLM response:", content);
       throw new Error(
         "Gagal Mengurai Response JSON dari LLM, Harap Di Coba Lagi!"
       );
@@ -238,8 +250,9 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error("Error calling api:", error);
+    const errorMessage = error instanceof Error ? error.message : "Failed to get response from api";
     return Response.json(
-      { error: "Failed to get response from api" },
+      { error: errorMessage },
       { status: 500 }
     );
   }

@@ -5,6 +5,7 @@ import { deleteLaporan } from "@/action/deleteLaporan";
 import { useState, useEffect } from "react";
 import Swal from "sweetalert2";
 import Image from "next/image";
+import DetailLaporanModal from "@/components/ui/Report/DetailLaporanModal";
 
 export default function TableLayout({
   id,
@@ -16,6 +17,7 @@ export default function TableLayout({
   laporanData: any;
 }) {
   const [localData, setLocalData] = useState(laporanData);
+  const [selectedLaporan, setSelectedLaporan] = useState<any>(null);
 
   useEffect(() => {
     setLocalData(laporanData);
@@ -159,20 +161,7 @@ export default function TableLayout({
                       className="p-2 bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-700 rounded-lg transition-colors cursor-pointer"
                       onClick={(e) => {
                         e.stopPropagation();
-                        // TODO: Implement view details functionality
-                        Swal.fire({
-                          title: "Detail Laporan",
-                          html: `
-                            <div class="text-left">
-                              <p><strong>Judul:</strong> ${laporan.title}</p>
-                              <p><strong>Desa:</strong> ${laporan.village?.villageName}</p>
-                              <p><strong>Tanggal:</strong> ${laporan.tanggal}</p>
-                              <p><strong>Keterangan:</strong> ${laporan.description}</p>
-                              <p><strong>Sasaran:</strong> ${laporan.mainCategory}</p>
-                            </div>
-                          `,
-                          confirmButtonColor: "#0093DD",
-                        });
+                        setSelectedLaporan(laporan);
                       }}
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
@@ -201,6 +190,13 @@ export default function TableLayout({
           </tbody>
         </table>
       </div>
+
+      <DetailLaporanModal
+        laporan={selectedLaporan}
+        isOpen={!!selectedLaporan}
+        onClose={() => setSelectedLaporan(null)}
+        role={role}
+      />
     </div>
   );
 }

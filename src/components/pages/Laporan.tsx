@@ -31,6 +31,7 @@ export default async function Laporan({
       include: {
         user: true,
         village: true,
+        prove: true,
       },
     });
   } else if (role === "auditor") {
@@ -38,6 +39,7 @@ export default async function Laporan({
       include: {
         user: true,
         village: true,
+        prove: true,
       },
     });
   }
