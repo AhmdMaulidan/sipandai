@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
           },
         },
       },
-      orderBy: [{ year: "asc" }, { month: "asc" }],
+      orderBy: [{ year: "asc" }, { semester: "asc" }],
     });
 
     // Aggregate totals per period
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
       return {
         id: period.id,
         year: period.year,
-        month: period.month,
+        semester: period.semester,
         periodName: period.periodName,
         totalAnggaran,
         totalRealisasi,

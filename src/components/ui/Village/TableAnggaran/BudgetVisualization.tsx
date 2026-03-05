@@ -47,7 +47,11 @@ const ROLE_THEMES: Record<
   },
 };
 
-const PIE_COLORS = ["#B2DFDB", "#4DB6AC", "#00796B", "#004D40", "#80CBC4", "#26A69A"];
+const ROLE_PIE_COLORS: Record<string, string[]> = {
+  user: ["#B2DFDB", "#4DB6AC", "#00796B", "#004D40", "#80CBC4", "#26A69A"],
+  admin: ["#FFE0B2", "#FFB74D", "#F57C00", "#E65100", "#FFCC80", "#FFA726"],
+  auditor: ["#BBDEFB", "#64B5F6", "#1976D2", "#0D47A1", "#90CAF9", "#42A5F5"],
+};
 
 /* ======================== HELPERS ======================== */
 
@@ -71,7 +75,7 @@ const formatCurrencyCompact = (value: number): string => {
 interface PeriodSummary {
   id: string;
   year: number;
-  month: number | null;
+  semester: number;
   periodName: string;
   totalAnggaran: number;
   totalRealisasi: number;
@@ -91,6 +95,7 @@ export default function BudgetVisualization({
   year: number;
 }) {
   const theme = ROLE_THEMES[role] || ROLE_THEMES.user;
+  const PIE_COLORS = ROLE_PIE_COLORS[role] || ROLE_PIE_COLORS.user;
 
   // ---------- Fetch all periods for cross-year chart ----------
   const [allPeriods, setAllPeriods] = useState<PeriodSummary[]>([]);
@@ -110,26 +115,24 @@ export default function BudgetVisualization({
     fetchAllPeriods();
   }, [village.id]);
 
-  const crossYearData = useMemo(
-    () =>
-      allPeriods
-        .filter((p) => p.totalAnggaran > 0 || p.totalRealisasi > 0)
-        .map((p) => {
-          // Use periodName as the label since it's what admins enter
-          // Fall back to year + semester type
-          let label = p.periodName || `${p.year}`;
-          // If periodName doesn't already include the year, prepend it
-          if (p.periodName && !p.periodName.includes(String(p.year))) {
-            label = `${p.periodName} ${p.year}`;
-          }
-          return {
-            label,
-            anggaran: p.totalAnggaran,
-            realisasi: p.totalRealisasi,
-          };
-        }),
-    [allPeriods],
-  );
+  const crossYearData = useMemo(() => {
+    // Group by year and sum anggaran + realisasi
+    const byYear = new Map<number, { anggaran: number; realisasi: number }>();
+    for (const p of allPeriods) {
+      const existing = byYear.get(p.year) || { anggaran: 0, realisasi: 0 };
+      existing.anggaran += p.totalAnggaran;
+      existing.realisasi += p.totalRealisasi;
+      byYear.set(p.year, existing);
+    }
+    return Array.from(byYear.entries())
+      .filter(([, v]) => v.anggaran > 0 || v.realisasi > 0)
+      .sort(([a], [b]) => a - b)
+      .map(([year, v]) => ({
+        label: String(year),
+        anggaran: v.anggaran,
+        realisasi: v.realisasi,
+      }));
+  }, [allPeriods]);
 
   // ---------- Aggregate by main category ----------
   const categoryData = useMemo(() => {
@@ -188,6 +191,49 @@ export default function BudgetVisualization({
       })),
     [categoryData],
   );
+
+  // ---------- Sub-category breakdown per main category ----------
+  const subCategoryBreakdown = useMemo(() => {
+    const result: {
+      mainCode: string;
+      mainName: string;
+      mainAnggaran: number;
+      mainRealisasi: number;
+      subs: { code: string; name: string; anggaran: number; realisasi: number }[];
+    }[] = [];
+
+    categoryData.forEach((cat) => {
+      const items = budgetData.budgetItems.filter(
+        (item) => item.mainCategory.code === cat.code
+      );
+      const subMap = new Map<string, { code: string; name: string; anggaran: number; realisasi: number }>();
+      items.forEach((item) => {
+        if (item.subCategory) {
+          const key = item.subCategory.code;
+          const existing = subMap.get(key);
+          if (existing) {
+            existing.anggaran += Number(item.budgetAmount);
+            existing.realisasi += Number(item.realization);
+          } else {
+            subMap.set(key, {
+              code: item.subCategory.code,
+              name: item.subCategory.name,
+              anggaran: Number(item.budgetAmount),
+              realisasi: Number(item.realization),
+            });
+          }
+        }
+      });
+      result.push({
+        mainCode: cat.code,
+        mainName: cat.name,
+        mainAnggaran: cat.anggaran,
+        mainRealisasi: cat.realisasi,
+        subs: Array.from(subMap.values()).sort((a, b) => a.code.localeCompare(b.code)),
+      });
+    });
+    return result;
+  }, [categoryData, budgetData]);
 
   if (categoryData.length === 0) {
     return (
@@ -259,109 +305,61 @@ export default function BudgetVisualization({
           </div>
         </div>
 
-        {/* Center: Cross-Year Comparison Bar Chart */}
+        {/* Center: 3 Category Donut Charts */}
         <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 flex flex-col">
           <p className="text-white text-center font-bold text-sm mb-1">
-            Perbandingan Realisasi Semua Periode
+            Realisasi per Kategori
           </p>
-          <p className="text-white/70 text-center text-[10px] uppercase tracking-wider mb-2">
-            Anggaran vs Realisasi per Tahun & Semester
+          <p className="text-white/70 text-center text-[10px] uppercase tracking-wider mb-3">
+            % Realisasi | {year}
           </p>
-          <div className="flex-1 min-h-0">
-            {crossYearData.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={crossYearData}
-                  margin={{ top: 20, right: 10, left: 10, bottom: 5 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.15)" vertical={false} />
-                  <XAxis
-                    dataKey="label"
-                    tick={{ fontSize: 9, fill: "rgba(255,255,255,0.8)" }}
-                    axisLine={false}
-                    tickLine={false}
-                    interval={0}
-                    angle={-20}
-                    textAnchor="end"
-                    height={40}
-                  />
-                  <YAxis
-                    tick={{ fontSize: 9, fill: "rgba(255,255,255,0.6)" }}
-                    axisLine={false}
-                    tickLine={false}
-                    tickFormatter={(v: number) => formatCurrencyCompact(v)}
-                    width={55}
-                  />
-                  <Tooltip
-                    cursor={{ fill: "rgba(255,255,255,0.08)" }}
-                    content={({ active, payload, label }) => {
-                      if (!active || !payload || payload.length === 0) return null;
-                      const anggaran = Number(payload[0]?.value ?? 0);
-                      const realisasi = Number(payload[1]?.value ?? 0);
-                      const pct = anggaran > 0 ? ((realisasi / anggaran) * 100).toFixed(1) : "0";
-                      return (
-                        <div className="bg-white rounded-xl shadow-lg px-4 py-3 text-sm min-w-[200px]">
-                          <p className="font-bold text-gray-800 mb-2 border-b border-gray-100 pb-1.5">{label}</p>
-                          <div className="space-y-1.5">
-                            <div className="flex justify-between items-center">
-                              <span className="flex items-center gap-1.5">
-                                <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: theme.primary, opacity: 0.4 }} />
-                                <span className="text-gray-500 text-xs">Anggaran</span>
-                              </span>
-                              <span className="font-semibold text-gray-800 text-xs">{formatCurrencyFull(anggaran)}</span>
-                            </div>
-                            <div className="flex justify-between items-center">
-                              <span className="flex items-center gap-1.5">
-                                <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: theme.primary }} />
-                                <span className="text-gray-500 text-xs">Realisasi</span>
-                              </span>
-                              <span className="font-semibold text-gray-800 text-xs">{formatCurrencyFull(realisasi)}</span>
-                            </div>
-                            <div className="flex justify-between items-center pt-1 border-t border-gray-100">
-                              <span className="text-gray-500 text-xs">% Realisasi</span>
-                              <span className="font-bold text-xs" style={{ color: Number(pct) >= 75 ? "#16A34A" : Number(pct) >= 50 ? "#CA8A04" : "#DC2626" }}>
-                                {pct}%
-                              </span>
-                            </div>
-                          </div>
+          <div className="flex-1 min-h-0 flex items-center justify-center">
+            {categoryData.length > 0 ? (
+              <div className="flex items-center justify-around w-full gap-2">
+                {categoryData.map((c) => {
+                  const pct = c.anggaran > 0 ? ((c.realisasi / c.anggaran) * 100) : 0;
+                  const catDonut = [
+                    { name: "Realisasi", value: c.realisasi },
+                    { name: "Sisa", value: Math.max(0, c.anggaran - c.realisasi) },
+                  ];
+                  return (
+                    <div key={c.code} className="flex flex-col items-center">
+                      <div className="relative w-[100px] h-[100px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <PieChart>
+                            <Pie
+                              data={catDonut}
+                              cx="50%"
+                              cy="50%"
+                              innerRadius={30}
+                              outerRadius={45}
+                              dataKey="value"
+                              startAngle={90}
+                              endAngle={-270}
+                              strokeWidth={0}
+                            >
+                              <Cell fill="white" />
+                              <Cell fill="rgba(255,255,255,0.2)" />
+                            </Pie>
+                          </PieChart>
+                        </ResponsiveContainer>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center">
+                          <span className="text-white text-base font-extrabold">
+                            {pct.toFixed(1)}%
+                          </span>
                         </div>
-                      );
-                    }}
-                  />
-                  <Bar
-                    dataKey="anggaran"
-                    fill="rgba(255,255,255,0.35)"
-                    radius={[3, 3, 0, 0]}
-                    barSize={16}
-                    name="Anggaran"
-                    label={{ position: "top", fontSize: 8, fill: "rgba(255,255,255,0.7)", formatter: (v: any) => { const n = Number(v); return n > 0 ? formatCurrencyCompact(n) : ''; } }}
-                  />
-                  <Bar
-                    dataKey="realisasi"
-                    fill="white"
-                    radius={[3, 3, 0, 0]}
-                    barSize={16}
-                    name="Realisasi"
-                    label={{ position: "top", fontSize: 8, fill: "white", formatter: (v: any) => { const n = Number(v); return n > 0 ? formatCurrencyCompact(n) : ''; } }}
-                  />
-                  </BarChart>
-              </ResponsiveContainer>
+                      </div>
+                      <p className="text-white text-[10px] font-semibold mt-1 text-center leading-tight">{c.name}</p>
+                      <p className="text-white/50 text-[9px] text-center">{formatCurrencyCompact(c.realisasi)} / {formatCurrencyCompact(c.anggaran)}</p>
+                    </div>
+                  );
+                })}
+              </div>
             ) : (
-              <div className="flex-1 flex items-center justify-center">
-                <p className="text-white/50 text-xs">Memuat data...</p>
+              <div className="flex items-center justify-center">
+                <p className="text-white/50 text-xs">Tidak ada data</p>
               </div>
             )}
-          </div>
-          {/* Legend */}
-          <div className="flex justify-center gap-4 mt-2">
-            <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-white/35" />
-              <span className="text-white/70 text-[10px]">Anggaran</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-white" />
-              <span className="text-white/70 text-[10px]">Realisasi</span>
-            </div>
           </div>
         </div>
 
@@ -392,7 +390,6 @@ export default function BudgetVisualization({
                 </Pie>
               </PieChart>
             </ResponsiveContainer>
-            {/* Center label */}
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <span className="text-white text-xl font-extrabold">
                 {realisasiPct.toFixed(0)}%
@@ -405,87 +402,11 @@ export default function BudgetVisualization({
         </div>
       </div>
 
+
+
       {/* ========== BOTTOM SECTION ========== */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* ---- Column 1: Realisasi Pct + Mini Bar ---- */}
-        <div className="bg-white rounded-2xl shadow-md border border-gray-100 p-5 flex flex-col gap-4">
-          {/* Big % */}
-          <div>
-            <p className="text-gray-500 text-[10px] font-semibold uppercase tracking-wider mb-2">
-              Persentase Realisasi
-            </p>
-            <div className="flex items-center gap-3">
-              <span
-                className="text-3xl font-extrabold px-4 py-1 rounded-full text-white"
-                style={{ backgroundColor: theme.primary }}
-              >
-                {realisasiPct.toFixed(1)}%
-              </span>
-            </div>
-          </div>
-
-          {/* Target vs Actual */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <p className="text-gray-400 text-[10px] font-semibold uppercase tracking-wider">
-                Sisa Anggaran
-              </p>
-              <p className="text-gray-800 text-sm font-bold">
-                {formatCurrencyCompact(Math.abs(selisih))}
-              </p>
-            </div>
-            <div>
-              <p className="text-gray-400 text-[10px] font-semibold uppercase tracking-wider">
-                Jumlah Kategori
-              </p>
-              <p className="text-gray-800 text-sm font-bold">
-                {categoryData.length} Kategori
-              </p>
-            </div>
-          </div>
-
-          {/* Small bar chart: realisasi per category */}
-          <div>
-            <p className="text-gray-500 text-[10px] font-semibold uppercase tracking-wider mb-2">
-              Realisasi per Kategori
-            </p>
-            <ResponsiveContainer width="100%" height={120}>
-              <BarChart
-                data={categoryData.map((c) => ({
-                  name: c.name.length > 8 ? c.name.substring(0, 8) + "…" : c.name,
-                  realisasi: c.realisasi,
-                }))}
-                margin={{ top: 0, right: 0, left: 0, bottom: 0 }}
-              >
-                <XAxis
-                  dataKey="name"
-                  tick={{ fontSize: 9, fill: "#9CA3AF" }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  contentStyle={{
-                    background: "white",
-                    border: "none",
-                    borderRadius: "10px",
-                    fontSize: "11px",
-                    boxShadow: "0 4px 20px rgba(0,0,0,0.12)",
-                  }}
-                  formatter={(value: any) => [formatCurrencyFull(Number(value)), "Realisasi"]}
-                />
-                <Bar
-                  dataKey="realisasi"
-                  fill={theme.primary}
-                  radius={[3, 3, 0, 0]}
-                  barSize={28}
-                  fillOpacity={0.85}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* ---- Column 2: Pie Chart Komposisi ---- */}
+      <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-4">
+        {/* ---- Left: Komposisi Anggaran ---- */}
         <div className="bg-white rounded-2xl shadow-md border border-gray-100 p-5 flex flex-col">
           <p className="text-gray-500 text-[10px] font-semibold uppercase tracking-wider mb-3">
             Komposisi Anggaran
@@ -554,138 +475,177 @@ export default function BudgetVisualization({
           </div>
         </div>
 
-        {/* ---- Column 3: KPI Cards + Line Chart ---- */}
-        <div className="flex flex-col gap-4">
-          {categoryData.map((cat, idx) => {
-            const pct = cat.anggaran > 0 ? (cat.realisasi / cat.anggaran) * 100 : 0;
-            const diff = cat.anggaran - cat.realisasi;
-
-            // Generate fake-ish sparkline data from sub-items
-            const sparkline = budgetData.budgetItems
-              .filter((item) => item.mainCategory.code === cat.code)
-              .sort((a, b) => a.orderNumber - b.orderNumber)
-              .map((item, i) => ({
-                idx: i,
-                val: Number(item.realization),
-              }));
-
+        {/* ---- Right: Sub-Category Breakdown Cards ---- */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {subCategoryBreakdown.map((cat, catIdx) => {
+            const mainPct = cat.mainAnggaran > 0 ? ((cat.mainRealisasi / cat.mainAnggaran) * 100) : 0;
+            const catColor = PIE_COLORS[catIdx % PIE_COLORS.length];
             return (
               <div
-                key={cat.code}
-                className="bg-white rounded-2xl shadow-md border border-gray-100 p-4 flex items-stretch gap-3"
+                key={cat.mainCode}
+                className="bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden flex flex-col"
               >
-                {/* Left: KPI */}
-                <div className="flex-shrink-0 flex flex-col justify-center min-w-[120px]">
-                  <p className="text-gray-400 text-[10px] font-semibold uppercase tracking-wider">
-                    {cat.name}
-                  </p>
-                  <div
-                    className="mt-1 px-3 py-1 rounded-lg inline-block w-fit text-white font-bold text-sm"
-                    style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }}
-                  >
-                    {pct.toFixed(1)}%
+                {/* Card Header */}
+                <div
+                  className="px-4 py-3 flex items-center justify-between"
+                  style={{ background: `linear-gradient(135deg, ${catColor}15, ${catColor}08)` }}
+                >
+                  <div>
+                    <p className="text-gray-800 font-bold text-sm">{cat.mainName}</p>
+                    <p className="text-gray-400 text-[10px] uppercase tracking-wider">Rincian Sub Kategori</p>
                   </div>
-                  <p className="text-gray-400 text-[10px] mt-1">
-                    Selisih: {formatCurrencyCompact(Math.abs(diff))}
-                  </p>
+                  <div
+                    className="px-3 py-1 rounded-full text-white text-xs font-bold"
+                    style={{ backgroundColor: catColor }}
+                  >
+                    {mainPct.toFixed(1)}%
+                  </div>
                 </div>
 
-                {/* Right: Sparkline */}
-                <div className="flex-1 min-w-0">
-                  <ResponsiveContainer width="100%" height={80}>
-                    {sparkline.length > 1 ? (
-                      <LineChart data={sparkline} margin={{ top: 5, right: 5, left: 5, bottom: 5 }}>
-                        <Tooltip
-                          contentStyle={{
-                            background: "white",
-                            border: "none",
-                            borderRadius: "8px",
-                            fontSize: "10px",
-                            boxShadow: "0 2px 10px rgba(0,0,0,0.1)",
-                          }}
-                          formatter={(value: number) => [formatCurrencyFull(value), "Realisasi"]}
-                          labelFormatter={() => ""}
-                        />
-                        <Line
-                          type="monotone"
-                          dataKey="val"
-                          stroke={PIE_COLORS[idx % PIE_COLORS.length]}
-                          strokeWidth={2}
-                          dot={{ r: 3, fill: PIE_COLORS[idx % PIE_COLORS.length] }}
-                          activeDot={{ r: 5 }}
-                        />
-                      </LineChart>
-                    ) : (
-                      <BarChart data={sparkline} margin={{ top: 5, right: 5, left: 5, bottom: 5 }}>
-                        <Bar
-                          dataKey="val"
-                          fill={PIE_COLORS[idx % PIE_COLORS.length]}
-                          radius={[3, 3, 0, 0]}
-                          barSize={24}
-                        />
-                        <Tooltip
-                          contentStyle={{
-                            background: "white",
-                            border: "none",
-                            borderRadius: "8px",
-                            fontSize: "10px",
-                            boxShadow: "0 2px 10px rgba(0,0,0,0.1)",
-                          }}
-                          formatter={(value: number) => [formatCurrencyFull(value), "Realisasi"]}
-                        />
-                      </BarChart>
-                    )}
-                  </ResponsiveContainer>
-                  {/* Mini labels */}
-                  <div className="flex justify-between px-1">
-                    <span className="text-[9px] text-gray-400">
-                      {formatCurrencyCompact(cat.realisasi)}
-                    </span>
-                    <span className="text-[9px] text-gray-400">
-                      {formatCurrencyCompact(cat.anggaran)}
-                    </span>
+                {/* Summary Row */}
+                <div className="px-4 py-2 border-b border-gray-50 grid grid-cols-2 gap-2">
+                  <div>
+                    <p className="text-[9px] text-gray-400 uppercase tracking-wider">Anggaran</p>
+                    <p className="text-xs font-bold text-gray-800">{formatCurrencyCompact(cat.mainAnggaran)}</p>
                   </div>
+                  <div>
+                    <p className="text-[9px] text-gray-400 uppercase tracking-wider">Realisasi</p>
+                    <p className="text-xs font-bold" style={{ color: catColor }}>{formatCurrencyCompact(cat.mainRealisasi)}</p>
+                  </div>
+                </div>
+
+                {/* Sub-category list */}
+                <div className="px-4 py-3 flex-1 space-y-3">
+                  {cat.subs.length > 0 ? cat.subs.map((sub) => {
+                    const subPct = sub.anggaran > 0 ? ((sub.realisasi / sub.anggaran) * 100) : 0;
+                    const barWidth = Math.min(subPct, 100);
+                    return (
+                      <div key={sub.code}>
+                        <div className="flex items-center justify-between mb-1">
+                          <p className="text-[11px] text-gray-700 font-medium leading-tight flex-1 mr-2">
+                            <span className="text-gray-400 text-[10px] font-mono mr-1">{sub.code}</span>
+                            {sub.name}
+                          </p>
+                          <span
+                            className="text-[10px] font-bold flex-shrink-0"
+                            style={{ color: subPct >= 75 ? "#16A34A" : subPct >= 50 ? "#CA8A04" : catColor }}
+                          >
+                            {subPct.toFixed(1)}%
+                          </span>
+                        </div>
+                        {/* Progress bar */}
+                        <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full transition-all duration-500"
+                            style={{
+                              width: `${barWidth}%`,
+                              background: `linear-gradient(90deg, ${catColor}80, ${catColor})`,
+                            }}
+                          />
+                        </div>
+                        <div className="flex justify-between mt-0.5">
+                          <span className="text-[9px] text-gray-400">{formatCurrencyCompact(sub.realisasi)}</span>
+                          <span className="text-[9px] text-gray-400">{formatCurrencyCompact(sub.anggaran)}</span>
+                        </div>
+                      </div>
+                    );
+                  }) : (
+                    <p className="text-gray-400 text-xs text-center py-4">Tidak ada sub kategori</p>
+                  )}
                 </div>
               </div>
             );
           })}
+        </div>
+      </div>
 
-          {/* Trend % */}
-          <div className="bg-white rounded-2xl shadow-md border border-gray-100 p-4">
-            <p className="text-gray-400 text-[10px] font-semibold uppercase tracking-wider mb-2">
-              Tren Realisasi (%)
-            </p>
-            <ResponsiveContainer width="100%" height={80}>
-              <LineChart data={lineData} margin={{ top: 5, right: 10, left: 10, bottom: 0 }}>
+      {/* ========== CROSS-YEAR COMPARISON (very bottom) ========== */}
+      {crossYearData.length > 0 && (
+        <div className="bg-white rounded-2xl shadow-md border border-gray-100 p-5">
+          <p className="text-gray-800 font-bold text-base mb-1">
+            Perbandingan Realisasi Semua Periode
+          </p>
+          <p className="text-gray-400 text-[10px] uppercase tracking-wider mb-4">
+            Anggaran vs Realisasi per Tahun
+          </p>
+          <div style={{ height: 220 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={crossYearData}
+                margin={{ top: 20, right: 20, left: 20, bottom: 5 }}
+                barGap={8}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
                 <XAxis
-                  dataKey="name"
-                  tick={{ fontSize: 9, fill: "#9CA3AF" }}
+                  dataKey="label"
+                  tick={{ fontSize: 12, fill: "#6b7280", fontWeight: 600 }}
                   axisLine={false}
                   tickLine={false}
                 />
+                <YAxis
+                  tick={{ fontSize: 10, fill: "#9ca3af" }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(v: number) => formatCurrencyCompact(v)}
+                  width={60}
+                />
                 <Tooltip
-                  contentStyle={{
-                    background: "white",
-                    border: "none",
-                    borderRadius: "8px",
-                    fontSize: "10px",
-                    boxShadow: "0 2px 10px rgba(0,0,0,0.1)",
+                  cursor={{ fill: "rgba(0,0,0,0.04)" }}
+                  content={({ active, payload, label }) => {
+                    if (!active || !payload || payload.length === 0) return null;
+                    const anggaran = Number(payload[0]?.value ?? 0);
+                    const realisasi = Number(payload[1]?.value ?? 0);
+                    const pct = anggaran > 0 ? ((realisasi / anggaran) * 100).toFixed(1) : "0";
+                    return (
+                      <div className="bg-white rounded-xl shadow-lg px-4 py-3 text-sm min-w-[200px] border border-gray-100">
+                        <p className="font-bold text-gray-800 mb-2 border-b border-gray-100 pb-1.5">{label}</p>
+                        <div className="space-y-1.5">
+                          <div className="flex justify-between items-center">
+                            <span className="flex items-center gap-1.5">
+                              <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: theme.primary, opacity: 0.4 }} />
+                              <span className="text-gray-500 text-xs">Anggaran</span>
+                            </span>
+                            <span className="font-semibold text-gray-800 text-xs">{formatCurrencyFull(anggaran)}</span>
+                          </div>
+                          <div className="flex justify-between items-center">
+                            <span className="flex items-center gap-1.5">
+                              <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: theme.primary }} />
+                              <span className="text-gray-500 text-xs">Realisasi</span>
+                            </span>
+                            <span className="font-semibold text-gray-800 text-xs">{formatCurrencyFull(realisasi)}</span>
+                          </div>
+                          <div className="flex justify-between items-center pt-1 border-t border-gray-100">
+                            <span className="text-gray-500 text-xs">% Realisasi</span>
+                            <span className="font-bold text-xs" style={{ color: Number(pct) >= 75 ? "#16A34A" : Number(pct) >= 50 ? "#CA8A04" : "#DC2626" }}>
+                              {pct}%
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    );
                   }}
-                  formatter={(value: number) => [`${value}%`, "Realisasi"]}
                 />
-                <Line
-                  type="monotone"
-                  dataKey="persen"
-                  stroke={theme.primary}
-                  strokeWidth={2}
-                  dot={{ r: 4, fill: theme.primary, strokeWidth: 2, stroke: "white" }}
-                  activeDot={{ r: 6 }}
+                <Bar dataKey="anggaran" fill={theme.primary} fillOpacity={0.3} radius={[6, 6, 0, 0]} barSize={32} name="Anggaran"
+                  label={{ position: "top", fontSize: 10, fill: "#6b7280", fontWeight: 600, formatter: (v: any) => { const n = Number(v); return n > 0 ? formatCurrencyCompact(n) : ''; } }}
                 />
-              </LineChart>
+                <Bar dataKey="realisasi" fill={theme.primary} radius={[6, 6, 0, 0]} barSize={32} name="Realisasi"
+                  label={{ position: "top", fontSize: 10, fill: theme.primary, fontWeight: 600, formatter: (v: any) => { const n = Number(v); return n > 0 ? formatCurrencyCompact(n) : ''; } }}
+                />
+              </BarChart>
             </ResponsiveContainer>
           </div>
+          <div className="flex justify-center gap-6 mt-3">
+            <div className="flex items-center gap-2">
+              <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: theme.primary, opacity: 0.3 }} />
+              <span className="text-gray-500 text-xs font-medium">Anggaran</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: theme.primary }} />
+              <span className="text-gray-500 text-xs font-medium">Realisasi</span>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
