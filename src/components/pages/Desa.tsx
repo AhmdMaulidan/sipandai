@@ -30,6 +30,7 @@ export default async function Desa({ slug }: { slug: string }) {
               regency={village?.regency || ""}
               subDistrict={village?.subDistrict || ""}
               role={session?.user.role || "user"}
+              villageId={village.id}
             />
             <VillageMain village={village} slug={slug}></VillageMain>
           </div>

@@ -47,12 +47,14 @@ function filterBudgetData(data: BudgetData | null) {
   if (!data) return null;
 
   const activeItems = data.budgetItems.filter(
-    (item) => item.budgetAmount > 0 || item.realization > 0
+    (item) => Number(item.budgetAmount) > 0 || Number(item.realization) > 0
   );
 
   const groupedByCategory = activeItems.reduce((acc, item) => {
     const categoryName = item.mainCategory?.name || "Unknown Category";
     const subCategoryName = item.subCategory?.name || "Unknown Subcategory";
+    const budget = Number(item.budgetAmount);
+    const real = Number(item.realization);
 
     if (!acc[categoryName]) {
       acc[categoryName] = {};
@@ -65,12 +67,10 @@ function filterBudgetData(data: BudgetData | null) {
     acc[categoryName][subCategoryName].push({
       itemCode: item.itemCode,
       description: item.description,
-      budgetAmount: item.budgetAmount,
-      realization: item.realization,
+      budgetAmount: budget,
+      realization: real,
       realizationPercentage:
-        item.budgetAmount > 0
-          ? Math.round((item.realization / item.budgetAmount) * 100)
-          : 0,
+        budget > 0 ? Math.round((real / budget) * 100) : 0,
       notes: item.notes,
     });
 
@@ -78,11 +78,11 @@ function filterBudgetData(data: BudgetData | null) {
   }, {} as Record<string, Record<string, any[]>>);
 
   const totalBudget = activeItems.reduce(
-    (sum, item) => sum + item.budgetAmount,
+    (sum, item) => sum + Number(item.budgetAmount),
     0
   );
   const totalRealization = activeItems.reduce(
-    (sum, item) => sum + item.realization,
+    (sum, item) => sum + Number(item.realization),
     0
   );
   const overallRealizationPercentage =
@@ -102,19 +102,21 @@ function filterBudgetData(data: BudgetData | null) {
   return {
     summary,
     groupedByCategory,
-    activeItems: activeItems.map((item) => ({
-      itemCode: item.itemCode,
-      description: item.description,
-      budgetAmount: item.budgetAmount,
-      realization: item.realization,
-      realizationPercentage:
-        item.budgetAmount > 0
-          ? Math.round((item.realization / item.budgetAmount) * 100)
-          : 0,
-      notes: item.notes,
-      mainCategory: item.mainCategory?.name || "Unknown",
-      subCategory: item.subCategory?.name || "Unknown",
-    })),
+    activeItems: activeItems.map((item) => {
+      const budget = Number(item.budgetAmount);
+      const real = Number(item.realization);
+      return {
+        itemCode: item.itemCode,
+        description: item.description,
+        budgetAmount: budget,
+        realization: real,
+        realizationPercentage:
+          budget > 0 ? Math.round((real / budget) * 100) : 0,
+        notes: item.notes,
+        mainCategory: item.mainCategory?.name || "Unknown",
+        subCategory: item.subCategory?.name || "Unknown",
+      };
+    }),
   };
 }
 

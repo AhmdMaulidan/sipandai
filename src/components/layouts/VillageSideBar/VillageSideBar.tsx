@@ -7,6 +7,25 @@ import { useWrapperVillage } from "@/components/ui/Village/WrapperVillage";
 import { getBorderColor, getTextColor } from "@/utils/colors";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+interface RecommendationItem {
+  kategori: string;
+  anggaranSaatIni: number;
+  rekomendasiAnggaran: number;
+  perubahan: string;
+  persentasePerubahan: number;
+  alasan: string;
+}
+
+function formatRupiah(num: number): string {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(num);
+}
 
 export default function VillageSideBar({
   villageName,
@@ -15,6 +34,7 @@ export default function VillageSideBar({
   subDistrict,
   role,
   id,
+  villageId,
 }: {
   villageName: String;
   province: String;
@@ -22,15 +42,67 @@ export default function VillageSideBar({
   subDistrict: String;
   role: any;
   id: string;
+  villageId?: string;
 }) {
   const route = useRouter();
   const { activeTab, setActiveTab } = useWrapperVillage();
+  const [recommendations, setRecommendations] = useState<RecommendationItem[]>([]);
+  const [summary, setSummary] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleReport = () => {
     if (role === "auditor") {
       route.push("/reports");
     } else {
       route.push(`/reports/${id}`);
+    }
+  };
+
+  const fetchRecommendation = async () => {
+    if (!villageId) return;
+    setLoading(true);
+    setError("");
+    setRecommendations([]);
+    setSummary("");
+
+    try {
+      const res = await fetch(
+        `/api/villages/AI/recommendation?villageId=${villageId}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || "Gagal mendapatkan rekomendasi");
+      }
+
+      const data = await res.json();
+      setRecommendations(data.rekomendasi || []);
+      setSummary(data.ringkasan || "");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal mendapatkan rekomendasi");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getChangeColor = (change: string) => {
+    switch (change.toLowerCase()) {
+      case "naik": return "text-green-600";
+      case "turun": return "text-red-600";
+      default: return "text-gray-600";
+    }
+  };
+
+  const getChangeIcon = (change: string) => {
+    switch (change.toLowerCase()) {
+      case "naik": return "↑";
+      case "turun": return "↓";
+      default: return "→";
     }
   };
 
@@ -99,39 +171,98 @@ export default function VillageSideBar({
               }}
             />
           ) : (
-            <>
-              <div className="rounded-lg bg-white pt-4 pl-2 pr-4 md:pr-7 pb-5 flex justify-between items-start">
+            <div className="rounded-lg bg-white pt-4 px-4 pb-4">
+              {/* Header */}
+              <div className="flex items-center gap-2 mb-3">
                 <Image
-                  src={`/assets/Village/VIllageMain/${
-                    role === "user"
-                      ? "shuriken"
-                      : role === "admin"
-                        ? "shurikenadmin"
-                        : "shurikenauditor"
-                  }.svg`}
+                  src="/assets/Village/VIllageMain/shurikenadmin.svg"
                   alt="logo"
-                  width={50}
-                  height={50}
+                  width={32}
+                  height={32}
                 />
-                <div className="my-4 w-full">
-                  <div className="mb-5">
-                    <h1
-                      className={`text-lg md:text-2xl font-bold ${getTextColor(
-                        role,
-                      )}`}
-                    >
-                      Rekomendasi Anggaran
-                    </h1>
-                    <p className="mt-2 text-sm md:text-lg text-gray-700">
-                      Klik tab "AI Summary" untuk melihat rekomendasi anggaran
-                      berdasarkan data anggaran dan realisasi desa. Rekomendasi
-                      ini dapat membantu dalam perencanaan anggaran desa yang
-                      lebih efektif dan efisien.
-                    </p>
-                  </div>
-                </div>
+                <h1 className={`text-lg font-bold ${getTextColor(role)}`}>
+                  Rekomendasi Anggaran
+                </h1>
               </div>
-            </>
+
+              {/* Initial state */}
+              {!loading && !summary && !error && (
+                <p className="text-sm text-gray-500 mb-3">
+                  Analisis data historis anggaran dan dapatkan rekomendasi alokasi budget untuk periode berikutnya.
+                </p>
+              )}
+
+              {/* Loading */}
+              {loading && (
+                <div className="flex items-center gap-2 py-4 justify-center">
+                  <div className="w-5 h-5 border-2 border-[#E27303] border-t-transparent rounded-full animate-spin"></div>
+                  <p className="text-sm text-gray-500">Menganalisis data anggaran...</p>
+                </div>
+              )}
+
+              {/* Error */}
+              {error && !loading && (
+                <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-3">
+                  <p className="text-sm text-red-600">{error}</p>
+                </div>
+              )}
+
+              {/* Results */}
+              {summary && !loading && (
+                <div className="space-y-3 max-h-[400px] overflow-y-auto">
+                  {/* Summary */}
+                  <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
+                    <p className="text-sm text-gray-700 leading-relaxed">{summary}</p>
+                  </div>
+
+                  {/* Recommendation cards */}
+                  {recommendations.map((rec, idx) => (
+                    <div
+                      key={idx}
+                      className="border border-gray-200 rounded-lg p-3 hover:border-gray-300 transition-colors"
+                    >
+                      <div className="flex items-start justify-between gap-2 mb-1.5">
+                        <h3 className="text-sm font-semibold text-gray-800 leading-tight">
+                          {rec.kategori}
+                        </h3>
+                        <span className={`text-xs font-bold whitespace-nowrap ${getChangeColor(rec.perubahan)}`}>
+                          {getChangeIcon(rec.perubahan)} {rec.persentasePerubahan}%
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2 text-xs text-gray-500 mb-1.5">
+                        <span>{formatRupiah(rec.anggaranSaatIni)}</span>
+                        <span>→</span>
+                        <span className={`font-semibold ${getChangeColor(rec.perubahan)}`}>
+                          {formatRupiah(rec.rekomendasiAnggaran)}
+                        </span>
+                      </div>
+
+                      <p className="text-xs text-gray-500 leading-relaxed">
+                        {rec.alasan}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Button */}
+              <button
+                onClick={fetchRecommendation}
+                disabled={loading}
+                className={`mt-3 w-full py-2.5 px-4 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
+                  loading
+                    ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                    : "bg-[#E27303] hover:bg-[#C25A00] text-white shadow-sm"
+                }`}
+              >
+                {loading
+                  ? "Memproses..."
+                  : summary
+                    ? "Muat Ulang Rekomendasi"
+                    : "Dapatkan Rekomendasi AI"}
+              </button>
+            </div>
           )}
         </div>
       </div>
