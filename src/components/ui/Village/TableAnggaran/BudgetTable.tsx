@@ -72,7 +72,7 @@ export default function BudgetTable({
 
             sectionData.push({
               kode: item.itemCode || "",
-              uraian: `    ${item.description}`, // Added indentation for items
+              uraian: item.description,
               anggaran: formatCurrency(Number(item.budgetAmount)),
               realisasi: formatCurrency(Number(item.realization)),
               persen: calculatePercentage(
@@ -117,7 +117,7 @@ export default function BudgetTable({
               </tr>
               <tr>
                 <th className="border border-white py-1" colSpan={5}>
-                  {year}
+                  {year}{budgetData.semester === 3 ? '' : ` Semester ${budgetData.semester}`}
                 </th>
               </tr>
               <tr>
@@ -144,10 +144,12 @@ export default function BudgetTable({
                       <b>{section.title}</b>
                     </td>
                   </tr>
-                  {section.data?.map((data, dataIndex) => (
+                  {section.data?.map((data, dataIndex) => {
+                    const isSubCategory = data.kode.split('.').length === 2;
+                    return (
                     <tr className="text-center" key={dataIndex}>
-                      <td className="border border-white py-1">{data.kode}</td>
-                      <td className="border border-white text-left pl-2 py-1">
+                      <td className={`border border-white py-1 ${isSubCategory ? 'font-bold' : ''}`}>{data.kode}</td>
+                      <td className={`border border-white text-left py-1 ${isSubCategory ? 'pl-2 font-bold' : 'pl-6'}`}>
                         {data.uraian}
                       </td>
                       <td className="border border-white py-1">
@@ -160,7 +162,8 @@ export default function BudgetTable({
                         {data.persen}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                   <tr className="text-center text-md">
                     <td className="border border-white py-1">
                       <b>{section.total?.summary}</b>

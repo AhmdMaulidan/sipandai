@@ -14,7 +14,7 @@ export default function AspirasiCard({
   const fullText = aspiration.recomendation ? aspiration.recomendation : "";
   return (
     <>
-      <div className="bg-gray-50 border-2 border-gray-200 p-5 rounded-2xl shadow-xl">
+      <div className="bg-gray-50 border-2 border-gray-200 p-5 rounded-2xl shadow-sm hover:shadow-xl transition-shadow duration-300">
         <div className="flex gap-3 mb-5 items-center">
           <p className="text-[#0093DD] font-bold text-sm bg-[#E8F7FF] py-1 px-3 rounded-md">
             ASPIRASI
@@ -69,7 +69,7 @@ export default function AspirasiCard({
               alt="ai"
             />
             <span className="text-gray-500 font-semibold uppercase">
-              {aspiration.village.villageName}
+              {aspiration.location}
             </span>
             <div className="mx-3"></div>
             {role === "admin" && (

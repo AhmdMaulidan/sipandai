@@ -10,7 +10,8 @@ export async function postLaporan({
   description,
   mainCategory,
   title,
-  userId
+  userId,
+  files,
 }: {
   description: string;
   mainCategory: string;
@@ -18,7 +19,8 @@ export async function postLaporan({
   villageSlug: string;
   year: number;
   month: number;
-  userId : string;
+  userId: string;
+  files?: { fileName: string; fileSize: number; fileType: string; fileUrl: string }[];
 }) {
   try {
     const village = await prisma.village.findFirst({
@@ -33,7 +35,7 @@ export async function postLaporan({
     if(!village){
         throw new Error("village not found");
     }
-    await prisma.laporan.create({
+    const laporan = await prisma.laporan.create({
       data: {
         year,
         month,
@@ -41,8 +43,15 @@ export async function postLaporan({
         mainCategory: mainCategory,
         title,
         userId,
-        villageId : village?.id
-          
+        villageId : village?.id,
+        prove: files && files.length > 0 ? {
+          create: files.map((f) => ({
+            fileName: f.fileName,
+            fileSize: BigInt(f.fileSize),
+            fileType: f.fileType,
+            fileUrl: f.fileUrl,
+          })),
+        } : undefined,
       },
     });
     console.log("Laporan created successfully for village:", villageSlug);

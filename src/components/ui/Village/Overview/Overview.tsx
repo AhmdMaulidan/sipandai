@@ -36,6 +36,7 @@ export default function Overview({
   );
   const [showTemplateModal, setShowTemplateModal] = useState(false);
   const [autoTemplateEdit, setAutoTemplateEdit] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   // Fetch year options from database
   const [yearOptions, setYearOptions] = useState<number[]>(() => {
@@ -140,13 +141,14 @@ export default function Overview({
       </div>
 
       <TableMenu
+        key={`${selectedYear}-${selectedSemester}-${refreshKey}`}
         role={role}
         semester={Number(selectedSemester)}
         year={Number(selectedYear)}
         village={village}
         autoTemplateEdit={autoTemplateEdit}
         onTemplateEditDone={() => setAutoTemplateEdit(false)}
-        onTemplateDeleted={() => refreshYears()}
+        onTemplateDeleted={() => { setRefreshKey(k => k + 1); refreshYears(); }}
       ></TableMenu>
 
       {showTemplateModal && (
@@ -159,6 +161,7 @@ export default function Overview({
             await refreshYears();
             setSelectedYear(year.toString());
             setSelectedSemester(semester.toString());
+            setRefreshKey(k => k + 1);
             setAutoTemplateEdit(true);
           }}
         />

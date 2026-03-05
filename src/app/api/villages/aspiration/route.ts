@@ -17,6 +17,9 @@ export async function GET(request: NextRequest) {
         villageId: villageId,
         ...(status ? { status: status } : {})
       },
+      orderBy: {
+        createdAt: 'desc',
+      },
       include: {
         village: {
           select: {

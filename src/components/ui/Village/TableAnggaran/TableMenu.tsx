@@ -10,7 +10,6 @@ import { Village } from "@prisma/client";
 import { BudgetPeriod } from "@/utils/types";
 import { getBorderColor, getTextColor } from "@/utils/colors";
 import Button from "../../Navbar/Button";
-import { postBudgetPeriod } from "@/action/postBudgetPeriod";
 import LoadingSpinner from "../../component/loading";
 import AdminInputTable from "./Admin/AdminInputTable";
 import AdminTemplateTable from "./Admin/AdminTemplateTable";
@@ -75,24 +74,8 @@ export default function TableMenu({
       try {
         const url = `/api/villages/table?id=${village.id}&year=${year}&semester=${semester}`;
         
-        // 1. Initial Fetch
-        let response = await fetch(url);
-        let result = await response.json();
-
-        if (!result.data && role === "admin" && semester != 3) {
-          const postResponse = await postBudgetPeriod({
-            periodName: `apdes semester ${semester} tahun ${year}`,
-            year,
-            semester,
-            villageId: village.id
-          });
-
-          if (!postResponse.success) {
-            throw new Error(postResponse.message || "Failed to initialize budget period");
-          }
-          response = await fetch(url);
-          result = await response.json();
-        }
+        const response = await fetch(url);
+        const result = await response.json();
 
         setBudgetData(result.data);
       } catch (err) {
