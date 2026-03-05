@@ -13,7 +13,9 @@ import Button from "../../Navbar/Button";
 import { postBudgetPeriod } from "@/action/postBudgetPeriod";
 import LoadingSpinner from "../../component/loading";
 import AdminInputTable from "./Admin/AdminInputTable";
+import AdminTemplateTable from "./Admin/AdminTemplateTable";
 import { finalizeBudget } from "@/action/updateBudgetItem";
+import { deleteBudgetPeriod } from "@/action/deleteBudgetPeriod";
 import Swal from "sweetalert2";
 
 export default function TableMenu({
@@ -21,11 +23,17 @@ export default function TableMenu({
   semester,
   year,
   village,
+  autoTemplateEdit,
+  onTemplateEditDone,
+  onTemplateDeleted,
 }: {
   role: string;
   semester: number;
   year: number;
   village: Village;
+  autoTemplateEdit?: boolean;
+  onTemplateEditDone?: () => void;
+  onTemplateDeleted?: () => void;
 }) {
   const pathname = usePathname();
   const [activeTab, setActiveTab] = useState<"visualisasi" | "table" | "ai">(
@@ -34,8 +42,29 @@ export default function TableMenu({
   const [budgetData, setBudgetData] = useState<BudgetPeriod | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [editMode, setEditMode] = useState(false);
+
+  const [templateEditMode, setTemplateEditMode] = useState(false);
+
+  // Auto-enter template edit mode after template creation
+  useEffect(() => {
+    if (autoTemplateEdit && budgetData && !loading) {
+      setTemplateEditMode(true);
+      setActiveTab("table");
+      onTemplateEditDone?.();
+    }
+  }, [autoTemplateEdit, budgetData, loading]);
   
+
+  const refreshBudgetData = async () => {
+    try {
+      const url = `/api/villages/table?id=${village.id}&year=${year}&semester=${semester}`;
+      const response = await fetch(url);
+      const result = await response.json();
+      setBudgetData(result.data);
+    } catch (err) {
+      console.error("Error refreshing budget data:", err);
+    }
+  };
 
   useEffect(() => {
 
@@ -79,9 +108,7 @@ export default function TableMenu({
 
 
 
-  const handleEditModeChange = (editMode: boolean) => {
-    setEditMode(editMode);
-  }
+
 
   const finalizeBudgetPeriod = async () => {
       await Swal.fire({
@@ -209,48 +236,68 @@ export default function TableMenu({
             </div>
           )}
         </div>
-        {activeTab === "table" && role === "admin" && !budgetData?.isActive && (
+        {activeTab === "table" && role === "admin" && !budgetData?.isActive && !templateEditMode && (
           <div className="flex gap-3">
             <Button
-              className={`rounded-md ${editMode ? null : "bg-blue-600 hover:bg-blue-700"} py-2 px-4 text-white font-semibold flex justify-center items-center cursor-pointer h-fit`}
-              onClick={() => setEditMode(!editMode)}
+              className="rounded-md bg-[#E27303] hover:bg-[#C25A00] py-2 px-4 text-white font-semibold flex justify-center items-center cursor-pointer h-fit"
+              onClick={() => { setTemplateEditMode(true); }}
             >
-              {editMode ? (
-                null
-              ) : (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth="1.5"
-                  stroke="currentColor"
-                  className="w-4 h-4 mr-2"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125"
-                  />
-                </svg>
-              )}
-
-              <p>{editMode ? null : "Edit"}</p>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-4 h-4 mr-2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+              </svg>
+              <p>Edit Template</p>
             </Button>
-            {!editMode  && (
-              <Button 
-
-                onClick={finalizeBudgetPeriod}
-              className="rounded-md bg-[#5DAB2C] hover:bg-green-700 py-2 px-4 text-white font-semibold flex justify-center items-center cursor-pointer h-fit">
-                <Image
-                  src="/assets/Village/VillageMain/setuju.svg"
-                  className="mr-2"
-                  alt=""
-                  width={16}
-                  height={16}
-                />
-                <p>Finalisasi</p>
-              </Button>
-            )}
+            <Button 
+              onClick={finalizeBudgetPeriod}
+              className="rounded-md bg-[#5DAB2C] hover:bg-green-700 py-2 px-4 text-white font-semibold flex justify-center items-center cursor-pointer h-fit"
+            >
+              <Image
+                src="/assets/Village/VillageMain/setuju.svg"
+                className="mr-2"
+                alt=""
+                width={16}
+                height={16}
+              />
+              <p>Finalisasi</p>
+            </Button>
+            <Button
+              onClick={async () => {
+                const result = await Swal.fire({
+                  title: "Hapus Template?",
+                  text: `Template tahun ${year} semester ${semester} akan dihapus beserta semua data anggarannya. Tindakan ini tidak dapat dibatalkan.`,
+                  icon: "warning",
+                  showCancelButton: true,
+                  confirmButtonColor: "#d33",
+                  cancelButtonColor: "#6B7280",
+                  confirmButtonText: "Ya, hapus!",
+                  cancelButtonText: "Batal",
+                });
+                if (result.isConfirmed && budgetData) {
+                  const deleteResult = await deleteBudgetPeriod(budgetData.id, village.slug || village.id);
+                  if (deleteResult.success) {
+                    setBudgetData(null);
+                    onTemplateDeleted?.();
+                    Swal.fire({ icon: "success", title: "Berhasil", text: "Template berhasil dihapus", timer: 1500, showConfirmButton: false });
+                  } else {
+                    Swal.fire({ icon: "error", title: "Gagal", text: "Gagal menghapus template" });
+                  }
+                }
+              }}
+              className="rounded-md bg-red-600 hover:bg-red-700 py-2 px-4 text-white font-semibold flex justify-center items-center cursor-pointer h-fit"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-4 h-4 mr-2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+              </svg>
+              <p>Hapus Template</p>
+            </Button>
+          </div>
+        )}
+        {activeTab === "table" && role === "admin" && budgetData?.isActive && (
+          <div className="flex items-center gap-2 bg-green-50 border border-green-300 rounded-lg px-4 py-2">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className="w-5 h-5 text-green-600">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+            </svg>
+            <span className="text-green-700 font-semibold text-sm">Terfinalisasi</span>
           </div>
         )}
       </div>
@@ -273,8 +320,8 @@ export default function TableMenu({
       )}
 
       {activeTab === "table" && role === "admin" && (
-        editMode ? (
-          <AdminInputTable table={budgetData} setEditMode={handleEditModeChange} />
+        templateEditMode ? (
+          <AdminTemplateTable table={budgetData} setEditMode={(mode: boolean) => setTemplateEditMode(mode)} onSaved={refreshBudgetData} />
         ) : (
           <BudgetTable
             village={village}

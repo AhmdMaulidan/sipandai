@@ -1,15 +1,16 @@
 "use client";
 
 import Dropdown from "./Dropdown";
-import { useContext, useState } from "react";
+import { useContext, useState, useEffect, useCallback } from "react";
 import { ModalContext } from "../ModalReport/ModalReport";
 import TableMenu from "../TableAnggaran/TableMenu";
 import Button from "../../Navbar/Button";
 import handleExcel from "@/utils/excel";
 import { useRouter } from "next/navigation";
 import { Village } from "@prisma/client";
-import { get } from "http";
 import { getTextColor } from "@/utils/colors";
+import TemplateModal from "../TableAnggaran/Admin/TemplateModal";
+import { getAvailableYears } from "@/action/getAvailableYears";
 
 export default function Overview({
   village,
@@ -33,6 +34,26 @@ export default function Overview({
       return Number(month) <= 6 ? "1" : "2"
     }
   );
+  const [showTemplateModal, setShowTemplateModal] = useState(false);
+  const [autoTemplateEdit, setAutoTemplateEdit] = useState(false);
+
+  // Fetch year options from database
+  const [yearOptions, setYearOptions] = useState<number[]>(() => {
+    const baseYears = Array.from(
+      { length: currentDate.getFullYear() - 2023 + 2 },
+      (_, i) => 2023 + i
+    );
+    return baseYears;
+  });
+
+  const refreshYears = useCallback(async () => {
+    const years = await getAvailableYears(village.id);
+    setYearOptions(years);
+  }, [village.id]);
+
+  useEffect(() => {
+    refreshYears();
+  }, [refreshYears]);
   return (
     <>
       <h1 className={`font-bold text-lg ${getTextColor(role)}  mb-4`}>
@@ -64,6 +85,17 @@ export default function Overview({
             alt=""
           />
         </Button>
+        {role === "admin" && (
+          <Button
+            className="rounded-md bg-[#E27303] hover:bg-[#C25A00] text-white py-2 px-4 font-semibold flex justify-center items-center w-fit cursor-pointer"
+            onClick={() => setShowTemplateModal(true)}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className="w-4 h-4 mr-2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <p>Tambah Template</p>
+          </Button>
+        )}
         {role === "user" && (
           <Button
             className="rounded-md bg-[#E20303] text-white py-2 px-4 font-semibold flex justify-center items-center  w-44 cursor-pointer"
@@ -87,16 +119,17 @@ export default function Overview({
 
       <div className="flex gap-3">
         <Dropdown
+          selectId="year"
           dateValue={selectedYear}
           onChange={(e) => setSelectedYear(e.target.value)}
         >
-          <option value="2023">2023</option>
-          <option value="2024">2024</option>
-          <option value="2025">2025</option>
-          <option value="2026">2026</option>
+          {yearOptions.map((y) => (
+            <option key={y} value={y.toString()}>{y}</option>
+          ))}
         </Dropdown>
 
         <Dropdown
+          selectId="semester"
           dateValue={selectedSemester}
           onChange={(e) => setSelectedSemester(e.target.value)}
         >
@@ -111,7 +144,25 @@ export default function Overview({
         semester={Number(selectedSemester)}
         year={Number(selectedYear)}
         village={village}
+        autoTemplateEdit={autoTemplateEdit}
+        onTemplateEditDone={() => setAutoTemplateEdit(false)}
+        onTemplateDeleted={() => refreshYears()}
       ></TableMenu>
+
+      {showTemplateModal && (
+        <TemplateModal
+          villageId={village.id}
+          onClose={() => setShowTemplateModal(false)}
+          onCreated={async (year, semester) => {
+            setShowTemplateModal(false);
+            // Re-fetch years from database to include the new year
+            await refreshYears();
+            setSelectedYear(year.toString());
+            setSelectedSemester(semester.toString());
+            setAutoTemplateEdit(true);
+          }}
+        />
+      )}
     </>
   );
 }
